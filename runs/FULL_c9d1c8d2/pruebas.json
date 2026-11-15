@@ -1,0 +1,182 @@
+[
+ [
+  4,
+  "Sonar frente a una pared a 0,5 m lee 0,5 m",
+  true,
+  "lee 0.5000"
+ ],
+ [
+  4,
+  "Sonar a 60° de incidencia no lee",
+  true,
+  ""
+ ],
+ [
+  4,
+  "Sonar dentro del alcance mínimo no lee",
+  true,
+  ""
+ ],
+ [
+  4,
+  "Referencia y lote dan la misma trayectoria y las mismas lecturas (H0)",
+  true,
+  "1920 pasos comparados, diferencia máxima 1.2e-15"
+ ],
+ [
+  4,
+  "Referencia y lote dan la misma trayectoria y las mismas lecturas (H1)",
+  true,
+  "1920 pasos comparados, diferencia máxima 1.2e-15"
+ ],
+ [
+  4,
+  "Referencia y lote dan la misma trayectoria y las mismas lecturas (HS)",
+  true,
+  "1920 pasos comparados, diferencia máxima 1.7e-15"
+ ],
+ [
+  4,
+  "Después de 100 giros el error de rumbo queda acotado por el de un solo giro",
+  true,
+  "primer giro 14.1°, giro 100 7.3°, cota 14.4°"
+ ],
+ [
+  4,
+  "Misma semilla y mismas acciones dan la misma trayectoria (CPU)",
+  true,
+  ""
+ ],
+ [
+  4,
+  "El robot nunca queda dentro de un obstáculo",
+  true,
+  "holgura mínima 0.02 mm"
+ ],
+ [
+  6,
+  "Referencia y lote dan la misma observación y las mismas máscaras (H0)",
+  true,
+  "2102 pasos comparados, diferencia máxima 1.3e-15"
+ ],
+ [
+  6,
+  "Referencia y lote dan la misma observación y las mismas máscaras (H1)",
+  true,
+  "2400 pasos comparados, diferencia máxima 1.3e-15"
+ ],
+ [
+  6,
+  "Referencia y lote dan la misma observación y las mismas máscaras (HS)",
+  true,
+  "1063 pasos comparados, diferencia máxima 1.6e-15"
+ ],
+ [
+  6,
+  "La máscara nunca queda vacía en 100,000 estados al azar (5 variantes)",
+  true,
+  ""
+ ],
+ [
+  6,
+  "La máscara avanzada en lote coincide con la escalar en 20.000 estados",
+  true,
+  ""
+ ],
+ [
+  6,
+  "Con ruido cero, la distancia y el ángulo estimados coinciden con los verdaderos",
+  true,
+  "794 pasos sin pose incluidos, diferencia máxima 8.9e-16"
+ ],
+ [
+  6,
+  "Después de una vuelta de giros, cada lectura está en el sector donde se tomó",
+  true,
+  ""
+ ],
+ [
+  6,
+  "Invariantes en H0: observación en [−1, 1], máscara nunca vacía, ninguna acción prohibida, robot fuera de los obstáculos",
+  true,
+  "102,400 pasos, 1,844 episodios, |obs| máx 1.000"
+ ],
+ [
+  6,
+  "Invariantes en H1: observación en [−1, 1], máscara nunca vacía, ninguna acción prohibida, robot fuera de los obstáculos",
+  true,
+  "102,400 pasos, 988 episodios, |obs| máx 1.000"
+ ],
+ [
+  6,
+  "Invariantes en HS: observación en [−1, 1], máscara nunca vacía, ninguna acción prohibida, robot fuera de los obstáculos",
+  true,
+  "102,400 pasos, 4,421 episodios, |obs| máx 1.000"
+ ],
+ [
+  6,
+  "SB3: MaskablePPO nunca ejecuta una acción prohibida",
+  true,
+  "15,360 pasos"
+ ],
+ [
+  6,
+  "SB3: el valor de cada episodio truncado se calcula con la observación terminal",
+  true,
+  "1920 evaluaciones del estado final"
+ ],
+ [
+  6,
+  "SB3: el agente resuelve el entorno mínimo",
+  true,
+  "retorno 8.00 de 8"
+ ],
+ [
+  6,
+  "Los episodios truncados llevan la observación terminal y la marca de truncado",
+  true,
+  "58 truncados"
+ ],
+ [
+  6,
+  "El registro por episodio del entorno coincide con un conteo independiente",
+  true,
+  "409 episodios, suma de retornos 5398.34 y 5398.34"
+ ],
+ [
+  7,
+  "Hash del banco de entrenamiento",
+  true,
+  "coincide con la configuración"
+ ],
+ [
+  7,
+  "Hash del banco de validacion",
+  true,
+  "coincide con la configuración"
+ ],
+ [
+  7,
+  "Hash del banco de evaluacion",
+  true,
+  "coincide con la configuración"
+ ],
+ [
+  8,
+  "La heurística resuelve los niveles sin obstáculos (tipos 0 y 1)",
+  true,
+  "éxito 100.0 % en 200 mapas; mínimo 90 %"
+ ],
+ [
+  14,
+  "Paridad de logits entre numpy float32 y SB3 en los vectores dorados",
+  true,
+  "1015 pasos, diferencia máxima 2.9e-06 (tolerancia 1e-4)"
+ ],
+ [
+  14,
+  "La acción de los vectores dorados es la que eligió SB3 y la que se ejecutó en la evaluación",
+  true,
+  "977 acciones ejecutadas"
+ ]
+]

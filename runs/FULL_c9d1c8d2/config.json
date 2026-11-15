@@ -1,0 +1,344 @@
+{
+ "version": "v0-borrador",
+ "hardware": {
+  "nivel": "H0",
+  "contacto_max_pasos": 5
+ },
+ "arena": {
+  "ancho_m": 1.6,
+  "alto_m": 1.2,
+  "radio_barrido_m": 0.12,
+  "sonar_al_eje_m": 0.08
+ },
+ "episodio": {
+  "pasos_max": 150,
+  "d_llegada_m": 0.12,
+  "d_exito_m": 0.15,
+  "desfase_inicial": true
+ },
+ "primitivas": {
+  "AV": {
+   "ds_m": 0.08,
+   "tau": 1
+  },
+  "AL": {
+   "ds_m": 0.24,
+   "tau": 2
+  },
+  "GI": {
+   "ds_m": 0.0,
+   "tau": 1
+  },
+  "GD": {
+   "ds_m": 0.0,
+   "tau": 1
+  },
+  "RE": {
+   "ds_m": -0.06,
+   "tau": 1
+  }
+ },
+ "giro": {
+  "grilla_deg": 30,
+  "subpasos_colision": 4
+ },
+ "sonar": {
+  "alcance_m": [
+   0.03,
+   1.5
+  ],
+  "semiangulo_deg": 15.0,
+  "incidencia_max_deg": 35.0,
+  "rayos": 7
+ },
+ "memoria": {
+  "sectores": 12,
+  "edad_max_pasos": 8
+ },
+ "objetivo": {
+  "edad_max_pasos": 10
+ },
+ "mascara": {
+  "variante": "avanzada",
+  "d_freno_m": 0.15,
+  "d_largo_m": 0.45,
+  "margen_m": 0.03,
+  "theta_alineado_deg": 15.0,
+  "re_max": 2
+ },
+ "recompensa": {
+  "w_p": 1.0,
+  "ds_max_m": 0.24,
+  "w_s": 0.1,
+  "d_seg_m": 0.25,
+  "c_t": 0.02,
+  "R_obj": 20.0,
+  "R_col": 10.0,
+  "R_contacto": 2.0
+ },
+ "curriculum": {
+  "pasos_M": [
+   0.5,
+   1.0,
+   2.0,
+   3.0,
+   3.5
+  ],
+  "repaso": 0.2,
+  "tipos_por_nivel": [
+   [
+    0
+   ],
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4,
+    5
+   ]
+  ]
+ },
+ "ppo": {
+  "n_envs": 1024,
+  "n_steps": 64,
+  "batch_size": 8192,
+  "n_epochs": 4,
+  "lr": 0.0003,
+  "lr_lineal": true,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "ent_coef": 0.005,
+  "vf_coef": 0.5,
+  "max_grad_norm": 0.5,
+  "red": [
+   64,
+   64
+  ],
+  "pasos_totales": 10000000
+ },
+ "aleatorizacion": {
+  "escala": 1.0,
+  "g_avance": 0.2,
+  "g_giro": 0.2,
+  "asimetria": 0.1,
+  "ruido_mov": 0.1,
+  "desvio_avance_deg": 3.0,
+  "rueda_loca_deg": [
+   0.0,
+   6.0
+  ],
+  "bateria": [
+   0.0,
+   0.15
+  ],
+  "sonar_ruido_m": 0.01,
+  "sonar_ruido_rel": 0.01,
+  "sonar_perdidas": [
+   0.02,
+   0.1
+  ],
+  "semiangulo_deg": [
+   10.0,
+   20.0
+  ],
+  "incidencia_deg": [
+   25.0,
+   45.0
+  ],
+  "cam_ruido_m": [
+   0.005,
+   0.015
+  ],
+  "cam_ruido_deg": [
+   1.0,
+   3.0
+  ],
+  "cam_escala": 0.02,
+  "desalineo_deg": 3.0,
+  "sin_pose": [
+   0.0,
+   0.05
+  ],
+  "sonar_al_eje_m": 0.01,
+  "radio_m": 0.01,
+  "servo_deg": 3.0,
+  "zona_muerta_deg": [
+   0.0,
+   20.0
+  ]
+ },
+ "mapas": {
+  "semilla_entrenamiento": 1001,
+  "semilla_validacion": 1002,
+  "semilla_evaluacion": 1003,
+  "lote_candidatos": 1024,
+  "por_nivel_entrenamiento": 20000,
+  "por_tipo_validacion": 20,
+  "por_tipo_evaluacion": 100,
+  "celda_mm": 20,
+  "engrosado_mm": 130,
+  "despeje_inicio_mm": 170,
+  "despeje_objetivo_mm": 300,
+  "dist_min_mm": 400,
+  "n0_dist_mm": [
+   400,
+   800
+  ],
+  "obstaculo_mm": [
+   100,
+   300
+  ],
+  "obstaculos_por_tipo": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    5,
+    6
+   ]
+  ],
+  "hueco_mm": [
+   400,
+   550
+  ],
+  "hash": {
+   "entrenamiento": "e27a8d9e13fe79325a748fc600e0441b9a437276f20643c71956bff8d306338d",
+   "validacion": "cf9da85e75a260daa3fc00570e0de705ed9e5b8370c94346cca0a14fec805d5e",
+   "evaluacion": "9e1c43c176dfd57c0e8a597d56e83c253c7cc9f60f91d5ae903476e3f32633a2"
+  }
+ },
+ "evaluacion": {
+  "semilla_validacion": 2001,
+  "semilla_evaluacion": 2002,
+  "validar_cada": 500000,
+  "umbral_exito": 0.8,
+  "mapas_muestra": [
+   210,
+   330,
+   520
+  ],
+  "vectores_dorados": 1000
+ },
+ "pruebas": {
+  "heuristica_exito_min": 0.9,
+  "estados_mascara": 100000
+ },
+ "run": {
+  "modo": "FULL",
+  "semillas_E1": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "semillas_resto": [
+   0,
+   1,
+   2
+  ],
+  "experimentos": [
+   "E1",
+   "E0",
+   "E3",
+   "E4"
+  ],
+  "agentes_E1": [
+   "sin_mascara",
+   "simple",
+   "avanzada"
+  ],
+  "media_movil": 5,
+  "medir_n_envs": [
+   256,
+   1024,
+   4096
+  ]
+ },
+ "estilo": {
+  "sin_mascara": [
+   "#1baf7a",
+   ":",
+   "Sin máscara"
+  ],
+  "simple": [
+   "#eb6834",
+   "--",
+   "Máscara simple"
+  ],
+  "avanzada": [
+   "#2a78d6",
+   "-",
+   "Máscara avanzada"
+  ],
+  "hp_plan": [
+   "#2a78d6",
+   "-",
+   "γ=0,99; entropía 0,005 (este plan)"
+  ],
+  "hp_paper": [
+   "#eda100",
+   "-.",
+   "γ=0,999; entropía 0,001 (paper)"
+  ],
+  "H0": [
+   "#2a78d6",
+   "-",
+   "H0: sonar fijo"
+  ],
+  "H1": [
+   "#e87ba4",
+   "--",
+   "H1: + paragolpes"
+  ],
+  "HS": [
+   "#008300",
+   ":",
+   "HS: + servo"
+  ],
+  "con_aleat": [
+   "#2a78d6",
+   "-",
+   "Con aleatorización"
+  ],
+  "sin_aleat": [
+   "#6250d6",
+   "--",
+   "Sin aleatorización"
+  ],
+  "heuristica": [
+   "#52514e",
+   "--",
+   "Heurística"
+  ],
+  "aleatoria_avanzada": [
+   "#52514e",
+   ":",
+   "Aleatoria + máscara avanzada"
+  ]
+ }
+}

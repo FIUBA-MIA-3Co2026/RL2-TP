@@ -1,0 +1,9 @@
+{
+ "agente": "E3/H1",
+ "semilla": 0,
+ "pasos": 10027008,
+ "segundos": 259.0,
+ "device": "cuda",
+ "config_hash": "8d5e072d5f94516f69edf72e71c54f14b20ffdd2c1dcd71c6bc8e20295ea2aae",
+ "paridad_actor": true
+}

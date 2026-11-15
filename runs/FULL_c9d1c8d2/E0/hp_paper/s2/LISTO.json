@@ -1,0 +1,9 @@
+{
+ "agente": "E0/hp_paper",
+ "semilla": 2,
+ "pasos": 10027008,
+ "segundos": 255.2,
+ "device": "cuda",
+ "config_hash": "0452b2dfbd9d62ed0b320d697a052273d2ce885129e026c3dd32eccc21fcb0c6",
+ "paridad_actor": true
+}

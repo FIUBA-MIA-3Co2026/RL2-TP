@@ -1,0 +1,9 @@
+{
+ "agente": "E4/sin_aleat",
+ "semilla": 0,
+ "pasos": 10027008,
+ "segundos": 259.6,
+ "device": "cuda",
+ "config_hash": "05c8e56440ba391f0b2517096e4f5831414e3683416797ceab697d132c0e6337",
+ "paridad_actor": true
+}

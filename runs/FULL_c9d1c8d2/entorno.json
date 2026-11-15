@@ -1,0 +1,18 @@
+{
+ "fecha": "2026-11-15T12:33:06",
+ "python": "3.12.10",
+ "ejecutable": "C:\\Users\\Pablo\\IA-repos\\ar1-main\\venv\\Scripts\\python.exe",
+ "plataforma": "Windows-11-10.0.26300-SP0",
+ "numpy": "2.5.3",
+ "torch": "2.11.0+cu128",
+ "matplotlib": "3.11.2",
+ "gymnasium": "1.3.0",
+ "stable_baselines3": "2.9.0",
+ "sb3_contrib": "2.9.0",
+ "cuda": true,
+ "gpu": "NVIDIA GeForce RTX 5080",
+ "hilos_cpu": 24,
+ "colab": false,
+ "git_commit": "f6151bbb6e1efcf90169dfe06d7b1cf9f5b686f1",
+ "git_sucio": true
+}

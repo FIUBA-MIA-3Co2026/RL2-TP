@@ -4,7 +4,7 @@
 
 Este plan dice cómo armar la notebook que entrena al robot en simulación, qué mide y qué figuras, tablas y fragmentos de código van al informe. Parte de la consigna `docs/uba-2026-mia-ar2-dp.pdf`, que cito como [DP]. El diseño del problema (simulador, observación, acciones, máscara, recompensa, curriculum) ya está en `plan_robot_navegacion.md`, que acá llamo "el plan del robot"; no lo repito. Si los dos documentos difieren sobre la notebook o las métricas, vale este.
 
-**Estado:** es un plan. No hay código escrito ni nada entrenado. Los tiempos y los rendimientos son estimaciones mías hasta que se midan. Lo que digo sobre el funcionamiento interno de Stable-Baselines3 lo escribo de memoria y hay que verificarlo contra la versión instalada; lo marco donde aparece.
+**Estado (15/11/2026):** la notebook está escrita (`entrenamiento_auditable.py` es la fuente; `tools/ejecutar_notebook.py` genera el `.ipynb` y la ejecuta). `SMOKE` corre de punta a punta en unos 100 s con 31 pruebas que pasan, y `INFORME` rehace las mismas tablas desde los CSV. El contrato con SB3 de la sección 5.4 se verificó contra sb3-contrib 2.9.0 (el adaptador implementa `env_method("action_masks")`). Todavía no hay una corrida `FULL`. Los rendimientos de la sección 6 siguen siendo estimaciones: la medición de `SMOKE` dio unos 17.000 pasos por segundo con 256 entornos, y la CPU rinde algo más que la GPU.
 
 ## Índice
 

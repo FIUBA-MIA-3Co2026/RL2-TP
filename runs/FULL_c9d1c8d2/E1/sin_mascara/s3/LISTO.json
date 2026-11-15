@@ -1,0 +1,9 @@
+{
+ "agente": "E1/sin_mascara",
+ "semilla": 3,
+ "pasos": 10027008,
+ "segundos": 205.6,
+ "device": "cuda",
+ "config_hash": "d1ae4c3a7a314c0c6454f604be09fcfb3d1c4373d00ced3a99a592a1646409e0",
+ "paridad_actor": true
+}

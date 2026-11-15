@@ -1,0 +1,41 @@
+{
+ "mediciones": [
+  {
+   "device": "cpu",
+   "n_envs": 256,
+   "sim_pasos_s": 27827,
+   "entrenamiento_pasos_s": 21963
+  },
+  {
+   "device": "cpu",
+   "n_envs": 1024,
+   "sim_pasos_s": 81106,
+   "entrenamiento_pasos_s": 51152
+  },
+  {
+   "device": "cpu",
+   "n_envs": 4096,
+   "sim_pasos_s": 186729,
+   "entrenamiento_pasos_s": 88543
+  },
+  {
+   "device": "cuda",
+   "n_envs": 256,
+   "sim_pasos_s": 23053,
+   "entrenamiento_pasos_s": 19299
+  },
+  {
+   "device": "cuda",
+   "n_envs": 1024,
+   "sim_pasos_s": 87073,
+   "entrenamiento_pasos_s": 59312
+  },
+  {
+   "device": "cuda",
+   "n_envs": 4096,
+   "sim_pasos_s": 359316,
+   "entrenamiento_pasos_s": 135012
+  }
+ ],
+ "elegido": "cuda"
+}

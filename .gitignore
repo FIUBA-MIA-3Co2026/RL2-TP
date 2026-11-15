@@ -218,3 +218,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Corridas de la notebook de entrenamiento: se publica solo la FULL
+runs/SMOKE_*/
+runs/_en_ejecucion.ipynb
+runs/.ultima_corrida
