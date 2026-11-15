@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 580" width="1000" height="580" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img">
+<rect x="0.75" y="0.75" width="998.5" height="578.5" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="28" y="40" font-size="19" font-weight="600" fill="#111827" text-anchor="start">Arena vista desde arriba: lo que simula el entorno</text>
+<text x="28" y="62" font-size="13" fill="#4b5563" text-anchor="start">Es también lo que ve la cámara cenital. Esquema fuera de escala; las medidas se confirman con el robot armado</text>
+<rect x="40" y="92" width="560" height="420" rx="2" fill="#fafaf9" stroke="#111827" stroke-width="3"/>
+<rect x="48" y="100" width="22" height="22" rx="1" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<rect x="54" y="106" width="10" height="10" rx="0" fill="#059669" stroke="#059669" stroke-width="0"/>
+<rect x="570" y="100" width="22" height="22" rx="1" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<rect x="576" y="106" width="10" height="10" rx="0" fill="#059669" stroke="#059669" stroke-width="0"/>
+<rect x="48" y="482" width="22" height="22" rx="1" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<rect x="54" y="488" width="10" height="10" rx="0" fill="#059669" stroke="#059669" stroke-width="0"/>
+<rect x="570" y="482" width="22" height="22" rx="1" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<rect x="576" y="488" width="10" height="10" rx="0" fill="#059669" stroke="#059669" stroke-width="0"/>
+<rect x="235" y="140" width="90" height="64" rx="2" fill="#d6d3d1" stroke="#57534e" stroke-width="1.5"/>
+<rect x="395" y="255" width="62" height="118" rx="2" fill="#d6d3d1" stroke="#57534e" stroke-width="1.5"/>
+<rect x="120" y="395" width="96" height="52" rx="2" fill="#d6d3d1" stroke="#57534e" stroke-width="1.5"/>
+<circle cx="490" cy="165" r="34" fill="#d6d3d1" stroke="#57534e" stroke-width="1.5"/>
+<path d="M130.0 265.0L234.2 252.2A105 105 0 0 1 226.7 306.0Z" fill="#2563eb" fill-opacity="0.28" stroke="#2563eb" stroke-width="1" stroke-opacity="0.7"/>
+<circle cx="500" cy="450" r="30" fill="#ea580c" fill-opacity="0.12" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="490" y="440" width="20" height="20" rx="1" fill="#ffffff" stroke="#ea580c" stroke-width="1.5"/>
+<rect x="495" y="445" width="10" height="10" rx="0" fill="#ea580c" stroke="#ea580c" stroke-width="0"/>
+<path d="M130 265 L488 444" fill="none" stroke="#ea580c" stroke-width="1.6" stroke-dasharray="5 4"/>
+<circle cx="130" cy="265" r="26" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+<path d="M142.8734848936404 266.80925031248086 L155.7 268.6" fill="none" stroke="#111827" stroke-width="2.5"/>
+<rect x="121" y="256" width="18" height="18" fill="#ffffff" stroke="#059669" stroke-width="1.5" transform="rotate(8 130 265)"/>
+<rect x="126" y="261" width="8" height="8" fill="#059669" transform="rotate(8 130 265)"/>
+<path d="M193.4 273.9A64 64 0 0 1 187.2 293.6" fill="none" stroke="#ea580c" stroke-width="1.8"/>
+<text x="204" y="293" font-size="15" font-weight="600" fill="#ea580c" text-anchor="start">θ</text>
+<text x="300" y="372" font-size="15" font-weight="600" fill="#ea580c" text-anchor="start">d</text>
+<text x="130" y="313" font-size="12" fill="#111827" text-anchor="middle">robot</text>
+<text x="500" y="412" font-size="12" fill="#ea580c" text-anchor="middle">objetivo</text>
+<text x="168" y="426" font-size="12" fill="#44403c" text-anchor="middle">caja</text>
+<text x="252" y="222" font-size="12" fill="#2563eb" text-anchor="middle">sonar</text>
+<text x="320" y="538" font-size="12" fill="#4b5563" text-anchor="middle">1,6 m (a confirmar)</text>
+<rect x="630" y="92" width="342" height="104" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="640" y="112.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Sonar fijo</text>
+<text x="640" y="131.3" font-size="12" fill="#4b5563" text-anchor="start">Cono de ±15° hacia adelante. Devuelve el eco más</text>
+<text x="640" y="147.8" font-size="12" fill="#4b5563" text-anchor="start">cercano; falla si la superficie está muy</text>
+<text x="640" y="164.3" font-size="12" fill="#4b5563" text-anchor="start">oblicua. Para mirar a un lado, el robot gira.</text>
+<rect x="630" y="208" width="342" height="104" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="640" y="228.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Cámara cenital</text>
+<text x="640" y="247.3" font-size="12" fill="#4b5563" text-anchor="start">Ve los marcadores: cuatro en las esquinas, uno</text>
+<text x="640" y="263.8" font-size="12" fill="#4b5563" text-anchor="start">sobre el robot y uno en el objetivo. Da posición</text>
+<text x="640" y="280.3" font-size="12" fill="#4b5563" text-anchor="start">y rumbo del robot. No informa obstáculos.</text>
+<rect x="630" y="324" width="342" height="104" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="640" y="344.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Objetivo</text>
+<text x="640" y="363.3" font-size="12" fill="#4b5563" text-anchor="start">Marcador plano en el piso. Llegar es quedar a 12</text>
+<text x="640" y="379.8" font-size="12" fill="#4b5563" text-anchor="start">cm o menos de su centro: el robot termina</text>
+<text x="640" y="396.3" font-size="12" fill="#4b5563" text-anchor="start">encima.</text>
+<rect x="630" y="440" width="342" height="104" rx="8" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="640" y="460.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Obstáculos</text>
+<text x="640" y="479.3" font-size="12" fill="#4b5563" text-anchor="start">Cajas y cilindros de 10 a 30 cm, rígidos y</text>
+<text x="640" y="495.8" font-size="12" fill="#4b5563" text-anchor="start">apenas más altos que el sonar, para que no tapen</text>
+<text x="640" y="512.3" font-size="12" fill="#4b5563" text-anchor="start">el marcador del robot.</text>
+</svg>

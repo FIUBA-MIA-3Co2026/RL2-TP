@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" width="1000" height="540" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img">
+<defs><marker id="m7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<defs><marker id="m6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker></defs>
+<rect x="0.75" y="0.75" width="998.5" height="538.5" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="28" y="40" font-size="19" font-weight="600" fill="#111827" text-anchor="start">Modelo: 36 entradas, dos capas de 64 y una máscara antes de elegir</text>
+<text x="28" y="62" font-size="13" fill="#4b5563" text-anchor="start">Configuración base H0. El actor tiene 6.853 parámetros (~27 KB en float32); el crítico no se exporta</text>
+<rect x="28" y="96" width="250" height="58" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="37" y="115.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Objetivo (5)</text>
+<text x="37" y="134.3" font-size="12" fill="#4b5563" text-anchor="start">d, sen θ, cos θ, vigente, edad</text>
+<rect x="28" y="164" width="250" height="58" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="37" y="183.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Sonar (24)</text>
+<text x="37" y="202.3" font-size="12" fill="#4b5563" text-anchor="start">12 sectores: distancia y edad</text>
+<rect x="28" y="232" width="250" height="58" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="37" y="251.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Paragolpes (2)</text>
+<text x="37" y="270.3" font-size="12" fill="#4b5563" text-anchor="start">izquierdo y derecho (0 si no hay)</text>
+<rect x="28" y="300" width="250" height="58" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="37" y="319.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Acción previa (5)</text>
+<text x="37" y="338.3" font-size="12" fill="#4b5563" text-anchor="start">one-hot de la última acción</text>
+<path d="M153 358 L153 384" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<rect x="28" y="384" width="250" height="88" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="37" y="403.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Un solo instante: 36 valores</text>
+<text x="37" y="422.3" font-size="12" fill="#4b5563" text-anchor="start">La memoria por sectores cumple el</text>
+<text x="37" y="438.8" font-size="12" fill="#4b5563" text-anchor="start">papel de los dos instantes del</text>
+<text x="37" y="455.3" font-size="12" fill="#4b5563" text-anchor="start">paper. Todo en [−1, 1]</text>
+<rect x="330" y="84" width="300" height="290" rx="10" fill="#eff6ff" fill-opacity="0.55" stroke="#2563eb" stroke-width="1.5"/>
+<text x="344" y="107" font-size="13.5" font-weight="600" fill="#2563eb" text-anchor="start">Actor (se exporta al ESP32)</text>
+<rect x="346" y="122" width="268" height="58" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="355" y="141.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Lineal 36 → 64 + tanh</text>
+<text x="355" y="160.3" font-size="12" fill="#4b5563" text-anchor="start">2.368 parámetros</text>
+<rect x="346" y="196" width="268" height="58" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="355" y="215.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Lineal 64 → 64 + tanh</text>
+<text x="355" y="234.3" font-size="12" fill="#4b5563" text-anchor="start">4.160 parámetros</text>
+<rect x="346" y="270" width="268" height="58" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="355" y="289.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Lineal 64 → 5</text>
+<text x="355" y="308.3" font-size="12" fill="#4b5563" text-anchor="start">325 parámetros; salida: logits</text>
+<path d="M480 180 L480 196" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M480 254 L480 270" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M278 417 L304 417" fill="none" stroke="#6b7280" stroke-width="1.6"/>
+<path d="M304 417 L304 151 L346 151" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M304 417 L304 455 L330 455" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<rect x="330" y="400" width="300" height="110" rx="8" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="342" y="423.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Crítico (solo entrenamiento)</text>
+<text x="342" y="442.2" font-size="12.5" fill="#4b5563" text-anchor="start">MLP aparte 36 → 64 → 64 → 1 que estima</text>
+<text x="342" y="459.2" font-size="12.5" fill="#4b5563" text-anchor="start">V(s) para calcular la ventaja con GAE.</text>
+<text x="342" y="476.2" font-size="12.5" fill="#4b5563" text-anchor="start">No va al robot.</text>
+<rect x="682" y="96" width="290" height="84" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="694" y="119.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Máscara por reglas</text>
+<text x="694" y="138.2" font-size="12.5" fill="#4b5563" text-anchor="start">Sonar, memoria, paragolpes y objetivo</text>
+<text x="694" y="155.2" font-size="12.5" fill="#4b5563" text-anchor="start">→ 5 bits (1 = permitida).</text>
+<rect x="682" y="214" width="290" height="64" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="694" y="237.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Logits enmascarados</text>
+<text x="694" y="256.2" font-size="12.5" fill="#4b5563" text-anchor="start">logit ← −∞ donde la máscara vale 0</text>
+<rect x="682" y="312" width="290" height="94" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="694" y="335.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Acción</text>
+<text x="694" y="354.2" font-size="12.5" fill="#4b5563" text-anchor="start">Entrenamiento: muestreo de la</text>
+<text x="694" y="371.2" font-size="12.5" fill="#4b5563" text-anchor="start">categórica. Robot: argmax,</text>
+<text x="694" y="388.2" font-size="12.5" fill="#4b5563" text-anchor="start">determinista.</text>
+<path d="M614 299 L656 299 L656 246 L682 246" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M827 180 L827 214" fill="none" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#m7c3aed)"/>
+<path d="M827 278 L827 312" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<rect x="682" y="420" width="290" height="90" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="694" y="443.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Lo que va al ESP32</text>
+<text x="694" y="462.2" font-size="12.5" fill="#4b5563" text-anchor="start">El actor, la máscara, el estimador de</text>
+<text x="694" y="479.2" font-size="12.5" fill="#4b5563" text-anchor="start">pose y la memoria, portados a C y</text>
+<text x="694" y="496.2" font-size="12.5" fill="#4b5563" text-anchor="start">verificados con vectores dorados.</text>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" width="1000" height="430" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img">
+<rect x="0.75" y="0.75" width="998.5" height="428.5" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="28" y="40" font-size="19" font-weight="600" fill="#111827" text-anchor="start">Un paso de decisión: mover, frenar, medir y decidir</text>
+<text x="28" y="62" font-size="13" fill="#4b5563" text-anchor="start">Tiempos de diseño para un avance corto, a medir en el robot. El simulador usa este mismo paso</text>
+<text x="28" y="122" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Motores</text>
+<path d="M150 138 L947.9999999999999 138" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="28" y="170" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Sonar</text>
+<path d="M150 186 L947.9999999999999 186" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="28" y="218" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Pose (PC)</text>
+<path d="M150 234 L947.9999999999999 234" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="28" y="266" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Control</text>
+<path d="M150 282 L947.9999999999999 282" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="28" y="314" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Telemetría</text>
+<path d="M150 330 L947.9999999999999 330" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<path d="M150.0 96 L150.0 344" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="150.0" y="362" font-size="12" fill="#4b5563" text-anchor="middle">0 ms</text>
+<path d="M264.0 96 L264.0 344" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="264.0" y="362" font-size="12" fill="#4b5563" text-anchor="middle">100 ms</text>
+<path d="M378.0 96 L378.0 344" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="378.0" y="362" font-size="12" fill="#4b5563" text-anchor="middle">200 ms</text>
+<path d="M491.99999999999994 96 L491.99999999999994 344" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="491.99999999999994" y="362" font-size="12" fill="#4b5563" text-anchor="middle">300 ms</text>
+<path d="M606.0 96 L606.0 344" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="606.0" y="362" font-size="12" fill="#4b5563" text-anchor="middle">400 ms</text>
+<path d="M720.0 96 L720.0 344" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="720.0" y="362" font-size="12" fill="#4b5563" text-anchor="middle">500 ms</text>
+<path d="M833.9999999999999 96 L833.9999999999999 344" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="833.9999999999999" y="362" font-size="12" fill="#4b5563" text-anchor="middle">600 ms</text>
+<path d="M947.9999999999999 96 L947.9999999999999 344" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="947.9999999999999" y="362" font-size="12" fill="#4b5563" text-anchor="middle">700 ms</text>
+<rect x="150.0" y="104" width="364.79999999999995" height="26" rx="5" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="332.4" y="121.5" font-size="12" fill="#111827" text-anchor="middle">primitiva: avance corto de 8 cm</text>
+<rect x="514.8" y="104" width="170.99999999999997" height="26" rx="5" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="600.3" y="121.5" font-size="12" fill="#111827" text-anchor="middle">freno y asentado</text>
+<rect x="685.8" y="152" width="170.99999999999997" height="26" rx="5" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="771.3" y="169.5" font-size="12" fill="#111827" text-anchor="middle">3 disparos, mediana</text>
+<rect x="685.8" y="200" width="193.79999999999998" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="782.6999999999999" y="217.5" font-size="12" fill="#111827" text-anchor="middle">pedido y respuesta</text>
+<rect x="879.5999999999999" y="248" width="22.799999999999997" height="26" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="871.5999999999999" y="265.5" font-size="12" fill="#4b5563" text-anchor="end">pose → memoria → observación → máscara → red</text>
+<rect x="902.4" y="296" width="45.599999999999994" height="26" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="894.4" y="313.5" font-size="12" fill="#4b5563" text-anchor="end">registro del paso</text>
+<text x="28" y="394" font-size="12.5" fill="#4b5563" text-anchor="start">Se mide con el robot quieto: el sonar apunta a un rumbo conocido y el retardo de la cámara no importa.</text>
+<text x="28" y="412" font-size="12.5" fill="#4b5563" text-anchor="start">Un avance largo o un giro solo cambian la duración del primer tramo. El paso completo dura entre 0,6 y 1,4 s.</text>
+</svg>

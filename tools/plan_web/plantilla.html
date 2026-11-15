@@ -1,0 +1,402 @@
+<title>Plan de navegación del robot</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: documento técnico con índice fijo a la izquierda; texto a 70ch, figuras y tablas a todo el ancho de la columna. */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --ink: #151b26; --muted: #556070; --rule: #dfe3ea;
+  --accent: #1f4fd8; --robot: #c9500c; --code-bg: #eceff4;
+  --f-paper: #ffffff; --f-ink: #111827; --f-sub: #4b5563; --f-line: #6b7280; --f-frame: #e5e7eb;
+  --f-soft: #f9fafb; --f-soft-line: #9ca3af; --f-band: #f3f4f6; --f-floor: #fafaf9;
+  --f-sim: #2563eb; --f-sim-bg: #eff6ff; --f-real: #ea580c; --f-real-bg: #fff7ed;
+  --f-pc: #059669; --f-pc-bg: #ecfdf5; --f-audit: #7c3aed; --f-audit-bg: #f5f3ff;
+  --f-obst: #d6d3d1; --f-obst-line: #57534e; --f-obst-ink: #44403c;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f131a; --surface: #171c26; --ink: #e7eaf0; --muted: #9aa5b5; --rule: #2a3140;
+    --accent: #86a8ff; --robot: #ff8f52; --code-bg: #1c2230;
+    --f-paper: #171c26; --f-ink: #e7eaf0; --f-sub: #aab3c2; --f-line: #8a94a6; --f-frame: #2a3140;
+    --f-soft: #1c2230; --f-soft-line: #5b6576; --f-band: #1f2532; --f-floor: #131822;
+    --f-sim: #6f9bff; --f-sim-bg: #16233f; --f-real: #ff8a4c; --f-real-bg: #3a2112;
+    --f-pc: #34c796; --f-pc-bg: #10291f; --f-audit: #a98bff; --f-audit-bg: #231a3d;
+    --f-obst: #4a4f5a; --f-obst-line: #9aa0ab; --f-obst-ink: #e7eaf0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f131a; --surface: #171c26; --ink: #e7eaf0; --muted: #9aa5b5; --rule: #2a3140;
+  --accent: #86a8ff; --robot: #ff8f52; --code-bg: #1c2230;
+  --f-paper: #171c26; --f-ink: #e7eaf0; --f-sub: #aab3c2; --f-line: #8a94a6; --f-frame: #2a3140;
+  --f-soft: #1c2230; --f-soft-line: #5b6576; --f-band: #1f2532; --f-floor: #131822;
+  --f-sim: #6f9bff; --f-sim-bg: #16233f; --f-real: #ff8a4c; --f-real-bg: #3a2112;
+  --f-pc: #34c796; --f-pc-bg: #10291f; --f-audit: #a98bff; --f-audit-bg: #231a3d;
+  --f-obst: #4a4f5a; --f-obst-line: #9aa0ab; --f-obst-ink: #e7eaf0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.62;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 72px;
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.page { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 48px; }
+.masthead { grid-column: 1 / -1; padding-block: 44px 28px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+h1 { font-family: var(--font-head); font-weight: 600; font-size: clamp(1.7rem, 3.4vw, 2.5rem); line-height: 1.14; margin: 0 0 14px; max-width: 24ch; text-wrap: balance; letter-spacing: -.01em; }
+.lede { font-size: 1.08rem; color: var(--muted); max-width: 64ch; margin: 0 0 24px; }
+.ficha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 28px; margin: 0; max-width: 900px; }
+.ficha div { border-top: 2px solid var(--ink); padding-top: 8px; min-width: 0; }
+.ficha dt { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ficha dd { margin: 2px 0 0; font-family: var(--font-head); font-weight: 500; font-size: 1rem; }
+.estado { margin: 22px 0 0; font-size: .92rem; color: var(--muted); max-width: 80ch; }
+.estado code { font-size: .86em; }
+
+.toc { align-self: start; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 18px); max-height: calc(100vh - 36px); overflow-y: auto; font-size: .86rem; padding-bottom: 12px; }
+.toc summary { font-family: var(--font-head); font-weight: 600; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); cursor: pointer; padding: 4px 0 8px; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.toc a { display: block; padding: 5px 10px; border-left: 2px solid var(--rule); color: var(--muted); text-decoration: none; line-height: 1.35; }
+.toc a:hover { color: var(--ink); }
+.toc a.activo { color: var(--ink); border-left-color: var(--robot); font-weight: 500; }
+
+article { min-width: 0; }
+article, .masthead { overflow-wrap: break-word; }
+article > :is(p, ul, ol, h2, h3, h4) { max-width: 72ch; }
+article h2 { font-family: var(--font-head); font-weight: 600; font-size: 1.55rem; line-height: 1.2; margin: 64px 0 14px; padding-top: 18px; border-top: 1px solid var(--rule); text-wrap: balance; scroll-margin-top: 16px; max-width: none; }
+article h2:first-child { margin-top: 28px; border-top: 0; padding-top: 0; }
+article h3 { font-family: var(--font-head); font-weight: 600; font-size: 1.14rem; margin: 36px 0 8px; scroll-margin-top: 16px; }
+article p { margin: 0 0 14px; }
+article ul, article ol { margin: 0 0 16px; padding-left: 1.3em; }
+article li { margin-bottom: 6px; }
+article li > ul { margin-top: 6px; }
+code { font-family: var(--font-mono); font-size: .86em; background: var(--code-bg); padding: .1em .35em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: .8rem; line-height: 1.5; margin: 0 0 18px; }
+pre code { background: none; padding: 0; font-size: inherit; }
+math[display="block"] { display: block; overflow-x: auto; max-width: 100%; margin: 6px 0 16px; font-size: 1.05rem; }
+
+.tabla { overflow-x: auto; margin: 4px 0 22px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .875rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.tabla.ancha table { min-width: 820px; }
+.tabla.media table { min-width: 560px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; font-size: .78rem; letter-spacing: .03em; color: var(--muted); background: var(--bg); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+
+figure.fig { margin: 8px 0 26px; }
+.fig-scroll { overflow-x: auto; }
+.fig svg { display: block; width: 100%; height: auto; min-width: 720px; max-width: 1000px; }
+.fig figcaption { font-size: .82rem; color: var(--muted); margin-top: 8px; }
+/* Los diagramas traen colores fijos; estos selectores los pasan a tokens para que sigan el tema. */
+.fig svg [fill="#ffffff"] { fill: var(--f-paper); } .fig svg [fill="#111827"] { fill: var(--f-ink); }
+.fig svg [fill="#4b5563"] { fill: var(--f-sub); } .fig svg [fill="#6b7280"] { fill: var(--f-line); }
+.fig svg [stroke="#6b7280"] { stroke: var(--f-line); } .fig svg [stroke="#111827"] { stroke: var(--f-ink); }
+.fig svg [stroke="#e5e7eb"] { stroke: var(--f-frame); }
+.fig svg [fill="#f9fafb"] { fill: var(--f-soft); } .fig svg [stroke="#9ca3af"] { stroke: var(--f-soft-line); }
+.fig svg [fill="#f3f4f6"] { fill: var(--f-band); } .fig svg [stroke="#f3f4f6"] { stroke: var(--f-band); }
+.fig svg [fill="#fafaf9"] { fill: var(--f-floor); }
+.fig svg [fill="#eff6ff"] { fill: var(--f-sim-bg); } .fig svg [fill="#2563eb"] { fill: var(--f-sim); } .fig svg [stroke="#2563eb"] { stroke: var(--f-sim); }
+.fig svg [fill="#fff7ed"] { fill: var(--f-real-bg); } .fig svg [fill="#ea580c"] { fill: var(--f-real); } .fig svg [stroke="#ea580c"] { stroke: var(--f-real); }
+.fig svg [fill="#ecfdf5"] { fill: var(--f-pc-bg); } .fig svg [fill="#059669"] { fill: var(--f-pc); } .fig svg [stroke="#059669"] { stroke: var(--f-pc); }
+.fig svg [fill="#f5f3ff"] { fill: var(--f-audit-bg); } .fig svg [fill="#7c3aed"] { fill: var(--f-audit); } .fig svg [stroke="#7c3aed"] { stroke: var(--f-audit); }
+.fig svg [fill="#d6d3d1"] { fill: var(--f-obst); } .fig svg [stroke="#57534e"] { stroke: var(--f-obst-line); } .fig svg [fill="#44403c"] { fill: var(--f-obst-ink); }
+
+.demo { border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); padding: 20px; margin: 10px 0 30px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; }
+.demo h3 { grid-column: 1 / -1; margin: 0; font-size: 1.14rem; }
+.demo > p { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: .92rem; max-width: 78ch; }
+.demo canvas { width: 100%; height: auto; aspect-ratio: 4 / 3; display: block; border-radius: 6px; max-width: 100%; }
+.demo-lado { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.acciones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.acciones button, .demo-reset { font: inherit; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 8px 8px; cursor: pointer; text-align: left; line-height: 1.25; }
+.acciones button b { display: block; font-family: var(--font-head); font-size: 1rem; }
+.acciones button span { font-size: .74rem; color: var(--muted); }
+.acciones button:hover:not(:disabled), .demo-reset:hover { background: var(--bg); }
+.acciones button:disabled { border-color: var(--rule); border-style: dashed; cursor: not-allowed; color: var(--muted); }
+.acciones button:disabled b { text-decoration: line-through; }
+.demo-reset { align-self: flex-start; font-size: .84rem; padding: 6px 12px; border-color: var(--rule); }
+.lecturas { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.lecturas dt { color: var(--muted); } .lecturas dd { margin: 0; }
+.bloqueos { margin: 0; padding: 0; list-style: none; font-size: .8rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+.bloqueos b { color: var(--ink); font-weight: 600; }
+.fin { font-weight: 600; color: var(--robot); font-size: .92rem; min-height: 1.4em; margin: 0; }
+.leyenda { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .78rem; color: var(--muted); margin: 0; padding: 0; list-style: none; }
+.leyenda i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+@media (max-width: 900px) {
+  .page { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .ficha { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toc { position: static; max-height: none; border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px; background: var(--surface); }
+  .toc summary { padding: 4px 0; }
+  .demo { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  article h2 { margin-top: 48px; font-size: 1.35rem; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="page">
+  <header class="masthead">
+    <p class="eyebrow">Desafío de Aprendizaje por Refuerzo II · revisión 3 · 14/11/2026</p>
+    <h1>Robot diferencial que navega con PPO y máscara de acciones</h1>
+    <p class="lede">Del simulador al ESP32-S3, con un sonar fijo y una cámara cenital. El robot no lleva cámara ni servo: gira sobre su eje para mirar, y la cámara sobre la arena le da su posición y su rumbo.</p>
+    <dl class="ficha">
+      <div><dt>Sensores</dt><dd>Sonar fijo + cámara cenital</dd></div>
+      <div><dt>Observación</dt><dd>36 valores, un instante</dd></div>
+      <div><dt>Acciones</dt><dd>5 primitivas de paso fijo</dd></div>
+      <div><dt>Actor</dt><dd>MLP 64-64 · 6.853 parámetros</dd></div>
+      <div><dt>Entrenamiento</dt><dd>MaskablePPO · 10 M de pasos</dd></div>
+      <div><dt>Entrega</dt><dd>13/12/2026 · corte del robot 30/11</dd></div>
+    </dl>
+    <p class="estado">Es un plan: no hay código escrito. Los números de hardware son valores iniciales de diseño y se reemplazan por mediciones. Esta página se genera a partir de <code>plan_robot_navegacion.md</code>, que es la fuente.</p>
+  </header>
+
+  <details class="toc" id="indice" open>
+    <summary>Índice</summary>
+    <ol>
+{{TOC}}
+    </ol>
+  </details>
+
+  <article>
+{{BODY}}
+  </article>
+</div>
+
+<template id="demo-tpl">
+  <section class="demo" aria-label="Simulador interactivo">
+    <h3>Probalo: girar para mirar, paso a paso</h3>
+    <p>Un simulador de juguete que corre en esta página con las reglas del plan y sin ruido: sonar al frente, memoria de 12 sectores y la máscara avanzada. La distancia y el ángulo al objetivo los da la cámara cenital, así que se conocen siempre; los obstáculos solo los ve el sonar. Los botones apagados son las acciones que la máscara bloquea en ese paso. El robot arranca sin haber mirado a los costados: primero hay que girar a un lado, volver, girar al otro y volver.</p>
+    <canvas id="demo-canvas" width="800" height="600" role="img" aria-label="Arena vista desde arriba con el robot, los obstáculos y el objetivo"></canvas>
+    <div class="demo-lado">
+      <div class="acciones" id="demo-acciones">
+        <button type="button" id="demo-a0" data-a="0" title="Avance corto"><b>AV</b><span>+8 cm</span></button>
+        <button type="button" id="demo-a1" data-a="1" title="Avance largo"><b>AL</b><span>+24 cm</span></button>
+        <button type="button" id="demo-a2" data-a="2" title="Giro a la izquierda"><b>GI</b><span>30° izq.</span></button>
+        <button type="button" id="demo-a3" data-a="3" title="Giro a la derecha"><b>GD</b><span>30° der.</span></button>
+        <button type="button" id="demo-a4" data-a="4" title="Retroceso"><b>RE</b><span>−6 cm</span></button>
+      </div>
+      <p class="fin" id="demo-fin" aria-live="polite"></p>
+      <dl class="lecturas">
+        <dt>Paso</dt><dd id="demo-paso">0</dd>
+        <dt>Sonar al frente</dt><dd id="demo-sonar">—</dd>
+        <dt>Objetivo</dt><dd id="demo-objetivo">—</dd>
+      </dl>
+      <ul class="bloqueos" id="demo-bloqueos"></ul>
+      <button type="button" class="demo-reset" id="demo-reset">Reiniciar</button>
+    </div>
+    <ul class="leyenda">
+      <li><i style="background:var(--f-sim)"></i>Memoria del sonar (más tenue = más vieja)</li>
+      <li><i style="background:var(--f-pc)"></i>Marcador del robot, que ve la cámara cenital</li>
+      <li><i style="background:var(--f-real)"></i>Objetivo y círculo de llegada (12 cm)</li>
+      <li><i style="background:var(--f-obst)"></i>Obstáculos</li>
+    </ul>
+  </section>
+</template>
+
+<script>
+(function () {
+  // Índice: cerrado en pantallas chicas, y resaltado de la sección visible.
+  var toc = document.getElementById('indice');
+  if (window.matchMedia('(max-width: 900px)').matches) toc.open = false;
+  var enlaces = {};
+  toc.querySelectorAll('a').forEach(function (a) { enlaces[decodeURIComponent(a.getAttribute('href').slice(1))] = a; });
+  if ('IntersectionObserver' in window) {
+    var obs = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting && enlaces[e.target.id]) {
+          Object.keys(enlaces).forEach(function (k) { enlaces[k].classList.remove('activo'); });
+          enlaces[e.target.id].classList.add('activo');
+        }
+      });
+    }, { rootMargin: '0px 0px -75% 0px' });
+    document.querySelectorAll('article h2[id]').forEach(function (h) { obs.observe(h); });
+  }
+
+  // Simulador de juguete.
+  var hueco = document.getElementById('demo-hueco');
+  if (!hueco) return;
+  hueco.replaceWith(document.getElementById('demo-tpl').content.cloneNode(true));
+  var cv = document.getElementById('demo-canvas'), ctx = cv.getContext('2d');
+  var W = 1.6, H = 1.2, R = 0.12, XS = 0.08, ALCANCE = 1.5;
+  var CFG = { dFreno: 0.15, dLargo: 0.45, thAl: Math.PI / 12, edadMax: 8, reMax: 2, dLlegada: 0.12, pasosMax: 150, margen: 0.03 };
+  var DS = [0.08, 0.24, 0, 0, -0.06], DPSI = [0, 0, Math.PI / 6, -Math.PI / 6, 0], NOM = ['AV', 'AL', 'GI', 'GD', 'RE'];
+  var cajas = [[0.70, 0, 0.20, 0.62], [1.30, 0.04, 0.24, 0.10]];
+  var meta = { x: 1.25, y: 0.45 };
+  var SEGS = [[0, 0, W, 0], [W, 0, W, H], [W, H, 0, H], [0, H, 0, 0]];
+  cajas.forEach(function (c) {
+    var x = c[0], y = c[1], w = c[2], h = c[3];
+    SEGS.push([x, y, x + w, y], [x + w, y, x + w, y + h], [x + w, y + h, x, y + h], [x, y + h, x, y]);
+  });
+  var st, mudo = false;
+
+  function rayoSeg(ox, oy, dx, dy, s) {
+    var ex = s[2] - s[0], ey = s[3] - s[1], den = dx * ey - dy * ex;
+    if (Math.abs(den) < 1e-9) return Infinity;
+    var t = ((s[0] - ox) * ey - (s[1] - oy) * ex) / den, u = ((s[0] - ox) * dy - (s[1] - oy) * dx) / den;
+    return (t >= 0 && u >= 0 && u <= 1) ? t : Infinity;
+  }
+  function sensor() { return [st.x + XS * Math.cos(st.psi), st.y + XS * Math.sin(st.psi)]; }
+  function sonar() {
+    var p = sensor(), mejor = Infinity;
+    for (var i = 0; i < 7; i++) {
+      var a = st.psi + (-15 + 5 * i) * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a);
+      for (var j = 0; j < SEGS.length; j++) mejor = Math.min(mejor, rayoSeg(p[0], p[1], dx, dy, SEGS[j]));
+    }
+    return Math.min(mejor, ALCANCE);
+  }
+  // La cámara cenital da la pose; con ella se calculan la distancia y el ángulo al objetivo.
+  function objetivo() {
+    var th = Math.atan2(meta.y - st.y, meta.x - st.x) - st.psi;
+    st.objD = Math.hypot(meta.x - st.x, meta.y - st.y); st.objTh = Math.atan2(Math.sin(th), Math.cos(th));
+  }
+  function medir(a) {
+    var s = sonar(), k;
+    st.sFrente = s; objetivo();
+    if (a === 2) { st.dist.push(st.dist.shift()); st.edad.push(st.edad.shift()); }
+    else if (a === 3) { st.dist.unshift(st.dist.pop()); st.edad.unshift(st.edad.pop()); }
+    else if (a !== null) {
+      for (k = 0; k < 12; k++) if (st.edad[k] < CFG.edadMax) st.dist[k] = Math.max(0, st.dist[k] - DS[a] * Math.cos(k * Math.PI / 6));
+    }
+    if (a !== null) for (k = 0; k < 12; k++) {
+      st.edad[k] = Math.min(st.edad[k] + 1, CFG.edadMax);
+      if (st.edad[k] >= CFG.edadMax) st.dist[k] = ALCANCE + XS;
+    }
+    st.dist[0] = s + XS; st.edad[0] = 0;
+    if (st.objD <= CFG.dLlegada) st.fin = 'llegada';
+  }
+  function despeje(k, ds) { return R + ds * Math.cos(k * Math.PI / 6) + CFG.margen; }
+  function mascara() {
+    var m = [true, true, true, true, false];
+    var por = ['', '', '', '', 'retroceder es ir a ciegas; solo se habilita con el frente bloqueado'];
+    var conocido = true, s = st.sFrente;
+    if (s < CFG.dFreno) {
+      m[0] = m[1] = false; por[0] = por[1] = 'regla 2, frente a menos de 15 cm';
+      m[4] = st.reSeg < CFG.reMax; if (!m[4]) por[4] = 'regla 2, ya retrocedió dos veces seguidas';
+    }
+    [1, 11].forEach(function (k) {
+      var lado = k === 1 ? 'izquierda' : 'derecha';
+      if (st.edad[k] >= CFG.edadMax) { if (m[0]) por[0] = 'regla 3, falta mirar a 30° a la ' + lado; if (m[1]) por[1] = por[0] || por[1]; m[0] = m[1] = false; }
+      else if (st.dist[k] < despeje(k, DS[0])) { if (m[0]) por[0] = 'regla 3, hay algo cerca a 30° a la ' + lado; if (m[1]) por[1] = por[0] || por[1]; m[0] = m[1] = false; }
+      else if (st.dist[k] < despeje(k, DS[1])) { if (m[1]) por[1] = 'regla 4, costado justo a la ' + lado; m[1] = false; }
+    });
+    [2, 10].forEach(function (k) {
+      if (st.edad[k] < CFG.edadMax && st.dist[k] < despeje(k, DS[0])) {
+        var t = 'regla 3, hay algo cerca a 60° a la ' + (k === 2 ? 'izquierda' : 'derecha');
+        if (m[0]) por[0] = t; if (m[1]) por[1] = t; m[0] = m[1] = false;
+      }
+    });
+    if (m[1] && s < CFG.dLargo) { m[1] = false; por[1] = 'regla 4, frente a menos de 45 cm'; }
+    if (m[0] && conocido) {
+      if (Math.abs(st.objTh) <= CFG.thAl) { m[2] = m[3] = false; por[2] = por[3] = 'regla 5, ya está alineado con el objetivo'; }
+      else if (st.objTh > 0) { m[3] = false; por[3] = 'regla 5, el objetivo está a la izquierda'; }
+      else { m[2] = false; por[2] = 'regla 5, el objetivo está a la derecha'; }
+    }
+    if (!m.some(Boolean)) m[(conocido && st.objTh < 0) ? 3 : 2] = true;
+    return { m: m, por: por };
+  }
+  function choca(x, y) {
+    if (x < R || x > W - R || y < R || y > H - R) return true;
+    for (var i = 0; i < cajas.length; i++) {
+      var c = cajas[i], cx = Math.max(c[0], Math.min(x, c[0] + c[2])), cy = Math.max(c[1], Math.min(y, c[1] + c[3]));
+      if (Math.hypot(x - cx, y - cy) < R) return true;
+    }
+    return false;
+  }
+  function actuar(a) {
+    if (st.fin || !mascara().m[a]) return;
+    st.tray.push([st.x, st.y]);
+    if (a === 2 || a === 3) st.psi += DPSI[a];
+    else {
+      for (var i = 0; i < 8; i++) {
+        var nx = st.x + DS[a] / 8 * Math.cos(st.psi), ny = st.y + DS[a] / 8 * Math.sin(st.psi);
+        if (choca(nx, ny)) { st.fin = 'choque'; break; }
+        st.x = nx; st.y = ny;
+      }
+    }
+    st.reSeg = a === 4 ? st.reSeg + 1 : 0; st.paso++;
+    if (!st.fin) medir(a);
+    if (!st.fin && st.paso >= CFG.pasosMax) st.fin = 'tiempo';
+    pintar();
+  }
+  function reiniciar() {
+    st = { x: 0.25, y: 0.45, psi: Math.PI / 2, paso: 0, dist: [], edad: [], objD: 0, objTh: 0,
+           reSeg: 0, fin: null, sFrente: ALCANCE, tray: [] };
+    for (var k = 0; k < 12; k++) { st.dist.push(ALCANCE + XS); st.edad.push(CFG.edadMax); }
+    medir(null); pintar();
+  }
+
+  function tok(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function cm(v) { return Math.round(v * 100) + ' cm'; }
+  function pintar() {
+    if (mudo) return;
+    var dpr = window.devicePixelRatio || 1, ancho = cv.clientWidth || 600, alto = ancho * 0.75;
+    if (cv.width !== Math.round(ancho * dpr)) { cv.width = Math.round(ancho * dpr); cv.height = Math.round(alto * dpr); }
+    var e = cv.width / W;
+    function X(x) { return x * e; } function Y(y) { return (H - y) * e; }
+    function cuna(x, y, ang, semi, r) { ctx.beginPath(); ctx.moveTo(X(x), Y(y)); ctx.arc(X(x), Y(y), r * e, -(ang + semi), -(ang - semi)); ctx.closePath(); }
+    var cSim = tok('--f-sim'), cReal = tok('--f-real'), cPc = tok('--f-pc'), cInk = tok('--f-ink');
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    ctx.fillStyle = tok('--f-floor'); ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.strokeStyle = cInk; ctx.lineWidth = 3 * dpr; ctx.strokeRect(1.5 * dpr, 1.5 * dpr, cv.width - 3 * dpr, cv.height - 3 * dpr);
+    ctx.fillStyle = tok('--f-obst'); ctx.strokeStyle = tok('--f-obst-line'); ctx.lineWidth = 1.5 * dpr;
+    cajas.forEach(function (c) { ctx.fillRect(X(c[0]), Y(c[1] + c[3]), c[2] * e, c[3] * e); ctx.strokeRect(X(c[0]), Y(c[1] + c[3]), c[2] * e, c[3] * e); });
+    // objetivo: marcador plano y círculo de llegada
+    var q = 0.04 * e;
+    ctx.strokeStyle = cReal; ctx.fillStyle = cReal; ctx.lineWidth = 1.5 * dpr; ctx.setLineDash([5 * dpr, 4 * dpr]);
+    ctx.beginPath(); ctx.arc(X(meta.x), Y(meta.y), CFG.dLlegada * e, 0, 2 * Math.PI); ctx.globalAlpha = 0.12; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle = tok('--f-paper'); ctx.fillRect(X(meta.x) - q, Y(meta.y) - q, 2 * q, 2 * q); ctx.strokeRect(X(meta.x) - q, Y(meta.y) - q, 2 * q, 2 * q);
+    ctx.fillStyle = cReal; ctx.fillRect(X(meta.x) - q / 2, Y(meta.y) - q / 2, q, q);
+    // trayectoria
+    if (st.tray.length) {
+      ctx.strokeStyle = cInk; ctx.globalAlpha = 0.35; ctx.lineWidth = 1.5 * dpr; ctx.beginPath();
+      st.tray.concat([[st.x, st.y]]).forEach(function (p, i) { if (i) ctx.lineTo(X(p[0]), Y(p[1])); else ctx.moveTo(X(p[0]), Y(p[1])); });
+      ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    // memoria por sectores
+    ctx.fillStyle = cSim; ctx.strokeStyle = cSim;
+    for (var k = 0; k < 12; k++) {
+      if (st.edad[k] >= CFG.edadMax) continue;
+      cuna(st.x, st.y, st.psi + k * Math.PI / 6, Math.PI / 12, Math.min(st.dist[k], ALCANCE));
+      ctx.globalAlpha = Math.max(0.07, 0.36 - 0.04 * st.edad[k]); ctx.fill();
+      ctx.globalAlpha = 0.5; ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    // línea al objetivo: la distancia d que mide la cámara cenital
+    ctx.strokeStyle = cReal; ctx.lineWidth = 1.5 * dpr; ctx.setLineDash([3 * dpr, 4 * dpr]);
+    ctx.beginPath(); ctx.moveTo(X(st.x), Y(st.y)); ctx.lineTo(X(meta.x), Y(meta.y)); ctx.stroke(); ctx.setLineDash([]);
+    // robot
+    ctx.fillStyle = tok('--f-paper'); ctx.strokeStyle = cInk; ctx.lineWidth = 2 * dpr;
+    ctx.beginPath(); ctx.arc(X(st.x), Y(st.y), R * e, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 2.5 * dpr; ctx.beginPath(); ctx.moveTo(X(st.x), Y(st.y)); ctx.lineTo(X(st.x + R * Math.cos(st.psi)), Y(st.y + R * Math.sin(st.psi))); ctx.stroke();
+    // marcador sobre el robot
+    var mq = 0.04 * e; ctx.save(); ctx.translate(X(st.x), Y(st.y)); ctx.rotate(-st.psi);
+    ctx.fillStyle = tok('--f-paper'); ctx.strokeStyle = cPc; ctx.lineWidth = 1.5 * dpr; ctx.fillRect(-mq, -mq, 2 * mq, 2 * mq); ctx.strokeRect(-mq, -mq, 2 * mq, 2 * mq);
+    ctx.fillStyle = cPc; ctx.fillRect(-mq / 2, -mq / 2, mq, mq); ctx.restore();
+
+    // panel
+    var mk = mascara(), items = [];
+    for (var a = 0; a < 5; a++) {
+      document.getElementById('demo-a' + a).disabled = !!st.fin || !mk.m[a];
+      if (!mk.m[a]) items.push('<li><b>' + NOM[a] + '</b> bloqueada: ' + mk.por[a] + '</li>');
+    }
+    document.getElementById('demo-bloqueos').innerHTML = st.fin ? '' : items.join('');
+    document.getElementById('demo-paso').textContent = st.paso + ' de ' + CFG.pasosMax;
+    document.getElementById('demo-sonar').textContent = st.sFrente >= ALCANCE ? 'sin eco (más de 150 cm)' : cm(st.sFrente);
+    var lado = st.objTh >= 0 ? 'a la izquierda' : 'a la derecha', gr = Math.round(Math.abs(st.objTh) * 180 / Math.PI);
+    document.getElementById('demo-objetivo').textContent = 'a ' + cm(st.objD) + ', ' + gr + '° ' + lado + ' (lo mide la cámara cenital)';
+    document.getElementById('demo-fin').textContent = st.fin === 'llegada' ? 'Llegada: la cámara mide 12 cm o menos hasta el objetivo y el robot se detiene.' :
+      st.fin === 'choque' ? 'Choque: en H0 el episodio termina acá.' : st.fin === 'tiempo' ? 'Se terminaron los 150 pasos.' : '';
+  }
+  document.getElementById('demo-acciones').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (b && !b.disabled) actuar(Number(b.dataset.a));
+  });
+  document.getElementById('demo-reset').addEventListener('click', reiniciar);
+  window.addEventListener('resize', pintar);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', pintar);
+  new MutationObserver(pintar).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  window.demoRobot = { estado: function () { return JSON.parse(JSON.stringify(st)); }, poner: function (e2) { st = e2; pintar(); }, silencio: function (v) { mudo = v; pintar(); }, actuar: actuar, mascara: mascara, reiniciar: reiniciar };
+  reiniciar();
+})();
+</script>

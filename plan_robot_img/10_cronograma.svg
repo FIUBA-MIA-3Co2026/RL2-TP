@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 450" width="1000" height="450" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img">
+<rect x="0.75" y="0.75" width="998.5" height="448.5" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="28" y="40" font-size="19" font-weight="600" fill="#111827" text-anchor="start">Cuatro semanas: la simulación asegura la entrega; el robot tiene un corte el 30/11</text>
+<text x="28" y="62" font-size="13" fill="#4b5563" text-anchor="start">Del sábado 14/11 al domingo 13/12/2026. Rombos: puntos de control</text>
+<rect x="215.0" y="84" width="174.4" height="24" rx="4" fill="#f3f4f6" stroke="#f3f4f6" stroke-width="0"/>
+<text x="302.2" y="101" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">14–20/11</text>
+<path d="M214.0 84 L214.0 356" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="391.4" y="84" width="174.4" height="24" rx="4" fill="#f3f4f6" stroke="#f3f4f6" stroke-width="0"/>
+<text x="478.59999999999997" y="101" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">21–27/11</text>
+<path d="M390.4 84 L390.4 356" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="567.8" y="84" width="174.4" height="24" rx="4" fill="#f3f4f6" stroke="#f3f4f6" stroke-width="0"/>
+<text x="655.0" y="101" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">28/11–4/12</text>
+<path d="M566.8 84 L566.8 356" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="744.1999999999999" y="84" width="174.4" height="24" rx="4" fill="#f3f4f6" stroke="#f3f4f6" stroke-width="0"/>
+<text x="831.4" y="101" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">5–11/12</text>
+<path d="M743.1999999999999 84 L743.1999999999999 356" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="920.6" y="84" width="48.4" height="24" rx="4" fill="#f3f4f6" stroke="#f3f4f6" stroke-width="0"/>
+<text x="944.8000000000001" y="101" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">12–13</text>
+<path d="M919.6 84 L919.6 356" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<path d="M970.0 84 L970.0 356" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="28" y="138" font-size="13" font-weight="600" fill="#111827" text-anchor="start">Simulación y</text>
+<text x="28" y="154" font-size="13" font-weight="600" fill="#111827" text-anchor="start">entrenamiento</text>
+<text x="28" y="194" font-size="13" font-weight="600" fill="#111827" text-anchor="start">Hardware y firmware</text>
+<text x="28" y="250" font-size="13" font-weight="600" fill="#111827" text-anchor="start">Sim2real</text>
+<text x="28" y="306" font-size="13" font-weight="600" fill="#111827" text-anchor="start">Informe y entrega</text>
+<rect x="216.0" y="124" width="172.4" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="302.2" y="138" font-size="11.5" fill="#111827" text-anchor="middle">Simulador + notebook +</text>
+<text x="302.2" y="151.5" font-size="11.5" fill="#111827" text-anchor="middle">baseline</text>
+<rect x="392.4" y="124" width="172.4" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="478.59999999999997" y="145" font-size="11.5" fill="#111827" text-anchor="middle">Experimentos E1 a E4</text>
+<rect x="644.4" y="124" width="96.8" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="692.8" y="138" font-size="11.5" fill="#111827" text-anchor="middle">Reentrenar</text>
+<text x="692.8" y="151.5" font-size="11.5" fill="#111827" text-anchor="middle">con sysID</text>
+<rect x="216.0" y="180" width="172.4" height="34" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="302.2" y="194" font-size="11.5" fill="#111827" text-anchor="middle">Decisiones, piezas y</text>
+<text x="302.2" y="207.5" font-size="11.5" fill="#111827" text-anchor="middle">armado</text>
+<rect x="392.4" y="180" width="248.0" height="34" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="516.4" y="201" font-size="11.5" fill="#111827" text-anchor="middle">Firmware base + localizador cenital</text>
+<rect x="518.4" y="236" width="122.0" height="34" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="579.4" y="257" font-size="11.5" fill="#111827" text-anchor="middle">sysID</text>
+<rect x="644.4" y="236" width="96.8" height="34" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="692.8" y="257" font-size="11.5" fill="#111827" text-anchor="middle">PC en el lazo</text>
+<rect x="745.1999999999999" y="236" width="122.0" height="34" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="806.1999999999999" y="250" font-size="11.5" fill="#111827" text-anchor="middle">Red a bordo +</text>
+<text x="806.1999999999999" y="263.5" font-size="11.5" fill="#111827" text-anchor="middle">ensayos</text>
+<rect x="216.0" y="292" width="71.6" height="34" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="251.8" y="306" font-size="11.5" fill="#111827" text-anchor="middle">Mail al</text>
+<text x="251.8" y="319.5" font-size="11.5" fill="#111827" text-anchor="middle">docente</text>
+<rect x="745.1999999999999" y="292" width="172.4" height="34" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="831.4" y="313" font-size="11.5" fill="#111827" text-anchor="middle">Informe PDF</text>
+<rect x="921.6" y="292" width="46.4" height="34" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="944.8000000000001" y="313" font-size="11.5" fill="#111827" text-anchor="middle">Entrega</text>
+<path d="M390.4 362l9 9l-9 9l-9 -9z" fill="#111827"/>
+<text x="390.4" y="398" font-size="12.5" font-weight="600" fill="#111827" text-anchor="middle">G1 · 20/11</text>
+<text x="390.4" y="414" font-size="12" fill="#4b5563" text-anchor="middle">baseline entrenada en sim</text>
+<path d="M642.4 362l9 9l-9 9l-9 -9z" fill="#111827"/>
+<text x="642.4" y="398" font-size="12.5" font-weight="600" fill="#111827" text-anchor="middle">G2 · 30/11</text>
+<text x="642.4" y="414" font-size="12" fill="#4b5563" text-anchor="middle">¿sigue el robot real?</text>
+<path d="M818.8 362l9 9l-9 9l-9 -9z" fill="#111827"/>
+<text x="818.8" y="398" font-size="12.5" font-weight="600" fill="#111827" text-anchor="middle">G3 · 7/12</text>
+<text x="818.8" y="414" font-size="12" fill="#4b5563" text-anchor="middle">ensayos reales cerrados</text>
+<path d="M970.0 362l9 9l-9 9l-9 -9z" fill="#111827"/>
+<text x="979.0" y="398" font-size="12.5" font-weight="600" fill="#111827" text-anchor="end">13/12</text>
+<text x="979.0" y="414" font-size="12" fill="#4b5563" text-anchor="end">entrega</text>
+<text x="28" y="436" font-size="12.5" fill="#4b5563" text-anchor="start">Si en G2 el hardware no está andando, se entrega solo la simulación, que ya cumple la consigna, y el robot queda como anexo.</text>
+</svg>

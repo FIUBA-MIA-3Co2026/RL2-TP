@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 412" width="1000" height="412" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img">
+<defs><marker id="m059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker></defs>
+<defs><marker id="m6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker></defs>
+<rect x="0.75" y="0.75" width="998.5" height="410.5" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="28" y="40" font-size="19" font-weight="600" fill="#111827" text-anchor="start">Sim2real como lazo: cada ensayo real corrige el simulador</text>
+<text x="28" y="62" font-size="13" fill="#4b5563" text-anchor="start">Naranja: se hace con el robot · Azul: simulación · Violeta: verificación · Verde: análisis en la PC</text>
+<rect x="28" y="92" width="212" height="108" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="40" y="115.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">1 · Medir el robot</text>
+<text x="40" y="134.2" font-size="12" fill="#4b5563" text-anchor="start">Desplazamiento de cada</text>
+<text x="40" y="150.7" font-size="12" fill="#4b5563" text-anchor="start">primitiva, ruido del sonar y</text>
+<text x="40" y="167.2" font-size="12" fill="#4b5563" text-anchor="start">error de la cámara cenital.</text>
+<rect x="272" y="92" width="212" height="108" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="284" y="115.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">2 · Ajustar el</text>
+<text x="284" y="133.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">simulador</text>
+<text x="284" y="152.2" font-size="12" fill="#4b5563" text-anchor="start">Valores nominales y rangos</text>
+<text x="284" y="168.7" font-size="12" fill="#4b5563" text-anchor="start">de aleatorización salen de</text>
+<text x="284" y="185.2" font-size="12" fill="#4b5563" text-anchor="start">las mediciones.</text>
+<rect x="516" y="92" width="212" height="108" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="528" y="115.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">3 · Entrenar y evaluar</text>
+<text x="528" y="134.2" font-size="12" fill="#4b5563" text-anchor="start">Notebook auditable; mapas</text>
+<text x="528" y="150.7" font-size="12" fill="#4b5563" text-anchor="start">fijos que copian la arena</text>
+<text x="528" y="167.2" font-size="12" fill="#4b5563" text-anchor="start">real.</text>
+<rect x="760" y="92" width="212" height="108" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="772" y="115.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">4 · Exportar y</text>
+<text x="772" y="133.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">verificar</text>
+<text x="772" y="152.2" font-size="12" fill="#4b5563" text-anchor="start">Pesos a C; vectores dorados;</text>
+<text x="772" y="168.7" font-size="12" fill="#4b5563" text-anchor="start">mismos logits que en la PC.</text>
+<rect x="28" y="274" width="212" height="108" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="40" y="297.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">8 · Medir la brecha</text>
+<text x="40" y="316.2" font-size="12" fill="#4b5563" text-anchor="start">Éxito y trayectorias,</text>
+<text x="40" y="332.7" font-size="12" fill="#4b5563" text-anchor="start">simulación contra real.</text>
+<rect x="272" y="274" width="212" height="108" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="284" y="297.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">7 · Ensayos reales</text>
+<text x="284" y="316.2" font-size="12" fill="#4b5563" text-anchor="start">30 intentos por política; la</text>
+<text x="284" y="332.7" font-size="12" fill="#4b5563" text-anchor="start">cámara cenital hace de</text>
+<text x="284" y="349.2" font-size="12" fill="#4b5563" text-anchor="start">árbitro.</text>
+<rect x="516" y="274" width="212" height="108" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="528" y="297.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">6 · Red en el ESP32</text>
+<text x="528" y="316.2" font-size="12" fill="#4b5563" text-anchor="start">Memoria, máscara y red a</text>
+<text x="528" y="332.7" font-size="12" fill="#4b5563" text-anchor="start">bordo; la PC solo manda la</text>
+<text x="528" y="349.2" font-size="12" fill="#4b5563" text-anchor="start">pose.</text>
+<rect x="760" y="274" width="212" height="108" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="772" y="297.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">5 · PC en el lazo</text>
+<text x="772" y="316.2" font-size="12" fill="#4b5563" text-anchor="start">La red corre en la PC con el</text>
+<text x="772" y="332.7" font-size="12" fill="#4b5563" text-anchor="start">sonar que manda el robot.</text>
+<path d="M240 146 L272 146" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M272 328 L240 328" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M484 146 L516 146" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M516 328 L484 328" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M728 146 L760 146" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M760 328 L728 328" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M866 200 L866 274" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M134 274 L134 238 L378 238 L378 200" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#m059669)"/>
+<text x="256" y="231" font-size="12" fill="#059669" text-anchor="middle">repetir hasta cerrar la brecha</text>
+</svg>

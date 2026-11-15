@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 704" width="1000" height="704" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img">
+<defs><marker id="m7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<defs><marker id="m6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker></defs>
+<rect x="0.75" y="0.75" width="998.5" height="702.5" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="28" y="40" font-size="19" font-weight="600" fill="#111827" text-anchor="start">Arquitectura de entrenamiento: el simulador corre en lote y SB3 hace el PPO</text>
+<text x="28" y="62" font-size="13" fill="#4b5563" text-anchor="start">N entornos en paralelo (objetivo: 1024) viven en tensores; el adaptador los presenta a SB3 como un VecEnv</text>
+<rect x="28" y="84" width="350" height="440" rx="10" fill="#eff6ff" fill-opacity="0.55" stroke="#2563eb" stroke-width="1.5"/>
+<text x="42" y="107" font-size="13.5" font-weight="600" fill="#2563eb" text-anchor="start">Simulador en lote (PyTorch, GPU o CPU)</text>
+<rect x="622" y="84" width="350" height="440" rx="10" fill="#eff6ff" fill-opacity="0.55" stroke="#2563eb" stroke-width="1.5"/>
+<text x="636" y="107" font-size="13.5" font-weight="600" fill="#2563eb" text-anchor="start">MaskablePPO (sb3-contrib)</text>
+<rect x="44" y="120" width="318" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="53" y="139.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Mapas y curriculum</text>
+<text x="53" y="158.3" font-size="12" fill="#4b5563" text-anchor="start">Arena, obstáculos, pose inicial y objetivo</text>
+<text x="53" y="174.8" font-size="12" fill="#4b5563" text-anchor="start">según el nivel.</text>
+<rect x="44" y="200" width="318" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="53" y="219.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Aleatorización de dominio</text>
+<text x="53" y="238.3" font-size="12" fill="#4b5563" text-anchor="start">Tamaño de los pasos, sonar, cámara cenital y</text>
+<text x="53" y="254.8" font-size="12" fill="#4b5563" text-anchor="start">fallas, por episodio y paso.</text>
+<rect x="44" y="280" width="318" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="53" y="299.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Dinámica y colisiones</text>
+<text x="53" y="318.3" font-size="12" fill="#4b5563" text-anchor="start">Primitiva → desplazamiento con ruido; choque</text>
+<text x="53" y="334.8" font-size="12" fill="#4b5563" text-anchor="start">contra paredes y cajas.</text>
+<rect x="44" y="360" width="318" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="53" y="379.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Sensores</text>
+<text x="53" y="398.3" font-size="12" fill="#4b5563" text-anchor="start">Sonar al frente, pose de la cámara cenital y</text>
+<text x="53" y="414.8" font-size="12" fill="#4b5563" text-anchor="start">memoria por sectores.</text>
+<rect x="44" y="440" width="318" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="53" y="459.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Recompensa y reinicio</text>
+<text x="53" y="478.3" font-size="12" fill="#4b5563" text-anchor="start">Recompensa, fin de episodio y auto-reset por</text>
+<text x="53" y="494.8" font-size="12" fill="#4b5563" text-anchor="start">entorno.</text>
+<rect x="638" y="120" width="318" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="647" y="139.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Actor MLP 64-64</text>
+<text x="647" y="158.3" font-size="12" fill="#4b5563" text-anchor="start">Observación → 5 logits, uno por acción.</text>
+<rect x="638" y="200" width="318" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="647" y="219.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Máscara de acciones</text>
+<text x="647" y="238.3" font-size="12" fill="#4b5563" text-anchor="start">Los logits de acciones inválidas pasan a −∞.</text>
+<rect x="638" y="280" width="318" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="647" y="299.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Crítico MLP 64-64</text>
+<text x="647" y="318.3" font-size="12" fill="#4b5563" text-anchor="start">Estima V(s); solo se usa al entrenar.</text>
+<rect x="638" y="360" width="318" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="647" y="379.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Buffer de rollout + GAE</text>
+<text x="647" y="398.3" font-size="12" fill="#4b5563" text-anchor="start">N × n_steps transiciones con sus máscaras.</text>
+<rect x="638" y="440" width="318" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="647" y="459.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Actualización PPO-Clip</text>
+<text x="647" y="478.3" font-size="12" fill="#4b5563" text-anchor="start">Minilotes con Adam; ratio recortado en ε.</text>
+<rect x="402" y="210" width="196" height="188" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="414" y="233.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Adaptador VecEnv</text>
+<text x="414" y="252.2" font-size="12.5" fill="#4b5563" text-anchor="start">Convierte tensores a</text>
+<text x="414" y="269.2" font-size="12.5" fill="#4b5563" text-anchor="start">numpy y expone</text>
+<text x="414" y="286.2" font-size="12.5" fill="#4b5563" text-anchor="start">action_masks() a SB3.</text>
+<text x="414" y="303.2" font-size="12.5" fill="#4b5563" text-anchor="start">→ observación,</text>
+<text x="414" y="320.2" font-size="12.5" fill="#4b5563" text-anchor="start">recompensa, fin, máscara</text>
+<text x="414" y="337.2" font-size="12.5" fill="#4b5563" text-anchor="start">← acciones</text>
+<path d="M378 250 L402 250" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M598 250 L622 250" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M622 358 L598 358" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M402 358 L378 358" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<rect x="28" y="548" width="944" height="128" rx="10" fill="#f5f3ff" fill-opacity="0.55" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="42" y="571" font-size="13.5" font-weight="600" fill="#7c3aed" text-anchor="start">Callbacks y registro (todo queda en runs/&lt;run_id&gt;/)</text>
+<rect x="44" y="584" width="214" height="76" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="54" y="604.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Evaluación periódica</text>
+<text x="54" y="623.3" font-size="12" fill="#4b5563" text-anchor="start">Mapas fijos, política</text>
+<text x="54" y="639.8" font-size="12" fill="#4b5563" text-anchor="start">determinista.</text>
+<rect x="272" y="584" width="214" height="76" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="282" y="604.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Checkpoints</text>
+<text x="282" y="623.3" font-size="12" fill="#4b5563" text-anchor="start">Cada K pasos, con SHA-256.</text>
+<rect x="500" y="584" width="214" height="76" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="510" y="604.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Curriculum por pasos</text>
+<text x="510" y="623.3" font-size="12" fill="#4b5563" text-anchor="start">Cambio de nivel en pasos</text>
+<text x="510" y="639.8" font-size="12" fill="#4b5563" text-anchor="start">fijados.</text>
+<rect x="728" y="584" width="214" height="76" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="738" y="604.8" font-size="13.5" font-weight="600" fill="#111827" text-anchor="start">Logs</text>
+<text x="738" y="623.3" font-size="12" fill="#4b5563" text-anchor="start">CSV y TensorBoard por</text>
+<text x="738" y="639.8" font-size="12" fill="#4b5563" text-anchor="start">semilla.</text>
+<path d="M797 524 L797 548" fill="none" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#m7c3aed)"/>
+</svg>

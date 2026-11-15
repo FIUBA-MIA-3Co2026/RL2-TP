@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 590" width="1000" height="590" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img">
+<defs><marker id="mea580c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ea580c"/></marker></defs>
+<defs><marker id="m059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker></defs>
+<defs><marker id="m6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker></defs>
+<rect x="0.75" y="0.75" width="998.5" height="588.5" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="28" y="40" font-size="19" font-weight="600" fill="#111827" text-anchor="start">Hardware: el robot lleva solo el sonar; la cámara va sobre la arena</text>
+<text x="28" y="62" font-size="13" fill="#4b5563" text-anchor="start">Borde continuo: lo que ya tenés o se imprime · Borde punteado: opcional · La PC y la cámara son parte del lazo</text>
+<rect x="28" y="84" width="600" height="478" rx="10" fill="#fff7ed" fill-opacity="0.55" stroke="#ea580c" stroke-width="1.5"/>
+<text x="42" y="107" font-size="13.5" font-weight="600" fill="#ea580c" text-anchor="start">Robot (chasis de 3 ruedas: 2 motrices y una rueda loca)</text>
+<rect x="668" y="84" width="304" height="478" rx="10" fill="#ecfdf5" fill-opacity="0.55" stroke="#059669" stroke-width="1.5"/>
+<text x="682" y="107" font-size="13.5" font-weight="600" fill="#059669" text-anchor="start">PC + cámara cenital (fuera del robot)</text>
+<rect x="44" y="120" width="200" height="80" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="56" y="143.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Sonar HC-SR04</text>
+<text x="56" y="162.2" font-size="12" fill="#4b5563" text-anchor="start">Fijo al frente. Eco:</text>
+<text x="56" y="178.7" font-size="12" fill="#4b5563" text-anchor="start">divisor a 3,3 V</text>
+<rect x="260" y="120" width="170" height="80" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="272" y="143.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Marcador impreso</text>
+<text x="272" y="162.2" font-size="12" fill="#4b5563" text-anchor="start">Arriba del robot. Lo</text>
+<text x="272" y="178.7" font-size="12" fill="#4b5563" text-anchor="start">ve la cámara</text>
+<rect x="446" y="120" width="166" height="80" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="458" y="143.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">2 microswitches</text>
+<text x="458" y="162.2" font-size="12" fill="#4b5563" text-anchor="start">Paragolpes izq. y</text>
+<text x="458" y="178.7" font-size="12" fill="#4b5563" text-anchor="start">der. (H1)</text>
+<rect x="248" y="250" width="180" height="126" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="260" y="273.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">ESP32-S3</text>
+<text x="260" y="292.2" font-size="12" fill="#4b5563" text-anchor="start">En cada paso: mover,</text>
+<text x="260" y="308.7" font-size="12" fill="#4b5563" text-anchor="start">frenar, medir y</text>
+<text x="260" y="325.2" font-size="12" fill="#4b5563" text-anchor="start">decidir. Memoria,</text>
+<text x="260" y="341.7" font-size="12" fill="#4b5563" text-anchor="start">máscara y red a bordo.</text>
+<text x="260" y="358.2" font-size="12" fill="#4b5563" text-anchor="start">WiFi.</text>
+<rect x="44" y="250" width="160" height="76" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="56" y="273.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Driver puente H</text>
+<text x="56" y="292.2" font-size="12" fill="#4b5563" text-anchor="start">2 canales: PWM +</text>
+<text x="56" y="308.7" font-size="12" fill="#4b5563" text-anchor="start">dirección</text>
+<rect x="44" y="350" width="74" height="56" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="52" y="368.0" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">Motor</text>
+<text x="52" y="384.5" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">izq.</text>
+<rect x="130" y="350" width="74" height="56" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="138" y="368.0" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">Motor</text>
+<text x="138" y="384.5" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">der.</text>
+<rect x="44" y="450" width="160" height="76" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="56" y="473.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Batería de</text>
+<text x="56" y="491.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">motores</text>
+<text x="56" y="510.2" font-size="12" fill="#4b5563" text-anchor="start">2S Li-ion o 4 a 6 AA</text>
+<rect x="248" y="450" width="180" height="76" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="260" y="473.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Regulador 5 V y</text>
+<text x="260" y="491.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">3,3 V</text>
+<text x="260" y="510.2" font-size="12" fill="#4b5563" text-anchor="start">ESP32 y sonar</text>
+<text x="462" y="400" font-size="12" fill="#4b5563" text-anchor="start">El robot no lleva cámara</text>
+<text x="462" y="416" font-size="12" fill="#4b5563" text-anchor="start">ni servo: gira sobre su</text>
+<text x="462" y="432" font-size="12" fill="#4b5563" text-anchor="start">eje para mirar.</text>
+<text x="462" y="478" font-size="12" fill="#4b5563" text-anchor="start">Masa común entre todas</text>
+<text x="462" y="494" font-size="12" fill="#4b5563" text-anchor="start">las fuentes. Capacitor</text>
+<text x="462" y="510" font-size="12" fill="#4b5563" text-anchor="start">cerca del ESP32.</text>
+<path d="M144 200 L144 225 L290 225 L290 250" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M529 200 L529 225 L400 225 L400 250" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M248 285 L204 285" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M81 326 L81 350" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M167 326 L167 350" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M124 450 L124 326" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#m6b7280)"/>
+<path d="M204 485 L248 485" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#m6b7280)"/>
+<path d="M338 450 L338 376" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#m6b7280)"/>
+<rect x="684" y="116" width="272" height="74" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="696" y="139.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Cámara cenital</text>
+<text x="696" y="158.2" font-size="12" fill="#4b5563" text-anchor="start">Fija sobre la arena, conectada a la</text>
+<text x="696" y="174.7" font-size="12" fill="#4b5563" text-anchor="start">PC</text>
+<rect x="684" y="204" width="272" height="84" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="696" y="227.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Localizador</text>
+<text x="696" y="246.2" font-size="12" fill="#4b5563" text-anchor="start">OpenCV: pose del robot (x, y, rumbo)</text>
+<text x="696" y="262.7" font-size="12" fill="#4b5563" text-anchor="start">y posición del objetivo</text>
+<rect x="684" y="302" width="272" height="84" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="696" y="325.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Registrador y árbitro</text>
+<text x="696" y="344.2" font-size="12" fill="#4b5563" text-anchor="start">Guarda telemetría, poses y video;</text>
+<text x="696" y="360.7" font-size="12" fill="#4b5563" text-anchor="start">decide llegada, choque y tiempo</text>
+<rect x="684" y="400" width="272" height="74" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="696" y="423.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">PC en el lazo (etapa 1)</text>
+<text x="696" y="442.2" font-size="12" fill="#4b5563" text-anchor="start">Corre la política con el sonar del</text>
+<text x="696" y="458.7" font-size="12" fill="#4b5563" text-anchor="start">robot</text>
+<rect x="684" y="488" width="272" height="58" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="696" y="511.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Notebook de análisis</text>
+<text x="696" y="530.2" font-size="12" fill="#4b5563" text-anchor="start">Simulación contra real</text>
+<path d="M820 190 L820 204" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M684 262 L428 262" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#m059669)"/>
+<text x="556" y="254" font-size="12" fill="#059669" text-anchor="middle">WiFi: pose en cada paso</text>
+<path d="M428 340 L684 340" fill="none" stroke="#ea580c" stroke-width="1.6" marker-end="url(#mea580c)"/>
+<text x="556" y="358" font-size="12" fill="#ea580c" text-anchor="middle">WiFi: pedido de pose y telemetría</text>
+<text x="44" y="549" font-size="12" fill="#4b5563" text-anchor="start">Línea punteada: alimentación. El marcador no se conecta: la cámara lo ve desde arriba.</text>
+</svg>

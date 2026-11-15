@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 674" width="1000" height="674" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img">
+<defs><marker id="m6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker></defs>
+<rect x="0.75" y="0.75" width="998.5" height="672.5" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="28" y="40" font-size="19" font-weight="600" fill="#111827" text-anchor="start">Máscara de acciones: reglas fijas que la red no puede violar</text>
+<text x="28" y="62" font-size="13" fill="#4b5563" text-anchor="start">Se evalúan en orden, de arriba hacia abajo. Los umbrales son valores iniciales, a ajustar con el robot real</text>
+<circle cx="46" cy="127" r="15" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="46" y="132" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">1</text>
+<rect x="78" y="92" width="372" height="70" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="88" y="112.0" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">Si…</text>
+<text x="88" y="129.5" font-size="13" fill="#4b5563" text-anchor="start">Paragolpes activo (solo con microswitches, nivel</text>
+<text x="88" y="147.0" font-size="13" fill="#4b5563" text-anchor="start">H1)</text>
+<path d="M450 127 L490 127" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<rect x="490" y="92" width="482" height="70" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="500" y="112.0" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">Entonces…</text>
+<text x="500" y="129.5" font-size="13" fill="#4b5563" text-anchor="start">Bloquea AV y AL. Habilita RE. Bloquea el giro hacia el lado</text>
+<text x="500" y="147.0" font-size="13" fill="#4b5563" text-anchor="start">tocado. No sigue evaluando.</text>
+<path d="M46 142 L46 161" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<circle cx="46" cy="211" r="15" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="46" y="216" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">2</text>
+<rect x="78" y="176" width="372" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="88" y="196.0" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">Si…</text>
+<text x="88" y="213.5" font-size="13" fill="#4b5563" text-anchor="start">Frente a menos de d_freno (15 cm)</text>
+<path d="M450 211 L490 211" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<rect x="490" y="176" width="482" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="500" y="196.0" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">Entonces…</text>
+<text x="500" y="213.5" font-size="13" fill="#4b5563" text-anchor="start">Bloquea AV y AL. Habilita RE, como máximo dos veces seguidas.</text>
+<path d="M46 226 L46 245" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<circle cx="46" cy="295" r="15" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="46" y="300" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">3</text>
+<rect x="78" y="260" width="372" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="88" y="280.0" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">Si…</text>
+<text x="88" y="297.5" font-size="13" fill="#4b5563" text-anchor="start">Costados a ±30° sin mirar, o algo cerca a ±30° o</text>
+<text x="88" y="315.0" font-size="13" fill="#4b5563" text-anchor="start">a ±60°</text>
+<path d="M450 295 L490 295" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<rect x="490" y="260" width="482" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="500" y="280.0" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">Entonces…</text>
+<text x="500" y="297.5" font-size="13" fill="#4b5563" text-anchor="start">Bloquea AV y AL: antes de avanzar hay que girar y mirar los</text>
+<text x="500" y="315.0" font-size="13" fill="#4b5563" text-anchor="start">hombros.</text>
+<path d="M46 310 L46 329" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<circle cx="46" cy="379" r="15" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="46" y="384" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">4</text>
+<rect x="78" y="344" width="372" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="88" y="364.0" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">Si…</text>
+<text x="88" y="381.5" font-size="13" fill="#4b5563" text-anchor="start">Frente a menos de d_largo (45 cm), o costados</text>
+<text x="88" y="399.0" font-size="13" fill="#4b5563" text-anchor="start">justos</text>
+<path d="M450 379 L490 379" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<rect x="490" y="344" width="482" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="500" y="364.0" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">Entonces…</text>
+<text x="500" y="381.5" font-size="13" fill="#4b5563" text-anchor="start">Bloquea AL: solo se avanza de a pasos cortos.</text>
+<path d="M46 394 L46 413" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<circle cx="46" cy="463" r="15" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="46" y="468" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">5</text>
+<rect x="78" y="428" width="372" height="70" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="88" y="448.0" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">Si…</text>
+<text x="88" y="465.5" font-size="13" fill="#4b5563" text-anchor="start">Se puede avanzar y hay pose de la cámara de hace</text>
+<text x="88" y="483.0" font-size="13" fill="#4b5563" text-anchor="start">10 pasos o menos</text>
+<path d="M450 463 L490 463" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<rect x="490" y="428" width="482" height="70" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="500" y="448.0" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">Entonces…</text>
+<text x="500" y="465.5" font-size="13" fill="#4b5563" text-anchor="start">Poda por objetivo: si |θ| ≤ 15°, bloquea GI y GD. Si el objetivo</text>
+<text x="500" y="483.0" font-size="13" fill="#4b5563" text-anchor="start">está a un lado, bloquea el giro hacia el otro.</text>
+<path d="M46 478 L46 497" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<circle cx="46" cy="547" r="15" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="46" y="552" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">6</text>
+<rect x="78" y="512" width="372" height="70" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="88" y="532.0" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">Si…</text>
+<text x="88" y="549.5" font-size="13" fill="#4b5563" text-anchor="start">Quedó todo bloqueado</text>
+<path d="M450 547 L490 547" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<rect x="490" y="512" width="482" height="70" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="500" y="532.0" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">Entonces…</text>
+<text x="500" y="549.5" font-size="13" fill="#4b5563" text-anchor="start">Habilita el giro hacia el lado del objetivo. La máscara nunca</text>
+<text x="500" y="567.0" font-size="13" fill="#4b5563" text-anchor="start">queda vacía: hay un test de propiedad que lo comprueba.</text>
+<text x="28" y="614" font-size="12.5" fill="#4b5563" text-anchor="start">Acciones: AV avance corto (8 cm) · AL avance largo (24 cm) · GI giro de 30° a la izquierda · GD giro de 30° a la derecha · RE retroceso (6 cm).</text>
+<text x="28" y="634" font-size="12.5" fill="#4b5563" text-anchor="start">Ninguna lectura del sonar bloquea un giro: al girar en el lugar el robot no sale de su círculo de barrido. Mirar es siempre seguro.</text>
+<text x="28" y="654" font-size="12.5" fill="#4b5563" text-anchor="start">RE arranca bloqueada: retroceder es ir a ciegas. Solo la habilitan las reglas 1 y 2.</text>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 556" width="1000" height="556" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img">
+<defs><marker id="m7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect x="0.75" y="0.75" width="998.5" height="554.5" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="28" y="40" font-size="19" font-weight="600" fill="#111827" text-anchor="start">Qué queda registrado en cada corrida y cómo lo verifica un tercero</text>
+<text x="28" y="62" font-size="13" fill="#4b5563" text-anchor="start">Nada se elige a mano después de ver los resultados: métricas, mapas de evaluación y semillas se fijan antes</text>
+<rect x="28" y="84" width="290" height="332" rx="10" fill="#f5f3ff" fill-opacity="0.55" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="42" y="107" font-size="13.5" font-weight="600" fill="#7c3aed" text-anchor="start">Entradas fijadas</text>
+<rect x="682" y="84" width="290" height="332" rx="10" fill="#f5f3ff" fill-opacity="0.55" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="696" y="107" font-size="13.5" font-weight="600" fill="#7c3aed" text-anchor="start">Artefactos del run</text>
+<rect x="42" y="116" width="262" height="52" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="51" y="136.2" font-size="12" fill="#4b5563" text-anchor="start">Código: commit de git + hash de la</text>
+<text x="51" y="152.7" font-size="12" fill="#4b5563" text-anchor="start">notebook</text>
+<rect x="42" y="174" width="262" height="52" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="51" y="194.2" font-size="12" fill="#4b5563" text-anchor="start">Config única: config.json + SHA-256</text>
+<rect x="42" y="232" width="262" height="52" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="51" y="252.2" font-size="12" fill="#4b5563" text-anchor="start">Semillas: lista fija, declarada</text>
+<rect x="42" y="290" width="262" height="52" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="51" y="310.2" font-size="12" fill="#4b5563" text-anchor="start">Entorno: imagen Docker o pip freeze</text>
+<rect x="42" y="348" width="262" height="52" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="51" y="368.2" font-size="12" fill="#4b5563" text-anchor="start">Mapas de evaluación: archivo + hash</text>
+<rect x="696" y="116" width="262" height="52" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="705" y="136.2" font-size="12" fill="#4b5563" text-anchor="start">Logs por semilla: CSV + TensorBoard</text>
+<rect x="696" y="174" width="262" height="52" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="705" y="194.2" font-size="12" fill="#4b5563" text-anchor="start">Checkpoints con su SHA-256</text>
+<rect x="696" y="232" width="262" height="52" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="705" y="252.2" font-size="12" fill="#4b5563" text-anchor="start">Tablas y curvas (SVG)</text>
+<rect x="696" y="290" width="262" height="52" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="705" y="310.2" font-size="12" fill="#4b5563" text-anchor="start">Pesos exportados + vectores dorados</text>
+<rect x="696" y="348" width="262" height="52" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="705" y="368.2" font-size="12" fill="#4b5563" text-anchor="start">MANIFEST.sha256 + RUN_REPORT.md</text>
+<rect x="350" y="175" width="300" height="150" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="362" y="198.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Notebook ejecutada de punta a</text>
+<text x="362" y="216.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">punta</text>
+<text x="362" y="235.2" font-size="12.5" fill="#4b5563" text-anchor="start">papermill la corre con los parámetros</text>
+<text x="362" y="252.2" font-size="12.5" fill="#4b5563" text-anchor="start">del run y guarda la copia ejecutada</text>
+<text x="362" y="269.2" font-size="12.5" fill="#4b5563" text-anchor="start">(.ipynb y HTML), con todas las salidas</text>
+<text x="362" y="286.2" font-size="12.5" fill="#4b5563" text-anchor="start">adentro.</text>
+<path d="M318 250 L350 250" fill="none" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#m7c3aed)"/>
+<path d="M650 250 L682 250" fill="none" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#m7c3aed)"/>
+<rect x="28" y="440" width="300" height="92" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="40" y="463.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Nivel 1 · Lectura</text>
+<text x="40" y="482.2" font-size="12" fill="#4b5563" text-anchor="start">Leer el HTML ejecutado y verificar los</text>
+<text x="40" y="498.7" font-size="12" fill="#4b5563" text-anchor="start">hashes del manifiesto. Unos 30 min, sin</text>
+<text x="40" y="515.2" font-size="12" fill="#4b5563" text-anchor="start">GPU.</text>
+<rect x="350" y="440" width="300" height="92" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="362" y="463.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Nivel 2 · Re-evaluación</text>
+<text x="362" y="482.2" font-size="12" fill="#4b5563" text-anchor="start">Cargar los checkpoints y repetir la</text>
+<text x="362" y="498.7" font-size="12" fill="#4b5563" text-anchor="start">evaluación en los mapas fijos. Minutos,</text>
+<text x="362" y="515.2" font-size="12" fill="#4b5563" text-anchor="start">en CPU.</text>
+<rect x="672" y="440" width="300" height="92" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="684" y="463.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Nivel 3 · Re-entrenamiento</text>
+<text x="684" y="482.2" font-size="12" fill="#4b5563" text-anchor="start">Modo smoke en minutos. El modo completo</text>
+<text x="684" y="498.7" font-size="12" fill="#4b5563" text-anchor="start">reproduce la estadística, no los bits.</text>
+</svg>

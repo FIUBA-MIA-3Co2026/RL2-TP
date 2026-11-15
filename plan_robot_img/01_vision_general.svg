@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" width="1000" height="420" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img">
+<defs><marker id="mea580c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ea580c"/></marker></defs>
+<defs><marker id="m6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker></defs>
+<rect x="0.75" y="0.75" width="998.5" height="418.5" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="28" y="40" font-size="19" font-weight="600" fill="#111827" text-anchor="start">Del simulador al robot: cuatro etapas y un lazo de calibración</text>
+<text x="28" y="62" font-size="13" fill="#4b5563" text-anchor="start">Azul: simulación y entrenamiento · Violeta: evidencia de auditoría · Naranja: robot real</text>
+<rect x="28" y="90" width="212" height="166" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="40" y="113.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">1 · Simulador 2D</text>
+<text x="40" y="131.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">propio</text>
+<text x="40" y="150.2" font-size="12.5" fill="#4b5563" text-anchor="start">Movimiento por pasos, sonar</text>
+<text x="40" y="167.2" font-size="12.5" fill="#4b5563" text-anchor="start">por rayos, cámara cenital</text>
+<text x="40" y="184.2" font-size="12.5" fill="#4b5563" text-anchor="start">con ruido y mapas</text>
+<text x="40" y="201.2" font-size="12.5" fill="#4b5563" text-anchor="start">aleatorios. En PyTorch:</text>
+<text x="40" y="218.2" font-size="12.5" fill="#4b5563" text-anchor="start">miles de entornos a la vez</text>
+<text x="40" y="235.2" font-size="12.5" fill="#4b5563" text-anchor="start">en la GPU.</text>
+<rect x="272" y="90" width="212" height="166" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="284" y="113.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">2 · Entrenamiento</text>
+<text x="284" y="131.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">auditable</text>
+<text x="284" y="150.2" font-size="12.5" fill="#4b5563" text-anchor="start">MaskablePPO de SB3 con</text>
+<text x="284" y="167.2" font-size="12.5" fill="#4b5563" text-anchor="start">curriculum y aleatorización</text>
+<text x="284" y="184.2" font-size="12.5" fill="#4b5563" text-anchor="start">de dominio. Cinco semillas</text>
+<text x="284" y="201.2" font-size="12.5" fill="#4b5563" text-anchor="start">por variante, en una sola</text>
+<text x="284" y="218.2" font-size="12.5" fill="#4b5563" text-anchor="start">notebook.</text>
+<rect x="516" y="90" width="212" height="166" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="528" y="113.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">3 · Exportación y</text>
+<text x="528" y="131.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">paridad</text>
+<text x="528" y="150.2" font-size="12.5" fill="#4b5563" text-anchor="start">Pesos del actor a un header</text>
+<text x="528" y="167.2" font-size="12.5" fill="#4b5563" text-anchor="start">en C. Vectores dorados:</text>
+<text x="528" y="184.2" font-size="12.5" fill="#4b5563" text-anchor="start">mismos logits en la PC y en</text>
+<text x="528" y="201.2" font-size="12.5" fill="#4b5563" text-anchor="start">el ESP32.</text>
+<rect x="760" y="90" width="212" height="166" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="772" y="113.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">4 · Robot real</text>
+<text x="772" y="132.2" font-size="12.5" fill="#4b5563" text-anchor="start">ESP32-S3 con sonar fijo; la</text>
+<text x="772" y="149.2" font-size="12.5" fill="#4b5563" text-anchor="start">cámara cenital le da su</text>
+<text x="772" y="166.2" font-size="12.5" fill="#4b5563" text-anchor="start">pose. Gira para mirar; en</text>
+<text x="772" y="183.2" font-size="12.5" fill="#4b5563" text-anchor="start">cada paso mueve, frena,</text>
+<text x="772" y="200.2" font-size="12.5" fill="#4b5563" text-anchor="start">mide y decide.</text>
+<path d="M240 173 L272 173" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M484 173 L516 173" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M728 173 L760 173" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#m6b7280)"/>
+<path d="M866 256 L866 304 L134 304 L134 256" fill="none" stroke="#ea580c" stroke-width="1.6" marker-end="url(#mea580c)"/>
+<text x="500" y="297" font-size="12.5" fill="#ea580c" text-anchor="middle">Identificación del sistema: se mide el robot real y se ajustan los rangos de aleatorización</text>
+<rect x="28" y="334" width="700" height="60" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="40" y="357.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Evidencia de auditoría</text>
+<text x="40" y="376.2" font-size="12.5" fill="#4b5563" text-anchor="start">Config única · semillas · versiones · hashes · logs por semilla · notebook ejecutada</text>
+<rect x="760" y="334" width="212" height="60" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="772" y="357.2" font-size="14" font-weight="600" fill="#111827" text-anchor="start">Logs de cada ensayo</text>
+<text x="772" y="376.2" font-size="12.5" fill="#4b5563" text-anchor="start">Telemetría, poses y video</text>
+</svg>
