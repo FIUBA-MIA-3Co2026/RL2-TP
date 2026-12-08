@@ -727,6 +727,16 @@ La cámara cenital es el instrumento de medición: registra la pose del robot an
 
 Cada ensayo guarda sus datos crudos (poses, logs y la planilla de S7) y agrega una entrada a `sysid/sysid.json`. La notebook lee ese archivo.
 
+**Medición previa del sonar (7/12/2026).** Con el firmware de prueba de hardware (`firmware/prueba_hw/`) y distancias tomadas con cinta de forma aproximada, el HC-SR04 dio 48,6 cm a unos 50 cm y 132,5 cm a unos 136 cm. El error es de escala y no un corrimiento: medido ≈ 0,976 × real − 0,2 cm, unos 2,5 % de menos en todo el rango, con un desvío de 0,01 a 0,4 cm. La causa probable es la temperatura: la conversión usa la velocidad del sonido a 20 °C (343 m/s), y un 2,5 % de más corresponde a unos 32 °C.
+
+El simulador del entrenamiento modela el ruido del sonar (1 cm + 1 % por lectura), pero no un error de escala fijo, así que la política no lo vio. Antes de los ensayos con el modelo entrenado (secciones 12.3 y 12.5):
+
+- El firmware multiplica cada lectura por un factor del config, `sonar.factor_escala` (1,025 como valor inicial), antes de la memoria, la observación y la máscara. La alternativa es calcular la velocidad del sonido con la temperatura de la sala.
+- S4 fija el factor con cinta precisa y anota la temperatura del día.
+- Si la temperatura cambia mucho entre sesiones, se vuelve a medir un punto antes de cada tanda de ensayos.
+
+El sesgo va hacia el lado seguro (el robot ve los obstáculos más cerca de lo que están) y en el umbral de freno de 15 cm son unos 4 mm. Igual hay que corregirlo para que la observación real coincida con la simulada.
+
 ### 12.2 Exportación y paridad
 
 1. **Exportar.** La notebook saca del modelo de SB3 las tres matrices y los tres vectores de sesgo del actor y los escribe en `policy_weights.h` como arreglos `const float`. No se usa ONNX ni TFLite: para un perceptrón de este tamaño, 30 líneas de C son más fáciles de auditar.
