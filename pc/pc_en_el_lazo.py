@@ -81,6 +81,7 @@ class Servidor:
         self.ep_actual = None
         self.fin = threading.Event()
         self.t_ultimo_paso = 0.0
+        self.eventos = []  # (perf_counter, {paso, accion, d} o {paso, x, y}) del episodio, para el GIF
         self.politica = None
         self.paq_robot = self.ruta_paq = None
         self.loc = None
@@ -163,6 +164,8 @@ class Servidor:
         if paso == 0 and ep == self.ep_actual and self.objetivo is not None:
             campos.update(hay_objetivo=1, obj_x=self.objetivo[0], obj_y=self.objetivo[1])
         self.reg.pose(dict(r, episodio=ep, paso=paso, intento=intento))
+        if r["detectado"] and ep == self.ep_actual:
+            self.eventos.append((time.perf_counter(), {"paso": paso, "x": float(r["x"]), "y": float(r["y"])}))
         if not r["detectado"] and ep == self.ep_actual:
             print(f"  [pose] paso {paso}, pedido {intento}: el robot no se ve en el cuadro {r['cuadro']}")
         # A 60 cuadros/s es normal descartar uno: el que se estaba capturando cuando llegó el pedido.
@@ -180,6 +183,8 @@ class Servidor:
     def al_telemetria(self, c):
         if self.reg.telemetria(c):
             self.t_ultimo_paso = time.time()
+            self.eventos.append((time.perf_counter(), {"paso": c["paso"], "accion": c["accion"],
+                                                       "d": float(c["obj_d"])}))
             print(self.linea_paso(c))
         elif c["episodio"] == 0:
             pose = f"({c['pose_rx'][0]:.3f}; {c['pose_rx'][1]:.3f}; {grados(c['pose_rx'][2]):+.1f}°)" if c["pose_intentos"] else "-"
@@ -244,6 +249,9 @@ class Servidor:
                 "localizador": getattr(self.loc, "informe", None) or getattr(self.loc.geo, "informe", None),
                 "contacto_termina": self.a.contacto_termina, "d_exito": self.a.d_exito}
         carpeta = self.reg.empezar(ep, self.objetivo, meta)
+        self.eventos = []
+        if self.cam:
+            self.cam.grabar()
         self.ep_actual = ep
         self.fin.clear()
         print(f"Episodio {ep} ({self.modo.name}), objetivo ({self.objetivo[0]:.2f}; {self.objetivo[1]:.2f}). "
@@ -277,8 +285,15 @@ class Servidor:
         ult = next((x for x in reversed(pasos) if x.get("pose_intentos")), None)
         salto = (float(np.hypot(ult["pose_rx"][0] - pose_final[0], ult["pose_rx"][1] - pose_final[1]))
                  if ult is not None and pose_final is not None else None)
+        carpeta = self.reg.carpeta
+        ep = self.ep_actual
         self.reg.cerrar({"arbitro": arb, "recalculo": rec, "pose_final_camara": pose_final,
                          "salto_pose_final_m": salto, "pasos_completados_con_log": n})
+        if self.cam and carpeta is not None:
+            titulo = f"ep {ep}" + (f"  disp. {self.a.disposicion}" if self.a.disposicion else "") + (
+                f"  objetivo ({self.objetivo[0]:.2f}; {self.objetivo[1]:.2f})" if self.objetivo else "")
+            threading.Thread(target=self.armar_gif, daemon=True, name="gif",
+                             args=(carpeta, self.cam.dejar_de_grabar(), list(self.eventos), self.objetivo, titulo)).start()
         self.ep_actual = None
         d = f"{arb['d_camara'] * 100:.1f} cm" if arb["d_camara"] is not None else "-"
         print(f"== {arb['resultado'].upper()}: {arb['detalle']} | el robot terminó por {arb['motivo_robot']} en "
@@ -293,6 +308,19 @@ class Servidor:
             print(f"   pose del último paso contra la final: {salto * 100:.1f} cm" + (
                 "  ATENCIÓN: con el robot quieto deberían coincidir; ¿poses atrasadas? Revisar antes de contarlo."
                 if salto > SALTO_MAX_M else ""))
+
+    def armar_gif(self, carpeta, cuadros, eventos, objetivo, titulo):
+        """En segundo plano: guarda el video del episodio y arma episodio.gif en su carpeta (ignorada por git)."""
+        try:
+            import video
+            obj = list(objetivo) if objetivo else None
+            video.guardar_crudo(carpeta, cuadros, eventos, obj, self.a.d_exito, titulo, self.loc.geo)
+            ruta = video.armar_gif(cuadros, carpeta / "episodio.gif", self.loc.geo, obj, self.a.d_exito, eventos, titulo)
+            if ruta is None:
+                return print("   GIF: no hubo cuadros de video")
+            print(f"   GIF: {ruta.relative_to(AQUI.parent)} ({len(cuadros)} cuadros, {ruta.stat().st_size / 1e6:.1f} MB)")
+        except Exception as ex:
+            print(f"   GIF: no se pudo armar ({ex})")
 
     def primitiva(self, accion, grados_=0.0):
         self.responder(self.enl.comando(Cmd.PRIMITIVA, espera=5.0, modo=int(Modo.MANUAL), accion=accion,

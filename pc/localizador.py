@@ -21,6 +21,7 @@ import collections
 import json
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -206,20 +207,28 @@ class Camara:
     """La cámara por ffmpeg (DirectShow, MJPEG 1080p a 60 cuadros/s): el OpenCV del venv no la abre. Un hilo lee sin parar y
     guarda el último cuadro en gris, con su número y la hora de llegada.
 
-    Otro hilo lee el registro de ffmpeg: el filtro showinfo da la marca de tiempo de cada cuadro (la del driver, al
-    capturarlo). La llegada menos esa marca es un desfase fijo más la cola que haya en la cadena
-    dshow → ffmpeg → pipe → Python. El menor desfase visto es la referencia sin cola. Con eso, `captura(n)` estima
-    cuándo se capturó el cuadro n y `cola_ms(n)` cuánto esperó. El 8/12, en el A3, una cola de ~0,5 s que no se vaciaba
-    le pasó al robot poses de un paso antes."""
+    Otro hilo lee el registro de ffmpeg: el filtro showinfo da la marca de tiempo de cada cuadro, la hora de la PC en
+    que ffmpeg lo recibe del driver (-use_video_device_timestamps 0: las marcas de la cámara derivan 2,8 ms/s). La
+    llegada menos esa marca es un desfase fijo más la cola que haya en la cadena dshow → ffmpeg → pipe → Python. El
+    menor desfase visto es la referencia sin cola. Con eso, `captura(n)` estima cuándo se capturó el cuadro n y
+    `cola_ms(n)` cuánto esperó. El 8/12, en el A3, una cola de ~0,5 s que no se vaciaba le pasó al robot poses de un
+    paso antes.
+
+    Copia en color para los GIF de los episodios: ffmpeg manda por TCP local una segunda salida chica (por omisión
+    640 × 360 a 10 cuadros/s) y un tercer hilo la guarda en JPEG mientras se graba (`grabar`, `dejar_de_grabar`).
+    No sale de la PC: queda en la carpeta del episodio, que git ignora."""
 
     RE_SHOWINFO = re.compile(rb"\bn:\s*(\d+)\s+pts:\s*-?\d+\s+pts_time:\s*(-?[0-9.]+)")
 
-    def __init__(self, dispositivo=CAMARA, ancho=1920, alto=1080, fps=60):  # MJPEG 1080p a 60: probado el 8/12
+    def __init__(self, dispositivo=CAMARA, ancho=1920, alto=1080, fps=60, video=(640, 360, 10)):
+        # MJPEG 1080p a 60: probado el 8/12. video: (ancho, alto, cuadros/s) de la copia en color, o None.
         self.exe = shutil.which("ffmpeg")
         if not self.exe:
             raise SystemExit("no encuentro ffmpeg en el PATH")
-        self.dispositivo, self.ancho, self.alto, self.fps = dispositivo, ancho, alto, fps
+        self.dispositivo, self.ancho, self.alto, self.fps, self.video = dispositivo, ancho, alto, fps, video
         self.n, self.t, self.cuadro = 0, 0.0, None
+        self._grab = None                                                   # [(perf_counter, jpeg)] al grabar
+        self._previo = collections.deque(maxlen=video[2] if video else 1)  # el último segundo, para empezar con él
         self._cond = threading.Condition()
         self._vivo = True
         self.proc = None
@@ -230,6 +239,15 @@ class Camara:
                "-vcodec", "mjpeg", "-video_size", f"{self.ancho}x{self.alto}", "-framerate", str(self.fps),
                "-use_video_device_timestamps", "0", "-i", f"video={self.dispositivo}", "-fps_mode", "passthrough", "-vf", "showinfo=checksum=0",
                "-pix_fmt", "gray", "-f", "rawvideo", "-"]
+        srv = None
+        if self.video:
+            va, vh, vf = self.video
+            srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            srv.bind(("127.0.0.1", 0))
+            srv.listen(1)
+            srv.settimeout(10.0)
+            cmd += ["-vf", f"fps={vf},scale={va}:{vh}", "-pix_fmt", "bgr24", "-f", "rawvideo",
+                    f"tcp://127.0.0.1:{srv.getsockname()[1]}"]
         proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 bufsize=self.ancho * self.alto * 2)
         with self._cond:
@@ -240,6 +258,8 @@ class Camara:
             self._registro = collections.deque(maxlen=20)  # líneas del registro que no son de showinfo
         threading.Thread(target=self._leer, args=(proc,), daemon=True, name="camara").start()
         threading.Thread(target=self._leer_registro, args=(proc,), daemon=True, name="camara-registro").start()
+        if srv is not None:
+            threading.Thread(target=self._leer_video, args=(proc, srv), daemon=True, name="camara-video").start()
         if self.siguiente(self.n, espera=8.0) is None:
             err = "\n".join(self._registro) if proc.poll() is not None else ""
             self.cerrar()
@@ -285,6 +305,48 @@ class Camara:
                 self._pts[k] = float(m.group(2))
                 self._unir(k)
                 self._cond.notify_all()
+
+    def _leer_video(self, proc, srv):
+        try:
+            con, _ = srv.accept()
+        except OSError:
+            return
+        finally:
+            srv.close()
+        va, vh, _ = self.video
+        n = va * vh * 3
+        buf = bytearray(n)
+        vista = memoryview(buf)
+        with con:
+            while self._vivo and self.proc is proc:
+                k = 0
+                while k < n:
+                    try:
+                        r = con.recv_into(vista[k:], n - k)
+                    except OSError:
+                        return
+                    if not r:
+                        return
+                    k += r
+                t = time.perf_counter()
+                ok, jpg = cv2.imencode(".jpg", np.frombuffer(buf, np.uint8).reshape(vh, va, 3),
+                                       [cv2.IMWRITE_JPEG_QUALITY, 85])
+                if not ok:
+                    continue
+                with self._cond:
+                    (self._grab if self._grab is not None else self._previo).append((t, jpg.tobytes()))
+
+    def grabar(self):
+        """Empieza a guardar la copia en color, con el último segundo antes de la llamada."""
+        with self._cond:
+            self._grab = list(self._previo)
+
+    def dejar_de_grabar(self):
+        """Termina la grabación y devuelve [(time.perf_counter(), jpeg)]."""
+        with self._cond:
+            g, self._grab = self._grab, None
+            self._previo.clear()
+        return g or []
 
     def _esperar_desfase(self, n, espera):
         """(llegada, cola en s) del cuadro n, esperando su marca de tiempo hasta `espera` s; (None, None) si no hay."""

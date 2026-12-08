@@ -67,3 +67,40 @@ En todos los episodios:
   - Con el foco blando (nitidez ~38, contra ~200 a la mañana), el marcador del robot aparecía como candidato, pero con bits mal leídos.
   - Con este valor el detector corrige hasta 5 bits: el robot se detectó en todos los cuadros, la pose es la misma cuando ambos detectores lo ven y no apareció ningún ID falso en 27 imágenes.
 - **Rueda loca.** En el A5, los dos primeros giros salieron cortos (14° y 10° de 29° y 15°). Pudo ser la rueda loca, que queda torcida al acomodar el robot a mano.
+
+## 8/12/2026: objetivo con el ID 5, sin obstáculos
+
+Cinco episodios con las posiciones de inicio y objetivo elegidas a mano, para variar los casos: el objetivo a la espalda, de costado, de frente y una diagonal larga. **Llegó en los 5.**
+
+Detalle por episodio: `2026-12-08_id5_sin_obstaculos.csv`.
+
+### Condiciones
+
+- **Robot, política y firmware.** Los mismos que en la disposición A, desde el A2.
+- **Objetivo.** Es el centro del ID 5 sobre el piso. La cámara lo mide al iniciar cada episodio, con la mediana de 5 cuadros.
+- **Reglas del banco de mapas.** Antes de arrancar se comprobaba que se cumplieran:
+  - el objetivo a 30 cm o más de las paredes;
+  - el robot a 17 cm o más;
+  - 40 cm o más entre los dos.
+
+  Un primer intento con el papel a 24 cm de una pared no se corrió.
+- **Video.** Cada episodio se grabó en color con la cámara (`pc/video.py`). Al cerrar el episodio, el servidor arma un GIF con el círculo de llegada, el recorrido según la cámara, el paso, la acción y la distancia. Los GIF quedan en la carpeta de cada episodio dentro de `pc/ensayos/`. No están en el repositorio: el usuario elige cuáles agregar.
+
+### Resultados
+
+| # | Inicio (m, rumbo) | Objetivo (m) | Objetivo a la pared | Distancia inicial | Ángulo al objetivo | Pasos | Distancia final con la cámara |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | (0,38; 0,29), 207° | (1,24; 0,96) | 30 cm | 1,09 m | −169° | 22 | 10,0 cm |
+| 2 | (1,29; 0,57), 270° | (0,35; 0,83) | 35 cm | 0,97 m | −105° | 12 | 3,6 cm |
+| 3 | (0,28; 1,00), 328° | (1,27; 0,37) | 31 cm | 1,17 m | −1° | 20 | 11,1 cm |
+| 4 | (0,32; 0,34), 214° | (0,95; 0,72) | 54 cm | 0,73 m | +177° | 19 | 11,0 cm |
+| 5 | (0,37; 0,70), 0° | (0,95; 0,72) | 54 cm | 0,58 m | +3° | 11 | 2,5 cm |
+
+En todos:
+- el recálculo en la PC coincide con el robot;
+- la pose del último paso y la final difieren 0,3 cm o menos.
+
+### Lo que se vio
+
+- **Primero mira alrededor.** Aun con el objetivo de frente (#5), la política gira primero hacia los costados y después avanza. Lo mismo se ve en los pares de la disposición A.
+- **Llegadas de costado.** En los episodios 1 y 4, el robot quedó a 14–16 cm del objetivo con un ángulo grande. Con ese ángulo, la máscara solo deja girar. Después de alinearse eligió el avance largo (24 cm), que lo llevó al otro lado del objetivo; terminó igual a 12 cm o menos, pero con 5 o 6 pasos de más. Falta ver si en simulación pasa con la misma frecuencia.
