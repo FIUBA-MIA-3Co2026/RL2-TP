@@ -65,6 +65,10 @@ LecturaSonar sonarDisparo() {
 
 Medida3 sonarMedir3() {
   Medida3 m;
+  // Disparo descartado. El 8/12 el primer disparo de cada medición casi nunca respondió (150 de 151 pasos en el
+  // banco y casi todos en la arena) y los siguientes sí. Puede ser el pedido de pose por WiFi, que sale justo
+  // antes, o el módulo, que ignora el primer disparo después de un rato sin disparar. No va a la telemetría.
+  (void)sonarDisparo();
   LecturaSonar ok[3];
   int n = 0;
   for (int i = 0; i < 3; i++) {
@@ -72,11 +76,11 @@ Medida3 sonarMedir3() {
     if (m.disparo[i].estado == EstadoSonar::OK) ok[n++] = m.disparo[i];
   }
   if (n == 0) {
-    // Sin eco en los tres: nada en rango. Si alguno no respondió, eso manda (es una falla del módulo).
+    // Sin eco en los tres: nada en rango. Es falla del módulo solo si ninguno respondió; si alguno volvió sin eco,
+    // el módulo anda y la lectura es sin eco (antes cualquier disparo sin respuesta pausaba el episodio).
     m.mediana = m.disparo[2];
     for (int i = 0; i < 3; i++)
-      if (m.disparo[i].estado == EstadoSonar::SIN_RESPUESTA || m.disparo[i].estado == EstadoSonar::ECO_TRABADO)
-        m.mediana = m.disparo[i];
+      if (m.disparo[i].estado == EstadoSonar::SIN_ECO) m.mediana = m.disparo[i];
     return m;
   }
   // Orden por inserción de a lo sumo tres elementos.

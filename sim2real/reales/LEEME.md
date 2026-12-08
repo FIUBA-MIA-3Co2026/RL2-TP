@@ -1,0 +1,69 @@
+# Ensayos en la arena real
+
+## 8/12/2026: disposición A (arena vacía), hito M5
+
+Se pide que el robot llegue al objetivo en 8 de 10 pares. Se corrieron A1 a A8, y **llegó en los 8**. Con eso se dio por cumplido el hito y no se corrieron A9 ni A10.
+
+Detalle por episodio: `2026-12-08_disposicion_A.csv`. Los registros crudos (telemetría, poses y resultado de cada episodio) quedan en `pc/ensayos/2026-12-08/`, que git ignora.
+
+### Condiciones
+
+- **Arena.** 1,58 × 1,26 m con paredes. El marco es el de `pc/calibracion/arena_setup_A.json`.
+- **Cámara.** StreamCam en el setup A.
+- **Robot.**
+  - Política `f82d285c` (E3/H1 s0) en modo `REMOTO`: la PC calcula los logits y el robot hace todo lo demás (contrato, máscara, primitivas).
+  - Firmware: `20c5481` en el A1 y `0b12bdd-dirty` desde el A2. La versión nueva tiene el disparo descartado del sonar, que se describe más abajo.
+- **Inicio.** El robot se puso a mano. La cámara medía la pose y el robot se arrancaba cuando quedaba a 5 cm o menos y a 5° o menos del inicio del par (en el A4, a 5,3°). Las poses reales están en el CSV.
+- **Objetivo.** El punto del par, dado por coordenadas (`o x,y`), sin el ID 5.
+- **Llegada.** El robot declara la llegada con su distancia estimada ≤ 0,12 m. El árbitro, con la cámara, pide ≤ 0,15 m.
+
+### Resultados
+
+| Par | Pasos (real) | Pasos (simulación, mediana) | Distancia final con la cámara |
+| --- | --- | --- | --- |
+| A1 | 10 | 10,5 | 9,8 cm |
+| A2 | 8 | 12 | 11,4 cm |
+| A3 | 11 | 11 | 7,1 cm |
+| A4 | 5 | 8 | 11,6 cm |
+| A5 | 10 | 9 | 9,1 cm |
+| A6 | 7 | 7 | 8,0 cm |
+| A7 | 8 | 12 | 1,8 cm |
+| A8 | 16 | 15 | 7,9 cm |
+
+La columna de simulación sale de `../disposiciones_FULL_c9d1c8d2/episodios.csv`: E3/H1 s0, condición estándar, 100 repeticiones por par. En simulación esta política llega en el 99,7 % de los episodios de la disposición A.
+
+En todos los episodios:
+- **Recálculo.** Rehacer en la PC el contrato y la política con los datos crudos dio lo mismo que calculó el robot: logits con diferencias ≤ 1e-6.
+- **Poses al día.** En los episodios que valen, la pose del último paso y la pose final, tomada con el robot quieto, difieren 1 cm o menos. Son la misma posición, porque después del último paso el robot no se mueve. Esto se controla por lo que pasó en el A3: ver abajo.
+
+### Episodios que no cuentan
+
+- **Primer episodio, objetivo con el ID 5.**
+  - Fue la prueba de humo: llegó, en 26 pasos.
+  - El objetivo estaba a 23 cm de la pared del fondo, y en el entrenamiento siempre estuvo a 30 cm o más. A 13 cm del objetivo, el robot estuvo 18 pasos girando y probando avances hasta entrar.
+- **A2, primer intento: anulado.**
+  - **Qué pasó.** En el paso 1 el robot se pausó por el sonar.
+  - **Causa.** El primer disparo de cada medición casi nunca respondía: 150 de 151 pasos en el banco. Mirando en diagonal a un rincón, los otros dos disparos daban «sin eco», y el firmware tomaba esa combinación como falla del módulo.
+  - **Arreglo.** En `firmware/robot/src/hw/sonar.cpp`:
+    - se hace un disparo que se descarta antes de los tres que cuentan;
+    - si ninguno da eco pero alguno respondió, la lectura vale «sin eco».
+
+    Ahora falla menos de 1 disparo de cada 10, y la medición tarda unos 225 ms en vez de 150.
+- **A3, primer intento: no vale.**
+  - **Qué pasó.** El árbitro lo marcó como colisión por un avance corto, pero no hubo choque. Desde el paso 1, la cámara pasó poses atrasadas medio segundo, alrededor de un paso.
+  - **Prueba.** La pose del último paso era (1,05; 0,58) y la final, (0,99; 0,43): 16 cm de diferencia. La final coincide con dos avances largos completos.
+  - **Arreglo.** En `pc/localizador.py`:
+    - ffmpeg marca cada cuadro con la hora de la PC (`-use_video_device_timestamps 0`, filtro `showinfo`). Las marcas de la propia cámara se adelantan 2,8 ms por segundo respecto del reloj de la PC, así que no sirven;
+    - con esas marcas, `Camara` estima cuándo se capturó cada cuadro y cuánto esperó en la cola;
+    - `pedir_pose` descarta los cuadros capturados antes del pedido;
+    - el servidor (`pc/pc_en_el_lazo.py`) reinicia la cámara si la cola pasa de 150 ms al iniciar un episodio, y al cerrar cada uno compara la pose del último paso con la final.
+
+    La causa de la cola no se encontró. Con el arreglo, la cola se mantuvo entre 3 y 44 ms en todos los episodios siguientes.
+
+### Otros cambios durante los ensayos
+
+- **Cámara a 1080p MJPEG y 60 cuadros/s** (antes, 30). La pose se contesta en 30 ms de mediana, contra 55 ms antes.
+- **Detector con `errorCorrectionRate` = 1.0.**
+  - Con el foco blando (nitidez ~38, contra ~200 a la mañana), el marcador del robot aparecía como candidato, pero con bits mal leídos.
+  - Con este valor el detector corrige hasta 5 bits: el robot se detectó en todos los cuadros, la pose es la misma cuando ambos detectores lo ven y no apareció ningún ID falso en 27 imágenes.
+- **Rueda loca.** En el A5, los dos primeros giros salieron cortos (14° y 10° de 29° y 15°). Pudo ser la rueda loca, que queda torcida al acomodar el robot a mano.

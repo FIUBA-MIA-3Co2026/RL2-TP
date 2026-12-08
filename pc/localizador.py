@@ -6,7 +6,8 @@
 - El robot: se intersecan los rayos de las cuatro esquinas de su marcador (ID 4) con el plano a la altura del
   marcador. El centro es la posición; del borde de abajo al de arriba, el rumbo.
 - El objetivo (ID 5): lo mismo con el plano del piso.
-- Un pedido de pose se contesta con un cuadro capturado después de recibirlo (13.1).
+- Un pedido de pose se contesta con un cuadro capturado después de recibirlo (13.1). La hora de captura sale
+  de la marca de tiempo de cada cuadro en ffmpeg (ver `Camara`).
 
 Prueba sin el robot:
 
@@ -16,7 +17,9 @@ Prueba sin el robot:
 No guarda imágenes.
 """
 import argparse
+import collections
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -34,13 +37,18 @@ CAMARA = "Logitech StreamCam"
 
 
 def detector():
-    """El detector ajustado para esta cámara (7/12/2026): ventanas de umbral de 3 a 53 px y esquinas subpíxel."""
+    """El detector ajustado para esta cámara (7/12/2026): ventanas de umbral de 3 a 53 px y esquinas subpíxel.
+
+    errorCorrectionRate 1.0 (8/12): con el foco blando, el marcador del robot aparecía como candidato pero con bits
+    mal leídos y se descartaba (0 de 6 cuadros). Con 1.0 corrige hasta 5 bits (36h11 tiene distancia mínima 11):
+    6 de 6, la misma pose donde los dos lo veían y ningún ID falso en 27 imágenes."""
     A = cv2.aruco
     par = A.DetectorParameters()
     par.adaptiveThreshWinSizeMin = 3
     par.adaptiveThreshWinSizeMax = 53
     par.adaptiveThreshWinSizeStep = 4
     par.cornerRefinementMethod = A.CORNER_REFINE_SUBPIX
+    par.errorCorrectionRate = 1.0
     return A.ArucoDetector(A.getPredefinedDictionary(A.DICT_APRILTAG_36h11), par)
 
 
@@ -195,39 +203,120 @@ class Geometria:
 
 
 class Camara:
-    """La cámara por ffmpeg (DirectShow, MJPEG 1080p): el OpenCV del venv no la abre. Un hilo lee sin parar y
-    guarda el último cuadro en gris, con su número y la hora de llegada."""
+    """La cámara por ffmpeg (DirectShow, MJPEG 1080p a 60 cuadros/s): el OpenCV del venv no la abre. Un hilo lee sin parar y
+    guarda el último cuadro en gris, con su número y la hora de llegada.
 
-    def __init__(self, dispositivo=CAMARA, ancho=1920, alto=1080, fps=30):
-        exe = shutil.which("ffmpeg")
-        if not exe:
+    Otro hilo lee el registro de ffmpeg: el filtro showinfo da la marca de tiempo de cada cuadro (la del driver, al
+    capturarlo). La llegada menos esa marca es un desfase fijo más la cola que haya en la cadena
+    dshow → ffmpeg → pipe → Python. El menor desfase visto es la referencia sin cola. Con eso, `captura(n)` estima
+    cuándo se capturó el cuadro n y `cola_ms(n)` cuánto esperó. El 8/12, en el A3, una cola de ~0,5 s que no se vaciaba
+    le pasó al robot poses de un paso antes."""
+
+    RE_SHOWINFO = re.compile(rb"\bn:\s*(\d+)\s+pts:\s*-?\d+\s+pts_time:\s*(-?[0-9.]+)")
+
+    def __init__(self, dispositivo=CAMARA, ancho=1920, alto=1080, fps=60):  # MJPEG 1080p a 60: probado el 8/12
+        self.exe = shutil.which("ffmpeg")
+        if not self.exe:
             raise SystemExit("no encuentro ffmpeg en el PATH")
-        self.ancho, self.alto = ancho, alto
-        cmd = [exe, "-hide_banner", "-loglevel", "error", "-f", "dshow", "-rtbufsize", "32M", "-vcodec", "mjpeg",
-               "-video_size", f"{ancho}x{alto}", "-framerate", str(fps), "-i", f"video={dispositivo}",
-               "-pix_fmt", "gray", "-f", "rawvideo", "-"]
-        self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=ancho * alto * 2)
+        self.dispositivo, self.ancho, self.alto, self.fps = dispositivo, ancho, alto, fps
         self.n, self.t, self.cuadro = 0, 0.0, None
         self._cond = threading.Condition()
         self._vivo = True
-        threading.Thread(target=self._leer, daemon=True, name="camara").start()
-        if self.siguiente(0, espera=8.0) is None:
-            err = self.proc.stderr.read1(2000).decode(errors="replace") if self.proc.poll() is not None else ""
-            self.cerrar()
-            raise SystemExit(f"la cámara '{dispositivo}' no entrega cuadros. {err}".strip())
+        self.proc = None
+        self._abrir()
 
-    def _leer(self):
+    def _abrir(self):
+        cmd = [self.exe, "-hide_banner", "-nostdin", "-nostats", "-loglevel", "info", "-f", "dshow", "-rtbufsize", "64M",
+               "-vcodec", "mjpeg", "-video_size", f"{self.ancho}x{self.alto}", "-framerate", str(self.fps),
+               "-use_video_device_timestamps", "0", "-i", f"video={self.dispositivo}", "-fps_mode", "passthrough", "-vf", "showinfo=checksum=0",
+               "-pix_fmt", "gray", "-f", "rawvideo", "-"]
+        proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                bufsize=self.ancho * self.alto * 2)
+        with self._cond:
+            self.proc = proc
+            self._n0 = self.n          # los cuadros de este ffmpeg son n0 + 1, n0 + 2, ...
+            self._pts, self._llegada, self._desfase = {}, {}, {}
+            self._base = None          # el menor desfase (llegada - pts) visto: la referencia sin cola
+            self._registro = collections.deque(maxlen=20)  # líneas del registro que no son de showinfo
+        threading.Thread(target=self._leer, args=(proc,), daemon=True, name="camara").start()
+        threading.Thread(target=self._leer_registro, args=(proc,), daemon=True, name="camara-registro").start()
+        if self.siguiente(self.n, espera=8.0) is None:
+            err = "\n".join(self._registro) if proc.poll() is not None else ""
+            self.cerrar()
+            raise SystemExit(f"la cámara '{self.dispositivo}' no entrega cuadros. {err}".strip())
+
+    def _unir(self, n):
+        """Con la llegada y la marca de tiempo del cuadro n, su desfase. Se llama con el candado tomado."""
+        if n in self._pts and n in self._llegada:
+            d = self._llegada[n] - self._pts[n]
+            self._desfase[n] = d
+            self._base = d if self._base is None else min(self._base, d)
+            for v in (self._pts, self._llegada, self._desfase):
+                for k in [k for k in v if k < n - 300]:
+                    del v[k]
+
+    def _leer(self, proc):
         n = self.ancho * self.alto
-        while self._vivo:
-            buf = self.proc.stdout.read(n)
+        while self._vivo and self.proc is proc:
+            buf = proc.stdout.read(n)
             if not buf or len(buf) < n:
                 break
             img = np.frombuffer(buf, np.uint8).reshape(self.alto, self.ancho)
             with self._cond:
+                if self.proc is not proc:
+                    break
                 self.n += 1
                 self.t = time.time()
                 self.cuadro = img
+                self._llegada[self.n] = time.perf_counter()
+                self._unir(self.n)
                 self._cond.notify_all()
+
+    def _leer_registro(self, proc):
+        for linea in iter(proc.stderr.readline, b""):
+            m = self.RE_SHOWINFO.search(linea)
+            with self._cond:
+                if self.proc is not proc:
+                    break
+                if not m:
+                    self._registro.append(linea.decode(errors="replace").rstrip())
+                    continue
+                k = self._n0 + int(m.group(1)) + 1
+                self._pts[k] = float(m.group(2))
+                self._unir(k)
+                self._cond.notify_all()
+
+    def _esperar_desfase(self, n, espera):
+        """(llegada, cola en s) del cuadro n, esperando su marca de tiempo hasta `espera` s; (None, None) si no hay."""
+        fin = time.time() + espera
+        with self._cond:
+            while n not in self._desfase:
+                resto = fin - time.time()
+                if resto <= 0 or n <= self._n0:
+                    return None, None
+                self._cond.wait(resto)
+            return self._llegada[n], self._desfase[n] - self._base
+
+    def captura(self, n, espera=0.2):
+        """Hora estimada de captura del cuadro n, en time.perf_counter(); None si no llegó su marca de tiempo."""
+        llegada, cola = self._esperar_desfase(n, espera)
+        return None if llegada is None else llegada - cola
+
+    def cola_ms(self, n=None, espera=0.2):
+        """Cuánto esperó el cuadro n (por omisión el último) en la cadena, por encima del mínimo visto."""
+        _, cola = self._esperar_desfase(self.n if n is None else n, espera)
+        return None if cola is None else 1000 * cola
+
+    def reiniciar(self):
+        """Cierra ffmpeg y lo vuelve a abrir: vacía cualquier cola. Tarda uno o dos segundos."""
+        viejo = self.proc
+        with self._cond:
+            self.proc = None
+        try:
+            viejo.kill()
+        except OSError:
+            pass
+        self._abrir()
 
     def siguiente(self, despues_de, espera=1.0):
         """(n, t, cuadro) del primer cuadro con número mayor que despues_de, o None."""
@@ -244,7 +333,7 @@ class Camara:
         self._vivo = False
         try:
             self.proc.kill()
-        except OSError:
+        except (OSError, AttributeError):
             pass
 
 
@@ -306,27 +395,40 @@ class Localizador:
         d = detectar(self.det, cuadro, ids={self.id_robot})
         return d.get(self.id_robot)
 
-    def pedir_pose(self, cuadros=3):
-        """Pose del robot con un cuadro capturado después del pedido. Prueba hasta `cuadros` cuadros."""
+    def pedir_pose(self, cuadros=3, espera=1.0):
+        """Pose del robot con un cuadro capturado después del pedido. Prueba hasta `cuadros` cuadros. Descarta los
+        capturados antes del pedido (por una cola en la cadena de la cámara) y espera uno nuevo hasta `espera` s."""
         t0 = time.time()
+        p0 = time.perf_counter()
         with self._lock:
             ult = self.cam.n + 1  # el que está llegando pudo empezar a capturarse antes del pedido
-            for _ in range(cuadros):
+            probados = descartados = 0
+            cola = None
+            while probados < cuadros:
                 r = self.cam.siguiente(ult, 0.5)
                 if r is None:
                     break
                 n, t, cuadro = r
                 ult = n
+                cap = self.cam.captura(n) if hasattr(self.cam, "captura") else None
+                if cap is not None and cap < p0:
+                    descartados += 1
+                    if time.perf_counter() - p0 > espera:
+                        break
+                    continue
+                probados += 1
+                cola = self.cam.cola_ms(n, 0.0) if cap is not None else None
                 esq = self._buscar_robot(cuadro)
                 if esq is None:
                     continue
                 self.ultimo_px = esq.mean(axis=0)
                 x, y, psi, lado = self.geo.pose_robot(esq)
                 self.ultima = {"cuadro": n, "detectado": 1, "x": x, "y": y, "psi": psi, "lado_m": lado,
-                               "t_ms": (time.time() - t0) * 1000}
+                               "t_ms": (time.time() - t0) * 1000, "cola_ms": cola, "descartados": descartados}
                 return dict(self.ultima)
             self.ultimo_px = None
-            return {"cuadro": ult, "detectado": 0, "t_ms": (time.time() - t0) * 1000}
+            return {"cuadro": ult, "detectado": 0, "t_ms": (time.time() - t0) * 1000, "cola_ms": cola,
+                    "descartados": descartados}
 
 
 class LocalizadorFijo:

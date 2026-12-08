@@ -1,0 +1,12 @@
+episodio,hora,par,valido,firmware,paquete,inicio_x,inicio_y,rumbo_deg,inicio_nominal,objetivo_x,objetivo_y,resultado_arbitro,motivo_robot,pasos,d_robot_m,d_camara_m,salto_pose_final_m,recalculo_ok,nota
+1796767607,160647,ID5,0,20c5481,f82d285c,0.807,0.559,88.2,,0.369,1.031,exito,LLEGADA,26,0.078,0.078,0.002,1,"primer episodio, objetivo con el ID 5 a 23 cm de la pared del fondo (fuera de la zona de 30 cm)"
+1796767996,161316,A1,1,20c5481,f82d285c,0.585,0.654,0.6,,1.25,0.9,exito,LLEGADA,10,0.1,0.098,0.008,1,
+1796768193,161633,A2,0,20c5481,f82d285c,1.337,0.516,-134.1,,0.65,0.85,anulado,PARADA,1,0.764,0.768,0.004,1,anulado: pausa por el sonar en el paso 1 (primer disparo sin respuesta); se cambió el firmware
+1796768926,162846,A2,1,0b12bdd-dirty,f82d285c,1.327,0.522,-135.7,,0.65,0.85,exito,LLEGADA,8,0.114,0.114,0.001,1,firmware con disparo descartado (0b12bdd-dirty)
+1796769037,163037,A3,0,0b12bdd-dirty,f82d285c,1.167,0.883,-0.6,,0.95,0.55,colision,LLEGADA,10,0.104,0.124,0.16,1,"no vale: poses atrasadas ~0,5 s desde el paso 1; última pose y final difieren 16 cm; el árbitro lo marcó colisión por un avance corto que fue un cuadro viejo"
+1796770440,165400,A3,1,0b12bdd-dirty,f82d285c,1.205,0.854,0.3,,0.95,0.55,exito,LLEGADA,11,0.071,0.071,0.001,1,"localizador con marca de tiempo por cuadro, cámara a 60 cuadros/s"
+1796770729,165849,A4,1,0b12bdd-dirty,f82d285c,0.58,0.903,-39.0,,0.7,0.5,exito,LLEGADA,5,0.116,0.116,0.001,1,"rumbo inicial a 5,3° del nominal"
+1796770895,170135,A5,1,0b12bdd-dirty,f82d285c,1.181,0.214,178.5,,0.95,0.65,exito,LLEGADA,10,0.091,0.091,0.0,1,los dos primeros GD giraron 14° y 10°; telemetría del paso 6 completada con /log
+1796771039,170359,A6,1,0b12bdd-dirty,f82d285c,1.12,0.472,29.7,,1.2,0.9,exito,LLEGADA,7,0.079,0.08,0.001,1,
+1796771165,170605,A7,1,0b12bdd-dirty,f82d285c,1.383,0.715,-89.4,,0.65,0.7,exito,LLEGADA,8,0.018,0.018,0.001,1,
+1796771234,170714,A8,1,0b12bdd-dirty,f82d285c,0.212,0.95,31.8,,0.3,0.3,exito,LLEGADA,16,0.079,0.079,0.0,1,

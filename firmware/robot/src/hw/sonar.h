@@ -21,5 +21,5 @@ struct Medida3 {
   LecturaSonar disparo[3];  // los tres disparos crudos (van a la telemetría)
   LecturaSonar mediana;     // mediana de los que tuvieron eco; si ninguno, el estado del último
 };
-Medida3 sonarMedir3();         // tres disparos y mediana, como el módulo del plan (~150 ms)
+Medida3 sonarMedir3();         // un disparo descartado, tres disparos y mediana (~210 ms)
 const char *sonarEstadoTxt(EstadoSonar e);

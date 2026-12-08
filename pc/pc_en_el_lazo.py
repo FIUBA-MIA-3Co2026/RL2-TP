@@ -33,6 +33,8 @@ from registrador import CARPETA, Registrador
 AQUI = Path(__file__).resolve().parent
 PAQUETES = AQUI / "paquetes"
 MODOS = {"a_bordo": Modo.A_BORDO, "remoto": Modo.REMOTO, "fija": Modo.FIJA}
+COLA_MAX_MS = 150    # cola de la cámara a partir de la que se avisa y, al iniciar un episodio, se la reinicia
+SALTO_MAX_M = 0.03   # diferencia máxima entre la pose del último paso y la final con el robot quieto
 
 AYUDA = """Comandos:
   Enter | i            iniciar un episodio
@@ -163,6 +165,11 @@ class Servidor:
         self.reg.pose(dict(r, episodio=ep, paso=paso, intento=intento))
         if not r["detectado"] and ep == self.ep_actual:
             print(f"  [pose] paso {paso}, pedido {intento}: el robot no se ve en el cuadro {r['cuadro']}")
+        # A 60 cuadros/s es normal descartar uno: el que se estaba capturando cuando llegó el pedido.
+        if r.get("descartados", 0) > 2 or (r.get("cola_ms") or 0) > COLA_MAX_MS:
+            cola = f"{r['cola_ms']:.0f} ms" if r.get("cola_ms") is not None else "-"
+            print(f"  [cámara] paso {paso}, pedido {intento}: cola de {cola}; descarté {r.get('descartados', 0)} "
+                  "cuadros capturados antes del pedido")
         return campos
 
     def al_pedido_decision(self, ep, paso, obs, mascara):
@@ -224,6 +231,12 @@ class Servidor:
             return print("  No se puede: no hay objetivo (`o` o `o x,y`).")
         if not self.a.sin_camara and not self.a.objetivo:
             self.medir_objetivo()
+        if self.cam:
+            cola = self.cam.cola_ms()
+            if cola is None or cola > COLA_MAX_MS:
+                print("  La cámara tiene " + (f"una cola de {cola:.0f} ms" if cola is not None else
+                                              "cuadros sin marca de tiempo") + ": la reinicio...")
+                self.cam.reiniciar()
         ep = int(time.time()) & 0x7FFFFFFF
         meta = {"modo": self.modo.name, "paquete_robot": self.paq_robot.id, "params_hash": self.paq_robot.params_hash,
                 "politica_pc": self.politica.nombre if self.politica else None, "robot_ip": self.ip,
@@ -257,9 +270,15 @@ class Servidor:
         pose_final = (pf["x"], pf["y"], pf["psi"]) if pf["detectado"] else None
         rec = self.reg.recalcular(self.paq_robot, self.politica)
         p = C.Params(self.paq_robot.params_texto)
-        arb = arbitrar(self.reg.en_orden(), self.reg.fin, pose_final, self.objetivo, p.ds, self.a.d_exito)
+        pasos = self.reg.en_orden()
+        arb = arbitrar(pasos, self.reg.fin, pose_final, self.objetivo, p.ds, self.a.d_exito)
+        # Después del último paso el robot no se mueve: su pose y la final tienen que coincidir. Si no, la cámara le
+        # pasó poses atrasadas (8/12, A3: 16 cm) y el episodio no se puede contar.
+        ult = next((x for x in reversed(pasos) if x.get("pose_intentos")), None)
+        salto = (float(np.hypot(ult["pose_rx"][0] - pose_final[0], ult["pose_rx"][1] - pose_final[1]))
+                 if ult is not None and pose_final is not None else None)
         self.reg.cerrar({"arbitro": arb, "recalculo": rec, "pose_final_camara": pose_final,
-                         "pasos_completados_con_log": n})
+                         "salto_pose_final_m": salto, "pasos_completados_con_log": n})
         self.ep_actual = None
         d = f"{arb['d_camara'] * 100:.1f} cm" if arb["d_camara"] is not None else "-"
         print(f"== {arb['resultado'].upper()}: {arb['detalle']} | el robot terminó por {arb['motivo_robot']} en "
@@ -270,6 +289,10 @@ class Servidor:
               + (f"; completados con /log: {n}" if n else ""))
         for err in rec["errores"][:5]:
             print(f"   - {err}")
+        if salto is not None:
+            print(f"   pose del último paso contra la final: {salto * 100:.1f} cm" + (
+                "  ATENCIÓN: con el robot quieto deberían coincidir; ¿poses atrasadas? Revisar antes de contarlo."
+                if salto > SALTO_MAX_M else ""))
 
     def primitiva(self, accion, grados_=0.0):
         self.responder(self.enl.comando(Cmd.PRIMITIVA, espera=5.0, modo=int(Modo.MANUAL), accion=accion,
@@ -317,8 +340,9 @@ class Servidor:
             return imprimir_informe(self.loc.calibrar()) if self.cam else print("  sin cámara")
         if cmd == "pose":
             r = self.loc.pedir_pose()
-            return print(f"  ({r['x']:.3f}; {r['y']:.3f}; {grados(r['psi']):+.1f}°) en {r['t_ms']:.0f} ms"
-                         if r["detectado"] else f"  el robot no se ve ({r['t_ms']:.0f} ms)")
+            cola = f", cola {r['cola_ms']:.0f} ms" if r.get("cola_ms") is not None else ""
+            return print(f"  ({r['x']:.3f}; {r['y']:.3f}; {grados(r['psi']):+.1f}°) en {r['t_ms']:.0f} ms{cola}"
+                         if r["detectado"] else f"  el robot no se ve ({r['t_ms']:.0f} ms{cola})")
         if cmd == "m":
             return self.responder(self.enl.comando(Cmd.MEDIR, espera=5.0))
         if cmd in ("av", "al", "re", "gi", "gd"):
