@@ -1,0 +1,29 @@
+{
+ "corrida": "FULL_c9d1c8d2",
+ "agente": "E1/avanzada",
+ "semilla": 0,
+ "nivel": "H0",
+ "config_hash": "c9d1c8d25f2649f89c839a03d7f015c4aedc17e7e294dc379f8d8a34c46e8a2d",
+ "config_version": "v0-borrador",
+ "actor_sha256": "44ebd33f64656c77d14e8d04a9ef80e693ff42abb400d919196049168da03c52",
+ "params_hash": "c52129b91c3ab249537c60478addfa4e38a73e8f895afeba27daaa55ce72a27f",
+ "pasos_dorados": 1015,
+ "paquete": "FULL_c9d1c8d2_E1_avanzada_s0.pol",
+ "id": "66657f76",
+ "sha256": "66657f76b0b50dc237a81ad46a74f49a581f4823563322494bb0b34a376303dd",
+ "bytes": 293432,
+ "motor": "mlp",
+ "capas": [
+  "36->64 tanh",
+  "64->64 tanh",
+  "64->5 lineal"
+ ],
+ "contrato": 1,
+ "formato": 1,
+ "diferencias_numpy": {
+  "pose_est": 0.0,
+  "mem_dist": 0.0,
+  "obs": 1.1920928955078125e-07,
+  "logits": 9.5367431640625e-07
+ }
+}

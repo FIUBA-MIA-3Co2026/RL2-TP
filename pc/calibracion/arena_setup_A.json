@@ -1,0 +1,56 @@
+{
+ "setup": "A",
+ "marco": "Origen en la esquina interior de la pared cercana con la pared izquierda (vista desde atrás de la cámara). x a lo largo de la pared cercana, y hacia la pared del fondo, z hacia arriba. Rumbo psi desde +x, positivo hacia la izquierda.",
+ "ancho_m": 1.6,
+ "alto_m": 1.2,
+ "lente": "lente_setup_A.json",
+ "esquinas": {
+  "medido_con_cinta": false,
+  "nota": "PROVISORIO. Estimado con la cámara (capturas_camara/medir_esquinas.py sobre la captura del 7/12 21:53, con el foco actual), antes de poner las paredes, con el ID 0 supuesto en (0,15; 0,15). Reemplazar por la medición con cinta de cada centro en el marco de la arena y poner medido_con_cinta en true.",
+  "lado_m": 0.168,
+  "tags": {
+   "0": {
+    "centro": [
+     0.15,
+     0.15
+    ],
+    "giro_deg": -179.8
+   },
+   "1": {
+    "centro": [
+     1.604,
+     0.15
+    ],
+    "giro_deg": -178.6
+   },
+   "2": {
+    "centro": [
+     1.594,
+     1.271
+    ],
+    "giro_deg": -179.3
+   },
+   "3": {
+    "centro": [
+     0.17,
+     1.21
+    ],
+    "giro_deg": -177.7
+   }
+  }
+ },
+ "robot": {
+  "id": 4,
+  "lado_m": 0.13,
+  "altura_m": 0.1,
+  "nota": "El borde de arriba del tag (según OpenCV) mira al frente del robot. altura_m: del piso a la cara del tag; falta medirla con regla. desplazamiento_m: del centro del tag al eje de giro, en el marco del robot (adelante, izquierda).",
+  "desplazamiento_m": [
+   0.0,
+   0.0
+  ]
+ },
+ "objetivo": {
+  "id": 5,
+  "altura_m": 0.0
+ }
+}

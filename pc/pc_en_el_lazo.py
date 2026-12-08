@@ -1,0 +1,408 @@
+"""Servidor de la PC para los ensayos (plan, 12.3, 12.5 y 13.9): mantiene el latido, contesta los pedidos de
+pose con la cámara, contesta las decisiones en modo REMOTO con la política que se le pase, inicia y cierra cada
+episodio, guarda la telemetría, recalcula cada paso en Python y aplica el árbitro.
+
+    python pc/pc_en_el_lazo.py --modo remoto                     la política del paquete activo del robot, en la PC
+    python pc/pc_en_el_lazo.py --modo a_bordo                    la red corre en el robot
+    python pc/pc_en_el_lazo.py --modo remoto --politica otra.pol (mismo params_hash que el paquete del robot)
+    python pc/pc_en_el_lazo.py --sin-camara --pose-fija 0.4,0.3,90 --objetivo 1.2,0.9   banco, ruedas en el aire
+
+Con el servidor andando se escriben comandos (Enter inicia un episodio; `ayuda` los lista). Ctrl+C o `q`
+paran al robot antes de salir. Si este programa se cierra, el robot deja de recibir el latido y se detiene solo.
+"""
+import argparse
+import json
+import queue
+import sys
+import threading
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import numpy as np
+
+import contrato as C
+import politicas
+from arbitro import D_EXITO, arbitrar
+from enlace import Enlace, Http, resolver_robot
+from paquete import Paquete
+from protocolo import ACCIONES, SONAR_ESTADOS, Cmd, EstadoRobot, Modo, Motivo
+from registrador import CARPETA, Registrador
+
+AQUI = Path(__file__).resolve().parent
+PAQUETES = AQUI / "paquetes"
+MODOS = {"a_bordo": Modo.A_BORDO, "remoto": Modo.REMOTO, "fija": Modo.FIJA}
+
+AYUDA = """Comandos:
+  Enter | i            iniciar un episodio
+  p                    parar (también Ctrl+C)
+  r                    reanudar (sale de PAUSA)
+  o | o x,y            medir el objetivo (ID 5) con la cámara, o fijarlo a mano (metros, marco de la arena)
+  c                    recalibrar la cámara con los marcadores de las esquinas
+  pose                 pedir una pose ahora
+  e                    estado del robot
+  av | al | re | gi [grados] | gd [grados]   primitiva suelta (con medición después)
+  m                    medir sonar y pose sin moverse
+  modo a_bordo|remoto|fija
+  latido no|si         cortar el latido (prueba: el robot tiene que quedar en pausa)
+  q                    salir"""
+
+
+def grados(r):
+    return float(np.degrees(r))
+
+
+def texto_mascara(bits):
+    return "/".join(n for k, n in enumerate(ACCIONES) if bits >> k & 1) or "-"
+
+
+def buscar_paquete(paq_id):
+    for ruta in sorted(PAQUETES.glob("*.pol")):
+        try:
+            p = Paquete(ruta)
+        except ValueError:
+            continue
+        if p.id == paq_id:
+            return ruta, p
+    return None, None
+
+
+class Servidor:
+    def __init__(self, a):
+        self.a = a
+        self.ip = resolver_robot(a.robot)
+        self.http = Http(self.ip)
+        self.modo = MODOS[a.modo]
+        self.reg = Registrador(a.carpeta)
+        self.objetivo = tuple(a.objetivo) if a.objetivo else None
+        self.ep_actual = None
+        self.fin = threading.Event()
+        self.t_ultimo_paso = 0.0
+        self.politica = None
+        self.paq_robot = self.ruta_paq = None
+        self.loc = None
+        self.cam = None
+        self.enl = None
+
+    # --- arranque ---
+    def preparar(self):
+        e = self.http.estado()
+        print(f"Robot {e['nombre']} en {self.ip}: firmware {e['version']}, {e['estado']}, pack {e['v_pack']:.2f} V, "
+              f"RSSI {e['rssi']} dBm")
+        pq = e["paquete"]
+        if pq["hay"]:
+            self.ruta_paq, self.paq_robot = buscar_paquete(pq["id"])
+            ap = pq["autoprueba"]
+            print(f"Paquete del robot: {pq['id']} ({pq['nivel']}), autoprueba: {ap['detalle']}")
+            if self.paq_robot is None:
+                print(f"  ATENCIÓN: no encuentro el paquete {pq['id']} en {PAQUETES}: sin él no se puede recalcular.")
+            if not ap["ok"]:
+                print("  ATENCIÓN: la autoprueba no pasó: el robot no va a iniciar episodios.")
+        else:
+            print("El robot no tiene paquete de política: solo primitivas sueltas. Subilo con "
+                  "`python pc/robot.py politica subir pc/paquetes/<archivo>.pol`.")
+        self.elegir_politica()
+        if self.a.sin_camara:
+            from localizador import LocalizadorFijo
+            if not (self.a.pose_fija and self.objetivo):
+                raise SystemExit("--sin-camara necesita --pose-fija x,y,grados y --objetivo x,y")
+            x, y, g = self.a.pose_fija
+            self.loc = LocalizadorFijo((x, y, np.radians(g)), self.objetivo)
+            print(f"Sin cámara: la pose es siempre ({x}; {y}; {g}°) y el objetivo {self.objetivo}.")
+        else:
+            from localizador import Camara, Geometria, Localizador, imprimir_informe
+            geo = Geometria(self.a.arena)
+            print(f"Abriendo la cámara «{self.a.camara}»...")
+            self.cam = Camara(self.a.camara)
+            self.loc = Localizador(self.cam, geo, self.objetivo)
+            imprimir_informe(self.loc.calibrar())
+            self.medir_objetivo()
+
+    def elegir_politica(self):
+        self.politica = None
+        if self.modo != Modo.REMOTO:
+            return
+        fuente = self.a.politica or (str(self.ruta_paq) if self.ruta_paq else None)
+        if not fuente:
+            print("  ATENCIÓN: modo REMOTO sin política (no hay paquete en el robot ni --politica).")
+            return
+        self.politica = politicas.cargar(fuente)
+        if self.paq_robot is not None and self.politica.params_hash not in (None, self.paq_robot.params_hash):
+            raise SystemExit(f"la política {self.politica.nombre} se entrenó con otros parámetros del contrato que el "
+                             f"paquete del robot ({self.paq_robot.id}): params_hash distinto.")
+        print(f"Política en la PC: {self.politica.nombre}")
+
+    def medir_objetivo(self):
+        o = self.loc.medir_objetivo()
+        if o is None:
+            print("Objetivo: no veo el ID 5. Ponelo en la arena y escribí `o`, o fijalo con `o x,y`.")
+        else:
+            self.objetivo = tuple(float(v) for v in o)
+            print(f"Objetivo: ({self.objetivo[0]:.3f}; {self.objetivo[1]:.3f}) m")
+
+    def conectar(self):
+        self.enl = Enlace(self.ip)
+        self.enl.al_pedido_pose = self.al_pedido_pose
+        self.enl.al_pedido_decision = self.al_pedido_decision
+        self.enl.al_telemetria = self.al_telemetria
+        self.enl.al_cabecera = self.reg.poner_cabecera
+        self.enl.al_fin = self.al_fin
+        self.enl.al_estado = self.al_estado
+        self.enl.conectar()
+        print("Conectado: latido cada 250 ms. Escribí `ayuda` para ver los comandos.")
+
+    # --- llamadas del enlace ---
+    def al_pedido_pose(self, ep, paso, intento):
+        r = self.loc.pedir_pose()
+        campos = {"cuadro": r["cuadro"], "detectado": r["detectado"]}
+        if r["detectado"]:
+            campos.update(x=r["x"], y=r["y"], psi=r["psi"])
+        if paso == 0 and ep == self.ep_actual and self.objetivo is not None:
+            campos.update(hay_objetivo=1, obj_x=self.objetivo[0], obj_y=self.objetivo[1])
+        self.reg.pose(dict(r, episodio=ep, paso=paso, intento=intento))
+        if not r["detectado"] and ep == self.ep_actual:
+            print(f"  [pose] paso {paso}, pedido {intento}: el robot no se ve en el cuadro {r['cuadro']}")
+        return campos
+
+    def al_pedido_decision(self, ep, paso, obs, mascara):
+        if self.politica is None:
+            return None
+        return self.politica.logits(np.asarray(obs, np.float32), mascara)
+
+    def al_telemetria(self, c):
+        if self.reg.telemetria(c):
+            self.t_ultimo_paso = time.time()
+            print(self.linea_paso(c))
+        elif c["episodio"] == 0:
+            pose = f"({c['pose_rx'][0]:.3f}; {c['pose_rx'][1]:.3f}; {grados(c['pose_rx'][2]):+.1f}°)" if c["pose_intentos"] else "-"
+            prev = ACCIONES[c["accion_previa"]] if c["accion_previa"] < 5 else "medir"
+            print(f"  {prev}: {c['dur_ms']} ms, PWM {c['pwm_izq']}/{c['pwm_der']}, sonar "
+                  f"{c['sonar_m']:.3f} m ({SONAR_ESTADOS[min(c['sonar_estado'], 3)]}), pose {pose}, "
+                  f"paragolpes {c['paragolpes']:04b}")
+
+    @staticmethod
+    def linea_paso(c):
+        prev = ACCIONES[c["accion_previa"]] if c["accion_previa"] < 5 else "--"
+        acc = ACCIONES[c["accion"]] if c["accion"] < 5 else "fin"
+        pose = (f"({c['pose_rx'][0]:.2f}; {c['pose_rx'][1]:.2f}; {grados(c['pose_rx'][2]):+4.0f}°)"
+                if c["pose_intentos"] else "     sin pose      ")
+        pg = " PARAGOLPES" if c["paragolpes"] else ""
+        corte = f" corte {Motivo(c['corte']).name}" if c["corte"] else ""
+        return (f"  {c['paso']:3d} {prev}→{acc:3s} sonar {c['sonar_m']:.2f} {pose} d {c['obj_d']:.2f} "
+                f"θ {grados(c['obj_theta']):+4.0f}° [{texto_mascara(c['mascara'])}] "
+                f"{c['t_medir_ms']} ms + {c['t_inferencia_us'] / 1000:.1f} ms{pg}{corte}")
+
+    def al_fin(self, c):
+        self.reg.poner_fin(c)
+        if c["episodio"] == self.ep_actual:
+            self.fin.set()
+
+    def al_estado(self, c, anterior):
+        if anterior is None or c["estado"] == anterior["estado"]:
+            return
+        e = EstadoRobot(c["estado"])
+        if e == EstadoRobot.PAUSA:
+            print(f"  ROBOT EN PAUSA: {Motivo(c['motivo']).name}. `r` reanuda, `p` termina el episodio.")
+        elif e == EstadoRobot.FALLA:
+            print(f"  ROBOT EN FALLA: {Motivo(c['motivo']).name}. Revisar y reiniciar.")
+        elif anterior["estado"] == EstadoRobot.PAUSA:
+            print(f"  robot: {e.name}")
+
+    # --- comandos ---
+    def responder(self, r):
+        cod, txt = r
+        print(f"  {'robot' if cod == 0 else 'RECHAZADO'}: {txt}")
+        return cod == 0
+
+    def iniciar(self):
+        if self.paq_robot is None:
+            return print("  No se puede: falta el paquete del robot en pc/paquetes (o el robot no tiene paquete).")
+        if self.modo == Modo.REMOTO and self.politica is None:
+            return print("  No se puede: modo REMOTO sin política.")
+        if self.objetivo is None:
+            return print("  No se puede: no hay objetivo (`o` o `o x,y`).")
+        if not self.a.sin_camara and not self.a.objetivo:
+            self.medir_objetivo()
+        ep = int(time.time()) & 0x7FFFFFFF
+        meta = {"modo": self.modo.name, "paquete_robot": self.paq_robot.id, "params_hash": self.paq_robot.params_hash,
+                "politica_pc": self.politica.nombre if self.politica else None, "robot_ip": self.ip,
+                "anuncio": self.enl.anuncio, "disposicion": self.a.disposicion, "ensayo": self.a.ensayo,
+                "localizador": getattr(self.loc, "informe", None) or getattr(self.loc.geo, "informe", None),
+                "contacto_termina": self.a.contacto_termina, "d_exito": self.a.d_exito}
+        carpeta = self.reg.empezar(ep, self.objetivo, meta)
+        self.ep_actual = ep
+        self.fin.clear()
+        print(f"Episodio {ep} ({self.modo.name}), objetivo ({self.objetivo[0]:.2f}; {self.objetivo[1]:.2f}). "
+              f"Registro en {carpeta.relative_to(AQUI.parent)}")
+        if not self.responder(self.enl.comando(Cmd.INICIAR, modo=int(self.modo), episodio=ep,
+                                               contacto_termina=self.a.contacto_termina, pasos_max=self.a.pasos_max)):
+            self.reg.cerrar({"arbitro": {"resultado": "no_iniciado"}})
+            self.ep_actual = None
+            return
+        self.t_ultimo_paso = time.time()
+        while not self.fin.wait(0.2):
+            linea = self.tomar_linea()
+            if linea is not None:
+                self.ejecutar(linea, en_episodio=True)
+        self.cerrar_episodio()
+
+    def cerrar_episodio(self):
+        time.sleep(0.4)  # la telemetría del último paso puede llegar después del FIN_EP
+        try:
+            n = self.reg.completar(self.http)
+        except Exception as ex:
+            n = f"no se pudo leer /log: {ex}"
+        pf = self.loc.pedir_pose()
+        pose_final = (pf["x"], pf["y"], pf["psi"]) if pf["detectado"] else None
+        rec = self.reg.recalcular(self.paq_robot, self.politica)
+        p = C.Params(self.paq_robot.params_texto)
+        arb = arbitrar(self.reg.en_orden(), self.reg.fin, pose_final, self.objetivo, p.ds, self.a.d_exito)
+        self.reg.cerrar({"arbitro": arb, "recalculo": rec, "pose_final_camara": pose_final,
+                         "pasos_completados_con_log": n})
+        self.ep_actual = None
+        d = f"{arb['d_camara'] * 100:.1f} cm" if arb["d_camara"] is not None else "-"
+        print(f"== {arb['resultado'].upper()}: {arb['detalle']} | el robot terminó por {arb['motivo_robot']} en "
+              f"{arb['pasos']} pasos | distancia final con la cámara {d}")
+        dif = rec["dif"]
+        print(f"   recálculo en la PC: {'OK' if rec['ok'] else 'con diferencias o incompleto'} ({rec['pasos']} pasos; obs "
+              f"{dif['obs']:.1e}, pose {dif['pose_est']:.1e}, logits {dif['logits']:.1e})"
+              + (f"; completados con /log: {n}" if n else ""))
+        for err in rec["errores"][:5]:
+            print(f"   - {err}")
+
+    def primitiva(self, accion, grados_=0.0):
+        self.responder(self.enl.comando(Cmd.PRIMITIVA, espera=5.0, modo=int(Modo.MANUAL), accion=accion,
+                                        giro_deg=grados_))
+
+    def ejecutar(self, linea, en_episodio=False):
+        partes = linea.strip().split()
+        cmd = partes[0].lower() if partes else ""
+        arg = " ".join(partes[1:])
+        if cmd in ("", "i"):
+            if en_episodio:
+                return print("  ya hay un episodio en marcha")
+            return self.iniciar()
+        if cmd == "p":
+            self.enl.parar()
+            return print("  parada enviada")
+        if cmd == "r":
+            return self.responder(self.enl.comando(Cmd.REANUDAR))
+        if cmd == "q":
+            raise KeyboardInterrupt
+        if cmd in ("ayuda", "?", "h"):
+            return print(AYUDA)
+        if cmd == "e":
+            e = self.http.estado()
+            return print(f"  {e['estado']} ({e['modo']}, {e['motivo']}), episodio {e['episodio']} paso {e['paso']}, "
+                         f"pack {e['v_pack']:.2f} V, RSSI {e['rssi']} dBm, latido hace {e['ms_desde_latido']} ms, "
+                         f"paquete {e['paquete'].get('id', '-')}")
+        if cmd == "latido":
+            self.enl.latido_activo = arg.lower() not in ("no", "off", "0")
+            return print(f"  latido {'activo' if self.enl.latido_activo else 'CORTADO'}")
+        if en_episodio:
+            return print("  durante el episodio: solo p, r, e, latido")
+        if cmd == "o":
+            if arg:
+                x, y = (float(v) for v in arg.replace(";", ",").split(","))
+                self.objetivo = (x, y)
+                if hasattr(self.loc, "objetivo_fijo"):
+                    self.loc.objetivo, self.loc.objetivo_fijo = self.objetivo, True
+                return print(f"  objetivo fijado en ({x:.3f}; {y:.3f})")
+            if hasattr(self.loc, "objetivo_fijo"):
+                self.loc.objetivo_fijo = False
+            return self.medir_objetivo()
+        if cmd == "c":
+            from localizador import imprimir_informe
+            return imprimir_informe(self.loc.calibrar()) if self.cam else print("  sin cámara")
+        if cmd == "pose":
+            r = self.loc.pedir_pose()
+            return print(f"  ({r['x']:.3f}; {r['y']:.3f}; {grados(r['psi']):+.1f}°) en {r['t_ms']:.0f} ms"
+                         if r["detectado"] else f"  el robot no se ve ({r['t_ms']:.0f} ms)")
+        if cmd == "m":
+            return self.responder(self.enl.comando(Cmd.MEDIR, espera=5.0))
+        if cmd in ("av", "al", "re", "gi", "gd"):
+            return self.primitiva(ACCIONES.index(cmd.upper()), float(arg) if arg else 0.0)
+        if cmd == "modo":
+            if arg not in MODOS:
+                return print(f"  modos: {', '.join(MODOS)}")
+            self.modo = MODOS[arg]
+            self.elegir_politica()
+            return print(f"  modo {self.modo.name}")
+        print(f"  no conozco «{cmd}» (ayuda)")
+
+    def tomar_linea(self):
+        try:
+            return self.lineas.get_nowait()
+        except queue.Empty:
+            return None
+
+    def correr(self):
+        self.lineas = queue.Queue()
+
+        def leer():
+            for linea in sys.stdin:
+                self.lineas.put(linea)
+            self.lineas.put("q")
+
+        threading.Thread(target=leer, daemon=True).start()
+        try:
+            while True:
+                try:
+                    linea = self.lineas.get(timeout=0.2)
+                except queue.Empty:
+                    continue
+                self.ejecutar(linea)
+        except KeyboardInterrupt:
+            print("\nParando al robot y saliendo...")
+        finally:
+            if self.enl:
+                self.enl.parar()
+            try:
+                self.http.parar()
+            except Exception:
+                pass
+            if self.ep_actual is not None and self.reg.carpeta is not None:
+                self.reg.cerrar({"arbitro": {"resultado": "anulado", "detalle": "servidor cerrado durante el episodio"}})
+            if self.enl:
+                self.enl.cerrar()
+            if self.cam:
+                self.cam.cerrar()
+
+
+def lista_floats(n):
+    def f(s):
+        v = [float(x) for x in s.replace(";", ",").split(",")]
+        if len(v) != n:
+            raise argparse.ArgumentTypeError(f"hacen falta {n} números separados por coma")
+        return v
+    return f
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--robot", help="IP o nombre (por defecto ROBOT_IP o robot-rl2.local)")
+    ap.add_argument("--modo", choices=list(MODOS), default="remoto")
+    ap.add_argument("--politica", help="para REMOTO: un .pol o 'fija' (por defecto, el paquete activo del robot)")
+    ap.add_argument("--contacto-termina", type=int, choices=(0, 1, 2), default=1,
+                    help="1: el primer contacto del paragolpes termina el episodio (choque); 0: no; 2: lo del robot")
+    ap.add_argument("--pasos-max", type=int, default=0, help="0: los del paquete (150)")
+    ap.add_argument("--d-exito", type=float, default=D_EXITO)
+    ap.add_argument("--objetivo", type=lista_floats(2), help="x,y en metros (si no, el ID 5 con la cámara)")
+    ap.add_argument("--sin-camara", action="store_true")
+    ap.add_argument("--pose-fija", type=lista_floats(3), help="con --sin-camara: x,y,grados")
+    ap.add_argument("--camara", default="Logitech StreamCam")
+    ap.add_argument("--arena", default=str(AQUI / "calibracion" / "arena_setup_A.json"))
+    ap.add_argument("--disposicion", help="A, B o C (se anota en el registro)")
+    ap.add_argument("--ensayo", help="número de par inicio-objetivo (se anota)")
+    ap.add_argument("--carpeta", default=str(CARPETA))
+    a = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    s = Servidor(a)
+    s.preparar()
+    s.conectar()
+    s.correr()
+
+
+if __name__ == "__main__":
+    main()

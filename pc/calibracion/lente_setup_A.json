@@ -1,0 +1,37 @@
+{
+ "setup": "A",
+ "camara": "Logitech StreamCam",
+ "fecha": "2026-12-07",
+ "nota": "Solo números: la calibración de la lente del setup A (capturas_camara/calibrar.py). Vale para el foco con que se hizo.",
+ "imagen": [
+  1920,
+  1080
+ ],
+ "K": [
+  [
+   1485.1847396779206,
+   0.0,
+   973.7347577276078
+  ],
+  [
+   0.0,
+   1487.9157322163785,
+   550.7383485517371
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "dist": [
+  0.03323491004589411,
+  -0.0532303881906053,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "modelo": "k1 k2 (p1 = p2 = k3 = 0)",
+ "rms_px": 0.2405878086596373,
+ "cuadro_m": 0.033
+}

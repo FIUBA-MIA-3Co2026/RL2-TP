@@ -1,0 +1,4 @@
+.pio/
+.vscode/
+include/secretos.h
+include/version_gen.h
