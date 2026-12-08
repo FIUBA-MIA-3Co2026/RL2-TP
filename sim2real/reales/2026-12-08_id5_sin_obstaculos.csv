@@ -1,6 +1,6 @@
-n,episodio,hora,firmware,paquete,inicio_x,inicio_y,rumbo_deg,objetivo_x,objetivo_y,objetivo_a_pared_m,distancia_inicial_m,angulo_inicial_deg,resultado_arbitro,motivo_robot,pasos,d_robot_m,d_camara_m,salto_pose_final_m,recalculo_ok,gif_local
-1,1796771980,171940,0b12bdd-dirty,f82d285c,0.379,0.288,207.1,1.243,0.956,0.304,1.092,-169.3,exito,LLEGADA,22,0.101,0.1,0.002,1,pc/ensayos/2026-12-08/171940_ep1796771980/episodio.gif
-2,1796772252,172412,0b12bdd-dirty,f82d285c,1.291,0.574,269.5,0.352,0.833,0.352,0.974,-105.0,exito,LLEGADA,12,0.036,0.036,0.0,1,pc/ensayos/2026-12-08/172412_ep1796772252/episodio.gif
-3,1796772341,172541,0b12bdd-dirty,f82d285c,0.28,1.003,328.1,1.266,0.373,0.314,1.17,-0.7,exito,LLEGADA,20,0.114,0.111,0.003,1,pc/ensayos/2026-12-08/172541_ep1796772341/episodio.gif
-4,1796772423,172703,0b12bdd-dirty,f82d285c,0.324,0.342,214.3,0.953,0.722,0.538,0.734,176.9,exito,LLEGADA,19,0.111,0.11,0.002,1,pc/ensayos/2026-12-08/172703_ep1796772423/episodio.gif
-5,1796772496,172816,0b12bdd-dirty,f82d285c,0.373,0.698,359.8,0.952,0.721,0.539,0.58,2.5,exito,LLEGADA,11,0.024,0.025,0.002,1,pc/ensayos/2026-12-08/172816_ep1796772496/episodio.gif
+n,episodio,hora,firmware,paquete,inicio_x,inicio_y,rumbo_deg,objetivo_x,objetivo_y,objetivo_a_pared_m,distancia_inicial_m,angulo_inicial_deg,resultado_arbitro,motivo_robot,pasos,d_robot_m,d_camara_m,salto_pose_final_m,recalculo_ok,gif_local,gif
+1,1796771980,171940,0b12bdd-dirty,f82d285c,0.379,0.288,207.1,1.243,0.956,0.304,1.092,-169.3,exito,LLEGADA,22,0.101,0.1,0.002,1,pc/ensayos/2026-12-08/171940_ep1796771980/episodio.gif,gifs_0_obstaculos/episodio5.gif
+2,1796772252,172412,0b12bdd-dirty,f82d285c,1.291,0.574,269.5,0.352,0.833,0.352,0.974,-105.0,exito,LLEGADA,12,0.036,0.036,0.0,1,pc/ensayos/2026-12-08/172412_ep1796772252/episodio.gif,gifs_0_obstaculos/episodio4.gif
+3,1796772341,172541,0b12bdd-dirty,f82d285c,0.28,1.003,328.1,1.266,0.373,0.314,1.17,-0.7,exito,LLEGADA,20,0.114,0.111,0.003,1,pc/ensayos/2026-12-08/172541_ep1796772341/episodio.gif,gifs_0_obstaculos/episodio3.gif
+4,1796772423,172703,0b12bdd-dirty,f82d285c,0.324,0.342,214.3,0.953,0.722,0.538,0.734,176.9,exito,LLEGADA,19,0.111,0.11,0.002,1,pc/ensayos/2026-12-08/172703_ep1796772423/episodio.gif,gifs_0_obstaculos/episodio2.gif
+5,1796772496,172816,0b12bdd-dirty,f82d285c,0.373,0.698,359.8,0.952,0.721,0.539,0.58,2.5,exito,LLEGADA,11,0.024,0.025,0.002,1,pc/ensayos/2026-12-08/172816_ep1796772496/episodio.gif,gifs_0_obstaculos/episodio1.gif

@@ -84,17 +84,17 @@ Detalle por episodio: `2026-12-08_id5_sin_obstaculos.csv`.
   - 40 cm o más entre los dos.
 
   Un primer intento con el papel a 24 cm de una pared no se corrió.
-- **Video.** Cada episodio se grabó en color con la cámara (`pc/video.py`). Al cerrar el episodio, el servidor arma un GIF con el círculo de llegada, el recorrido según la cámara, el paso, la acción y la distancia. Los GIF quedan en la carpeta de cada episodio dentro de `pc/ensayos/`. No están en el repositorio: el usuario elige cuáles agregar.
+- **Video.** Cada episodio se grabó en color con la cámara (`pc/video.py`). Al cerrar el episodio, el servidor arma un GIF con el círculo de llegada, el recorrido según la cámara, el paso, la acción y la distancia. Los GIF de esta serie están en `../../gifs_0_obstaculos/`. Los números de archivo van al revés que los de la tabla: `episodio5.gif` es el n.º 1 y `episodio1.gif`, el n.º 5. El CSV tiene la correspondencia en la columna `gif`.
 
 ### Resultados
 
-| # | Inicio (m, rumbo) | Objetivo (m) | Objetivo a la pared | Distancia inicial | Ángulo al objetivo | Pasos | Distancia final con la cámara |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | (0,38; 0,29), 207° | (1,24; 0,96) | 30 cm | 1,09 m | −169° | 22 | 10,0 cm |
-| 2 | (1,29; 0,57), 270° | (0,35; 0,83) | 35 cm | 0,97 m | −105° | 12 | 3,6 cm |
-| 3 | (0,28; 1,00), 328° | (1,27; 0,37) | 31 cm | 1,17 m | −1° | 20 | 11,1 cm |
-| 4 | (0,32; 0,34), 214° | (0,95; 0,72) | 54 cm | 0,73 m | +177° | 19 | 11,0 cm |
-| 5 | (0,37; 0,70), 0° | (0,95; 0,72) | 54 cm | 0,58 m | +3° | 11 | 2,5 cm |
+| # | Inicio (m, rumbo) | Objetivo (m) | Objetivo a la pared | Distancia inicial | Ángulo al objetivo | Pasos | Distancia final con la cámara | GIF |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | (0,38; 0,29), 207° | (1,24; 0,96) | 30 cm | 1,09 m | −169° | 22 | 10,0 cm | `episodio5.gif` |
+| 2 | (1,29; 0,57), 270° | (0,35; 0,83) | 35 cm | 0,97 m | −105° | 12 | 3,6 cm | `episodio4.gif` |
+| 3 | (0,28; 1,00), 328° | (1,27; 0,37) | 31 cm | 1,17 m | −1° | 20 | 11,1 cm | `episodio3.gif` |
+| 4 | (0,32; 0,34), 214° | (0,95; 0,72) | 54 cm | 0,73 m | +177° | 19 | 11,0 cm | `episodio2.gif` |
+| 5 | (0,37; 0,70), 0° | (0,95; 0,72) | 54 cm | 0,58 m | +3° | 11 | 2,5 cm | `episodio1.gif` |
 
 En todos:
 - el recálculo en la PC coincide con el robot;
