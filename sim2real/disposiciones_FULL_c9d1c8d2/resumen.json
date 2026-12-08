@@ -1,0 +1,681 @@
+{
+ "corrida": "FULL_c9d1c8d2",
+ "config_hash": "c9d1c8d25f2649f89c839a03d7f015c4aedc17e7e294dc379f8d8a34c46e8a2d",
+ "repeticiones": 100,
+ "pares": 10,
+ "semilla": 3001,
+ "resultados": [
+  {
+   "politica": "E1/avanzada s0 (exportada)",
+   "condicion": "estandar",
+   "disposicion": "A",
+   "n": 1000,
+   "exito": 0.999,
+   "ic95": [
+    0.9943572970398398,
+    0.9998234581709429
+   ],
+   "exito_limpio": 0.999,
+   "choque": 0.0,
+   "tiempo": 0.0,
+   "falsa": 0.001,
+   "pasos_exito": 11.804804804804805,
+   "exito_por_par": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.99,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "politica": "E1/avanzada s0 (exportada)",
+   "condicion": "estandar",
+   "disposicion": "B",
+   "n": 1000,
+   "exito": 0.736,
+   "ic95": [
+    0.7078132051949546,
+    0.7623804986722691
+   ],
+   "exito_limpio": 0.736,
+   "choque": 0.258,
+   "tiempo": 0.003,
+   "falsa": 0.003,
+   "pasos_exito": 23.16983695652174,
+   "exito_por_par": [
+    0.93,
+    0.6,
+    0.75,
+    0.16,
+    0.85,
+    0.83,
+    0.58,
+    0.97,
+    0.77,
+    0.92
+   ]
+  },
+  {
+   "politica": "E1/avanzada s0 (exportada)",
+   "condicion": "estandar",
+   "disposicion": "C",
+   "n": 1000,
+   "exito": 0.546,
+   "ic95": [
+    0.5150236717843845,
+    0.5766242535456677
+   ],
+   "exito_limpio": 0.546,
+   "choque": 0.436,
+   "tiempo": 0.016,
+   "falsa": 0.002,
+   "pasos_exito": 22.652014652014653,
+   "exito_por_par": [
+    0.38,
+    0.87,
+    0.47,
+    0.45,
+    0.27,
+    0.81,
+    0.73,
+    0.52,
+    0.3,
+    0.66
+   ]
+  },
+  {
+   "politica": "E1/avanzada s0 (exportada)",
+   "condicion": "aleat_x2",
+   "disposicion": "A",
+   "n": 1000,
+   "exito": 0.934,
+   "ic95": [
+    0.9168903772338006,
+    0.9477878747932127
+   ],
+   "exito_limpio": 0.934,
+   "choque": 0.006,
+   "tiempo": 0.0,
+   "falsa": 0.06,
+   "pasos_exito": 13.711991434689507,
+   "exito_por_par": [
+    0.9,
+    0.95,
+    0.95,
+    0.98,
+    0.92,
+    0.94,
+    0.95,
+    0.9,
+    0.93,
+    0.92
+   ]
+  },
+  {
+   "politica": "E1/avanzada s0 (exportada)",
+   "condicion": "aleat_x2",
+   "disposicion": "B",
+   "n": 1000,
+   "exito": 0.55,
+   "ic95": [
+    0.5190321378373477,
+    0.5805851723040134
+   ],
+   "exito_limpio": 0.55,
+   "choque": 0.412,
+   "tiempo": 0.004,
+   "falsa": 0.034,
+   "pasos_exito": 24.23818181818182,
+   "exito_por_par": [
+    0.7,
+    0.42,
+    0.6,
+    0.11,
+    0.65,
+    0.57,
+    0.3,
+    0.86,
+    0.67,
+    0.62
+   ]
+  },
+  {
+   "politica": "E1/avanzada s0 (exportada)",
+   "condicion": "aleat_x2",
+   "disposicion": "C",
+   "n": 1000,
+   "exito": 0.469,
+   "ic95": [
+    0.4382469466485126,
+    0.49999032106384367
+   ],
+   "exito_limpio": 0.469,
+   "choque": 0.502,
+   "tiempo": 0.004,
+   "falsa": 0.025,
+   "pasos_exito": 23.53731343283582,
+   "exito_por_par": [
+    0.43,
+    0.73,
+    0.33,
+    0.39,
+    0.46,
+    0.59,
+    0.54,
+    0.26,
+    0.28,
+    0.68
+   ]
+  },
+  {
+   "politica": "E1/avanzada, 5 semillas",
+   "condicion": "estandar",
+   "disposicion": "A",
+   "n": 5000,
+   "exito": 0.9974,
+   "ic95": [
+    0.9955563744107833,
+    0.9984798876483515
+   ],
+   "exito_limpio": 0.9974,
+   "choque": 0.0002,
+   "tiempo": 0.0,
+   "falsa": 0.0024,
+   "pasos_exito": 11.493683577300983,
+   "exito_por_par": [
+    1.0,
+    1.0,
+    1.0,
+    0.992,
+    0.998,
+    0.99,
+    0.994,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "politica": "E1/avanzada, 5 semillas",
+   "condicion": "estandar",
+   "disposicion": "B",
+   "n": 5000,
+   "exito": 0.7286,
+   "ic95": [
+    0.7161020245365077,
+    0.7407469692445905
+   ],
+   "exito_limpio": 0.7286,
+   "choque": 0.2632,
+   "tiempo": 0.0044,
+   "falsa": 0.0038,
+   "pasos_exito": 23.401317595388416,
+   "exito_por_par": [
+    0.894,
+    0.746,
+    0.624,
+    0.2,
+    0.818,
+    0.792,
+    0.514,
+    0.96,
+    0.82,
+    0.918
+   ]
+  },
+  {
+   "politica": "E1/avanzada, 5 semillas",
+   "condicion": "estandar",
+   "disposicion": "C",
+   "n": 5000,
+   "exito": 0.6088,
+   "ic95": [
+    0.5951942096096254,
+    0.622238732312437
+   ],
+   "exito_limpio": 0.6088,
+   "choque": 0.3746,
+   "tiempo": 0.0146,
+   "falsa": 0.002,
+   "pasos_exito": 21.13863337713535,
+   "exito_por_par": [
+    0.674,
+    0.92,
+    0.584,
+    0.636,
+    0.262,
+    0.814,
+    0.744,
+    0.408,
+    0.268,
+    0.778
+   ]
+  },
+  {
+   "politica": "E1/avanzada, 5 semillas",
+   "condicion": "aleat_x2",
+   "disposicion": "A",
+   "n": 5000,
+   "exito": 0.9388,
+   "ic95": [
+    0.9318130760024438,
+    0.9451131640288154
+   ],
+   "exito_limpio": 0.9388,
+   "choque": 0.0046,
+   "tiempo": 0.0,
+   "falsa": 0.0566,
+   "pasos_exito": 13.633148700468684,
+   "exito_por_par": [
+    0.896,
+    0.958,
+    0.964,
+    0.98,
+    0.902,
+    0.938,
+    0.964,
+    0.942,
+    0.92,
+    0.924
+   ]
+  },
+  {
+   "politica": "E1/avanzada, 5 semillas",
+   "condicion": "aleat_x2",
+   "disposicion": "B",
+   "n": 5000,
+   "exito": 0.5456,
+   "ic95": [
+    0.5317687103890281,
+    0.5593612726224246
+   ],
+   "exito_limpio": 0.5456,
+   "choque": 0.4174,
+   "tiempo": 0.0052,
+   "falsa": 0.0318,
+   "pasos_exito": 23.787390029325515,
+   "exito_por_par": [
+    0.692,
+    0.494,
+    0.51,
+    0.184,
+    0.704,
+    0.53,
+    0.278,
+    0.808,
+    0.618,
+    0.638
+   ]
+  },
+  {
+   "politica": "E1/avanzada, 5 semillas",
+   "condicion": "aleat_x2",
+   "disposicion": "C",
+   "n": 5000,
+   "exito": 0.4992,
+   "ic95": [
+    0.4853466601122537,
+    0.5130545682559665
+   ],
+   "exito_limpio": 0.4992,
+   "choque": 0.4698,
+   "tiempo": 0.0076,
+   "falsa": 0.0234,
+   "pasos_exito": 22.693509615384617,
+   "exito_por_par": [
+    0.568,
+    0.78,
+    0.45,
+    0.474,
+    0.416,
+    0.626,
+    0.484,
+    0.252,
+    0.24,
+    0.702
+   ]
+  },
+  {
+   "politica": "E3/H1 (paragolpes), 3 semillas",
+   "condicion": "estandar",
+   "disposicion": "A",
+   "n": 3000,
+   "exito": 0.9953333333333333,
+   "ic95": [
+    0.9921815954068529,
+    0.9972181119545473
+   ],
+   "exito_limpio": 0.9926666666666667,
+   "choque": 0.0,
+   "tiempo": 0.0,
+   "falsa": 0.004666666666666667,
+   "pasos_exito": 12.248827863362358,
+   "exito_por_par": [
+    0.9966666666666667,
+    0.98,
+    1.0,
+    1.0,
+    0.99,
+    0.99,
+    0.9966666666666667,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "politica": "E3/H1 (paragolpes), 3 semillas",
+   "condicion": "estandar",
+   "disposicion": "B",
+   "n": 3000,
+   "exito": 0.9953333333333333,
+   "ic95": [
+    0.9921815954068529,
+    0.9972181119545473
+   ],
+   "exito_limpio": 0.7846666666666666,
+   "choque": 0.0,
+   "tiempo": 0.0,
+   "falsa": 0.004666666666666667,
+   "pasos_exito": 23.664768921634295,
+   "exito_por_par": [
+    1.0,
+    0.9933333333333333,
+    0.9833333333333333,
+    0.9966666666666667,
+    1.0,
+    1.0,
+    0.99,
+    0.9966666666666667,
+    1.0,
+    0.9933333333333333
+   ]
+  },
+  {
+   "politica": "E3/H1 (paragolpes), 3 semillas",
+   "condicion": "estandar",
+   "disposicion": "C",
+   "n": 3000,
+   "exito": 0.9926666666666667,
+   "ic95": [
+    0.9889210269379534,
+    0.9951521678669926
+   ],
+   "exito_limpio": 0.7083333333333334,
+   "choque": 0.0,
+   "tiempo": 0.0,
+   "falsa": 0.007333333333333333,
+   "pasos_exito": 22.136668905305573,
+   "exito_por_par": [
+    0.9933333333333333,
+    0.9966666666666667,
+    0.9966666666666667,
+    0.9866666666666667,
+    1.0,
+    0.9966666666666667,
+    0.9966666666666667,
+    0.9766666666666667,
+    0.9966666666666667,
+    0.9866666666666667
+   ]
+  },
+  {
+   "politica": "E3/H1 (paragolpes), 3 semillas",
+   "condicion": "aleat_x2",
+   "disposicion": "A",
+   "n": 3000,
+   "exito": 0.941,
+   "ic95": [
+    0.9319908251603152,
+    0.9488811888633272
+   ],
+   "exito_limpio": 0.928,
+   "choque": 0.0,
+   "tiempo": 0.0,
+   "falsa": 0.059,
+   "pasos_exito": 14.719093163301453,
+   "exito_por_par": [
+    0.91,
+    0.9433333333333334,
+    0.9833333333333333,
+    0.9566666666666667,
+    0.9133333333333333,
+    0.9366666666666666,
+    0.9466666666666667,
+    0.9733333333333334,
+    0.9333333333333333,
+    0.9133333333333333
+   ]
+  },
+  {
+   "politica": "E3/H1 (paragolpes), 3 semillas",
+   "condicion": "aleat_x2",
+   "disposicion": "B",
+   "n": 3000,
+   "exito": 0.9493333333333334,
+   "ic95": [
+    0.94089455316331,
+    0.9566228125992523
+   ],
+   "exito_limpio": 0.5366666666666666,
+   "choque": 0.0,
+   "tiempo": 0.0036666666666666666,
+   "falsa": 0.047,
+   "pasos_exito": 28.93855337078652,
+   "exito_por_par": [
+    0.8966666666666666,
+    0.9733333333333334,
+    0.9333333333333333,
+    0.94,
+    0.98,
+    0.9666666666666667,
+    0.94,
+    0.94,
+    0.9666666666666667,
+    0.9566666666666667
+   ]
+  },
+  {
+   "politica": "E3/H1 (paragolpes), 3 semillas",
+   "condicion": "aleat_x2",
+   "disposicion": "C",
+   "n": 3000,
+   "exito": 0.939,
+   "ic95": [
+    0.929861323156525,
+    0.9470158064497763
+   ],
+   "exito_limpio": 0.5403333333333333,
+   "choque": 0.0006666666666666666,
+   "tiempo": 0.010666666666666666,
+   "falsa": 0.049666666666666665,
+   "pasos_exito": 29.216542421015266,
+   "exito_por_par": [
+    0.96,
+    0.96,
+    0.9466666666666667,
+    0.9166666666666666,
+    0.9266666666666666,
+    0.9633333333333334,
+    0.9533333333333334,
+    0.8866666666666667,
+    0.9233333333333333,
+    0.9533333333333334
+   ]
+  },
+  {
+   "politica": "Heurística + máscara avanzada",
+   "condicion": "estandar",
+   "disposicion": "A",
+   "n": 1000,
+   "exito": 0.993,
+   "ic95": [
+    0.9856215030730511,
+    0.996605174920768
+   ],
+   "exito_limpio": 0.993,
+   "choque": 0.004,
+   "tiempo": 0.0,
+   "falsa": 0.003,
+   "pasos_exito": 12.84894259818731,
+   "exito_por_par": [
+    0.97,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.99,
+    0.99,
+    0.99,
+    0.99,
+    1.0
+   ]
+  },
+  {
+   "politica": "Heurística + máscara avanzada",
+   "condicion": "estandar",
+   "disposicion": "B",
+   "n": 1000,
+   "exito": 0.292,
+   "ic95": [
+    0.2646572082575304,
+    0.3209347815544081
+   ],
+   "exito_limpio": 0.292,
+   "choque": 0.631,
+   "tiempo": 0.077,
+   "falsa": 0.0,
+   "pasos_exito": 45.8013698630137,
+   "exito_por_par": [
+    0.76,
+    0.12,
+    0.45,
+    0.06,
+    0.23,
+    0.15,
+    0.11,
+    0.56,
+    0.27,
+    0.21
+   ]
+  },
+  {
+   "politica": "Heurística + máscara avanzada",
+   "condicion": "estandar",
+   "disposicion": "C",
+   "n": 1000,
+   "exito": 0.212,
+   "ic95": [
+    0.18779362850750644,
+    0.2384106650782545
+   ],
+   "exito_limpio": 0.212,
+   "choque": 0.747,
+   "tiempo": 0.041,
+   "falsa": 0.0,
+   "pasos_exito": 40.41509433962264,
+   "exito_por_par": [
+    0.19,
+    0.24,
+    0.27,
+    0.18,
+    0.09,
+    0.45,
+    0.23,
+    0.09,
+    0.1,
+    0.28
+   ]
+  },
+  {
+   "politica": "Heurística + máscara avanzada",
+   "condicion": "aleat_x2",
+   "disposicion": "A",
+   "n": 1000,
+   "exito": 0.943,
+   "ic95": [
+    0.9268626022720123,
+    0.9557467655804457
+   ],
+   "exito_limpio": 0.943,
+   "choque": 0.006,
+   "tiempo": 0.0,
+   "falsa": 0.051,
+   "pasos_exito": 13.928950159066808,
+   "exito_por_par": [
+    0.92,
+    0.98,
+    0.98,
+    0.98,
+    0.95,
+    0.97,
+    0.92,
+    0.92,
+    0.87,
+    0.94
+   ]
+  },
+  {
+   "politica": "Heurística + máscara avanzada",
+   "condicion": "aleat_x2",
+   "disposicion": "B",
+   "n": 1000,
+   "exito": 0.326,
+   "ic95": [
+    0.29766062459508447,
+    0.3556711361129795
+   ],
+   "exito_limpio": 0.326,
+   "choque": 0.619,
+   "tiempo": 0.031,
+   "falsa": 0.024,
+   "pasos_exito": 30.457055214723926,
+   "exito_por_par": [
+    0.5,
+    0.25,
+    0.22,
+    0.09,
+    0.35,
+    0.16,
+    0.14,
+    0.79,
+    0.37,
+    0.39
+   ]
+  },
+  {
+   "politica": "Heurística + máscara avanzada",
+   "condicion": "aleat_x2",
+   "disposicion": "C",
+   "n": 1000,
+   "exito": 0.268,
+   "ic95": [
+    0.24147372152235647,
+    0.2963019594217289
+   ],
+   "exito_limpio": 0.268,
+   "choque": 0.704,
+   "tiempo": 0.015,
+   "falsa": 0.013,
+   "pasos_exito": 37.42537313432836,
+   "exito_por_par": [
+    0.27,
+    0.39,
+    0.23,
+    0.18,
+    0.22,
+    0.54,
+    0.31,
+    0.08,
+    0.06,
+    0.4
+   ]
+  }
+ ]
+}

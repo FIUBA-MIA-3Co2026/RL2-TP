@@ -1,12 +1,37 @@
 # Plan: robot diferencial que navega con PPO y máscara de acciones, del simulador al ESP32-S3
 
-14/11/2026 · revisión 3 · Desafío de Aprendizaje por Refuerzo II · entrega: 13/12/2026
+14/11/2026 · revisión 4 del 7/12/2026 · Desafío de Aprendizaje por Refuerzo II · entrega: 13/12/2026
 
 Este plan adapta el paper de Tsampazis et al. (2023) a un robot de dos motores con un ESP32-S3 y un sonar fijo, localizado por una cámara cenital. El robot no lleva cámara ni servo: gira sobre su eje para mirar con el sonar. La cámara va fija sobre la arena, conectada a la PC, y le da al robot su posición, su rumbo y la posición del objetivo. El entrenamiento se hace entero en una notebook de Jupyter que un tercero puede auditar, sobre un simulador 2D propio que corre en lote en la GPU. La simulación sola ya cumple la consigna del desafío; el robot real es la segunda mitad y tiene un punto de corte el 30/11.
 
 **Estado:** es un plan, no hay código escrito. Los números de hardware (tamaño de los pasos, tiempos, umbrales, errores de la cámara) son valores iniciales de diseño: se reemplazan por mediciones en la etapa de identificación del sistema. Donde algo es una estimación mía, lo digo.
 
 **Versión navegable:** https://claude.ai/artifact/GscooBYSnxD6EKR1mFEyJS
+
+**Al 7/12/2026:**
+- La simulación está entrenada (corrida `FULL_c9d1c8d2`).
+- El hardware del robot se probó con `firmware/prueba_hw/`.
+- La cámara del setup A está calibrada.
+
+Faltan el firmware de navegación y las herramientas de PC: la revisión 4 los planifica.
+
+## Revisión 4: firmware con WiFi, OTA y política intercambiable
+
+7/12/2026. Esta revisión completa el firmware y las herramientas de PC ([sección 13](#13-firmware-y-herramientas-de-pc)). No cambia la simulación ni la formulación del problema.
+
+| Tema | Revisión 3 | Revisión 4 |
+| --- | --- | --- |
+| Base del firmware | ESP-IDF | Arduino-ESP32 2.0.17 en PlatformIO, la base de `firmware/prueba_hw/`, que ya se probó en el robot |
+| Conexión | WiFi, sin más detalle | Credenciales en `.env`, ignorado por git, que se inyectan al compilar. mDNS y anuncio por UDP, sin IP fijas |
+| Actualización del firmware | Por USB | Por WiFi (OTA): la PC empuja el binario por HTTP, con vuelta atrás automática. El USB queda para recuperar el robot |
+| Pesos de la red | Compilados en `policy_weights.h` | Paquete `.pol` en LittleFS, que se carga por WiFi sin recompilar. Trae los parámetros del contrato y sus vectores dorados |
+| Motor de inferencia | Fijo, 36 → 64 → 64 → 5 | Perceptrón genérico: los tamaños y las activaciones salen del paquete |
+| Modo `REMOTO` | El robot manda el sonar; la PC arma la observación y decide | El robot arma siempre la observación y la máscara; solo la decisión va a la PC |
+| Parada | Comando de la PC y pulsador | Comando de la PC y latido. El pulsador no se usa |
+
+La idea central: el firmware tiene un **contrato** fijo y una **política** que se enchufa.
+- El contrato es la observación de 36 valores, la máscara de 5 bits y la acción, con el código que las arma.
+- Cambiar de modelo es subir un archivo; cambiar el contrato es una versión nueva del firmware.
 
 ## Revisión 3: cámara cenital y giro del chasis en lugar del servo
 
@@ -73,6 +98,7 @@ Cambiar cualquiera no rompe el plan; están como preguntas en la [sección 18](#
 
 ## Índice
 
+- [Revisión 4: firmware con WiFi, OTA y política intercambiable](#revisión-4-firmware-con-wifi-ota-y-política-intercambiable)
 - [Revisión 3: cámara cenital y giro del chasis en lugar del servo](#revisión-3-cámara-cenital-y-giro-del-chasis-en-lugar-del-servo)
 
 1. [Objetivo, alcance y criterios de éxito](#1-objetivo-alcance-y-criterios-de-éxito)
@@ -210,6 +236,9 @@ Cada decisión tiene una opción elegida y una alternativa a la que se puede vol
 | D10 | Biblioteca de PPO | SB3 + sb3-contrib | PPO propio en la notebook | Es la del paper y la de la materia; un auditor la conoce | Medio: ver plan B en la [sección 9](#9-arquitectura-de-entrenamiento-y-uso-de-la-gpu) |
 | D11 | Tamaño de red | 64-64 | 1024-512-256 del paper | Entra holgada en el ESP32. E5 comprueba si alcanza | Bajo |
 | D12 | Empaquetado del entrenamiento | Imagen Docker con versiones fijas, sin red al entrenar | venv + `pip freeze` | Reproducible, y sigue tu regla de correr código de terceros aislado | Bajo |
+| D13 | Base del firmware (revisión 4) | Arduino-ESP32 2.0.17 en PlatformIO | ESP-IDF puro | El hardware ya se probó con esa base. WiFi, HTTP, OTA y LittleFS vienen en el núcleo, sin bibliotecas de terceros | Bajo: ESP-IDF está debajo |
+| D14 | Actualización del firmware (revisión 4) | OTA por HTTP, con vuelta atrás | Solo USB; ArduinoOTA (`espota`) | El robot queda en la arena. La PC no necesita aceptar conexiones entrantes del robot para actualizarlo | Bajo |
+| D15 | Cómo se cambia el modelo (revisión 4) | Paquete `.pol` cargado por WiFi, con su autoprueba | Pesos compilados en `policy_weights.h` | Cambiar de política sin recompilar. Cada paquete trae los parámetros del contrato con que se entrenó y sus vectores dorados | Bajo: el motor `mlp` lee lo mismo que tenía el `.h` |
 
 **Supuestos sobre lo que no sé** (están como preguntas en la [sección 18](#18-próximos-pasos-y-preguntas-abiertas)):
 
@@ -816,17 +845,22 @@ El sesgo va hacia el lado seguro (el robot ve los obstáculos más cerca de lo q
 
 ### 12.2 Exportación y paridad
 
-1. **Exportar.** La notebook saca del modelo de SB3 las tres matrices y los tres vectores de sesgo del actor y los escribe en `policy_weights.h` como arreglos `const float`. No se usa ONNX ni TFLite: para un perceptrón de este tamaño, 30 líneas de C son más fáciles de auditar.
+1. **Exportar.** La notebook saca del modelo de SB3 las tres matrices y los tres vectores de sesgo del actor y los escribe en `policy_weights.h` como arreglos `const float`. No se usa ONNX ni TFLite: para un perceptrón de este tamaño, 30 líneas de C son más fáciles de auditar. **Revisión 4:** el firmware ya no compila ese archivo, que queda para revisar a ojo. Carga un paquete `.pol` con los mismos pesos, los parámetros del contrato y los vectores dorados ([sección 13.5](#135-la-política-como-módulo-intercambiable)).
 2. **Vectores dorados.** 1.000 pasos tomados de episodios de evaluación. Cada uno tiene las entradas crudas (lectura del sonar, pose recibida y acción previa) y lo que tiene que salir: pose estimada, memoria, observación, máscara, logits y acción.
 3. **Paridad en la PC.** Una función en numpy con float32 que hace la misma cuenta que el C tiene que dar los logits de SB3.
-4. **Paridad en el robot.** El firmware corre los vectores dorados al arrancar y no habilita los motores si la diferencia máxima de logits pasa de 1e-4 o si alguna observación, máscara o acción difiere.
+4. **Paridad en el robot.** El firmware corre los vectores dorados al cargar un paquete y en cada arranque. No habilita los modos que usan la observación si la diferencia máxima de logits pasa de 1e-4, o si alguna observación, máscara o acción difiere.
 5. **Localizador.** No va al robot, así que no tiene paridad que probar. Se comprueba contra la cinta métrica en el ensayo S7.
 
 ### 12.3 PC en el lazo
 
-Antes de llevar la red al ESP32, el firmware tiene un modo remoto: en cada paso manda la lectura del sonar por WiFi y recibe la acción. El estimador, la memoria, la máscara y la política corren en la PC, que ya tiene la pose.
+Antes de llevar la red al ESP32, el firmware tiene un modo remoto en el que la política corre en la PC.
 
-Como el robot está quieto mientras espera, el retardo del WiFi no cambia el comportamiento: solo alarga el paso. Si el robot navega en este modo y falla con la red a bordo, el problema está en el porte. Si falla en los dos, está en la transferencia. Además, en este modo se pueden probar políticas nuevas sin reflashear.
+**Cambio del 7/12/2026.** En la revisión 3, en este modo el robot mandaba la lectura del sonar, y la PC corría el estimador, la memoria, la máscara y la política. Ahora el robot arma siempre la observación y la máscara, y solo la decisión se toma en la PC: el robot manda los 36 valores y los 5 bits, y recibe los logits.
+- Entre `REMOTO` y `A_BORDO` cambia un solo módulo: la política.
+- El porte a C del estimador, la memoria y la máscara se comprueba antes con los vectores dorados.
+- En cada paso, la PC recalcula todo en Python a partir de los datos crudos de la telemetría.
+
+Como el robot está quieto mientras espera, el retardo del WiFi no cambia el comportamiento: solo alarga el paso. Si el robot navega en este modo y falla con la red a bordo, el problema está en el porte de la red. Si falla en los dos, está en la transferencia. Además, en este modo se pueden probar políticas nuevas sin cargar nada en el robot.
 
 ### 12.4 Control de frecuencia
 
@@ -870,56 +904,250 @@ La pose se pide; no se recibe en continuo. La PC contesta con un cuadro capturad
 
 Un paso con avance corto dura unos 0,65 s (estimación; se mide en el ensayo S9). El simulador no modela esos tiempos: modela el resultado de cada paso.
 
-### 13.2 Firmware (ESP-IDF)
+### 13.2 Firmware: base y organización
 
-| Módulo | Responsabilidad |
+**Cambio del 7/12/2026.** La revisión 3 preveía ESP-IDF. El firmware va en **Arduino-ESP32 2.0.17 sobre PlatformIO** (`espressif32@6.9.0`), la misma base que `firmware/prueba_hw/`:
+
+- el código de motores, sonar y entradas ya se probó en el robot con esa base;
+- WiFi, servidor HTTP, actualización por WiFi, LittleFS y mDNS vienen en el núcleo, sin bibliotecas de terceros;
+- ESP-IDF sigue debajo (FreeRTOS, `esp_timer`, `esp_ota_*`) y se usa directo donde hace falta.
+
+El proyecto nuevo es `firmware/robot/`. `firmware/prueba_hw/` queda como herramienta de diagnóstico.
+
+**Tareas.** El control corre en una tarea propia en el núcleo 1, con prioridad alta. La red corre en el núcleo 0: WiFi, UDP, HTTP y actualización. Los cortes de seguridad no dependen de ninguna de las dos: el temporizador de hardware corta el PWM aunque una tarea se cuelgue.
+
+**Módulos:**
+
+| Grupo | Módulo | Responsabilidad | Origen |
+| --- | --- | --- | --- |
+| Hardware | `hw.h`, `motores`, `sonar`, `entradas` | Pines; PWM con rampa y corte por temporizador; sonar con mediana de 3; paragolpes; tensión del pack | `prueba_hw`, sin el pulsador de parada |
+| Hardware | `primitivas` | Ejecuta AV, AL, GI, GD y RE con la tabla de PWM y duraciones de la identificación del sistema. En los giros, la duración sale del ángulo pedido. El ciclo útil sale de la tensión del pack medida en ese paso, con un techo de 6 V en los motores | Nuevo |
+| Contrato | `estimador`, `memoria`, `observacion`, `mascara` | Arman los 36 valores y los 5 bits a partir de las lecturas crudas | Porte de la notebook (apéndice B y sección 7) |
+| Política | `politica.h` y sus motores `mlp`, `remota` y `fija` | De los 36 valores y la máscara, a los logits | Intercambiable ([sección 13.5](#135-la-política-como-módulo-intercambiable)) |
+| Sistema | `control` | Máquina de estados del paso y del episodio; arma el registro del paso | Nuevo |
+| Sistema | `seguridad` | Las protecciones de la [sección 13.7](#137-modos-estados-y-protecciones) | Nuevo |
+| Sistema | `red`, `udp`, `http` | Conexión WiFi, protocolo del lazo y administración | Nuevo |
+| Sistema | `ota` | Actualización del firmware por WiFi, con vuelta atrás | Nuevo |
+| Sistema | `almacen`, `config` | Paquetes de política y configuración del robot, en LittleFS | Nuevo |
+| Sistema | `autoprueba`, `telemetria`, `version` | Vectores dorados al arrancar, registro por paso y versión del firmware | Nuevo |
+| Diagnóstico | `consola` | Comandos por el USB | `prueba_hw` |
+
+**Configuración del robot.** Lo que es propio de este robot y se mide va en un archivo `clave=valor` en LittleFS: PWM y duración de cada primitiva, recta del giro, `sonar.factor_escala`, calibración del pack. Se lee y se cambia por HTTP, sin recompilar. `sysid.py` lo genera a partir de `sysid/sysid.json` (ejemplo en el [apéndice A](#a-ejemplo-de-configuración)). No uso JSON en el firmware para no sumar una biblioteca: leer `clave=valor` son unas 40 líneas de C.
+
+### 13.3 WiFi y credenciales
+
+- **Dónde están.** En el `.env` de la raíz del repo: `WIFI_SSID`, `WIFI_PASSWORD` y `OTA_PASSWORD`, que falta agregar. El `.gitignore` ya lo excluye (regla `.env`) y nunca se commiteó; lo verifiqué el 7/12/2026.
+- **Cómo llegan al firmware.** `scripts/secretos.py` corre antes de compilar: lee el `.env` y genera `include/secretos.h`, que también está ignorado. Si falta una variable, la compilación se detiene y dice cuál, sin mostrar ningún valor. El script nunca imprime los valores.
+- **El binario las contiene.** `firmware.bin` y `.pio/` no se suben ni se comparten. Ya están ignorados.
+- **Conexión.** Modo estación, con el ahorro de energía del WiFi apagado (`WiFi.setSleep(false)`) para no sumar retardo. El robot se llama `robot-rl2` y también responde por mDNS como `robot-rl2.local`. Si la conexión se cae, reintenta con espera creciente.
+- **Banda.** El ESP32-S3 solo usa 2,4 GHz: la red tiene que tener esa banda.
+- **Sin IP fijas.** Mientras no tiene una PC asignada, el robot anuncia su presencia por difusión UDP cada 2 s. La PC contesta, y desde ahí el robot trabaja con esa dirección.
+- **Sin WiFi, quieto.** Si la conexión se pierde en un episodio, el robot termina la primitiva en curso, no arranca otra y queda en pausa hasta que la PC lo retome. La consola USB sigue andando.
+
+### 13.4 Actualización por WiFi (OTA)
+
+**Particiones.** Se mantiene `default_16MB.csv`, la que ya usa `prueba_hw`:
+- dos ranuras de aplicación de 6,25 MB cada una (`app0` y `app1`);
+- los datos de OTA;
+- 3,4 MB para LittleFS;
+- una partición para el volcado de fallas.
+
+Una actualización escribe la ranura que no está en uso y la marca para el próximo arranque.
+
+**Cómo se carga.** La PC le manda el binario al robot por HTTP (`POST /ota`, con `OTA_PASSWORD`). En PlatformIO es un entorno más: `pio run -e ota -t upload` llama a `scripts/ota_http.py`. El entorno `usb` queda para la primera carga y para recuperar el robot.
+
+**Por qué HTTP y no `espota`.** El ArduinoOTA clásico (`espota`) necesita que el robot abra una conexión hacia la PC, y el firewall de Windows o el de Norton suelen bloquearla. Por HTTP, solo la PC se conecta al robot. ArduinoOTA queda como alternativa.
+
+**Reglas:**
+
+- **Solo en `REPOSO`:** sin episodio y con los motores apagados. Al empezar, el robot baja STBY y suspende la tarea de control.
+- **Integridad.** El binario viaja con su SHA-256. El robot lo calcula mientras escribe y descarta la ranura si no coincide.
+- **Vuelta atrás.** El firmware nuevo arranca a prueba y se confirma solo después de tres cosas: inicializar el hardware, pasar la autoprueba y hablar con la PC dentro de los 60 s. Si se reinicia antes, vuelve el anterior.
+  - Hay que comprobar en F0 si el gestor de arranque precompilado de Arduino tiene la vuelta atrás habilitada.
+  - Si no la tiene, se hace por software: un contador en NVS de arranques sin confirmar, y al tercero, `esp_ota_set_boot_partition` a la ranura anterior.
+- **Versión.** `scripts/version.py` graba `git describe --always --dirty` y la fecha de compilación. El robot la informa al anunciarse, en `/estado` y al inicio de cada episodio. Los ensayos de la entrega se corren con un firmware sin `-dirty`.
+- **La política no viaja por acá.** Cambiar de modelo no reescribe el firmware: es un archivo en LittleFS ([sección 13.5](#135-la-política-como-módulo-intercambiable)).
+
+### 13.5 La política como módulo intercambiable
+
+El firmware se separa en dos partes: lo que fija el **contrato** y la **política**, que se puede cambiar.
+
+- **Contrato.** Es la interfaz de la [sección 4](#4-arquitectura-general): 36 valores de observación, una máscara de 5 bits y una acción entre 0 y 4. Incluye también cómo se arman esos 36 valores: el estimador, la memoria, la normalización y la máscara.
+  - Tiene número de versión. El actual es el **contrato 1**: la observación de la [sección 7.1](#71-observación), en el orden de `armar_observacion`, y las acciones AV, AL, GI, GD y RE.
+  - Si un cambio toca la observación o las acciones, pasa a ser el contrato 2: firmware nuevo por OTA y entrenamiento nuevo.
+- **Política.** Es cualquier función que recibe los 36 valores y la máscara y devuelve 5 logits. Un modelo entrenado con el contrato 1 se cambia sin tocar el código del firmware.
+
+**Paquete de política (`.pol`).** Lo genera `pc/exportar_paquete.py` a partir de una corrida, o la sección 14 de la notebook.
+
+| Parte | Contenido |
 | --- | --- |
-| `control` | Máquina de estados del paso: mover, frenar, medir y decidir. Arma el registro del paso |
-| `motor` | Ejecuta cada primitiva con su PWM y su duración, con rampa de arranque para no patinar. En los giros calcula la duración a partir del ángulo pedido. La tabla se configura sin recompilar |
-| `sonar` | Tres disparos con tiempo límite y mediana; devuelve "sin eco" como máximo |
-| `pose` | Pide la pose a la PC, espera la respuesta con tiempo límite y reintentos, y corre el estimador |
-| `memoria` | Memoria por sectores, portada de la notebook |
-| `bumper` | Solo H1: lectura con antirrebote |
-| `obs` | Normalización y armado de los 36 valores |
-| `mask` | Las seis reglas, portadas de la notebook |
-| `net` | Dos capas con tanh y una lineal, sobre los arreglos de `policy_weights.h` |
-| `comms` | UDP: pedido de pose, telemetría y comandos. En modo remoto envía el sonar y recibe la acción |
-| `selftest` | Corre los vectores dorados al arrancar |
-| `safety` | Protecciones |
+| Encabezado | Marca `RLPOL`, versión del formato, versión del contrato, motor (`mlp`), cantidad de capas, y tamaño y activación de cada una |
+| Parámetros del contrato | Los valores del config de entrenamiento que usan el estimador, la memoria, la observación y la máscara: alcance del sonar, diagonal de la arena, edades máximas, grilla, umbrales de la máscara, desplazamientos nominales, radio de barrido y distancia del sonar al eje |
+| Pesos | float32, capa por capa, en el orden de `actor.npz` |
+| Vectores dorados | Los de `golden_vectors.json`, en binario: las entradas crudas de cada paso y lo que tiene que salir |
+| Identidad | Corrida, agente, semilla, hash del config y SHA-256 de `actor.npz` |
+| Cierre | SHA-256 de todo lo anterior |
+
+Al lado va un `.json` con la identidad, para leerla sin herramientas. Una red de 64-64 con unos 1.000 pasos dorados ocupa unos 330 KB, así que en LittleFS entran unos diez paquetes.
+
+**Por qué los parámetros del contrato viajan con la política.** Así el robot usa exactamente los valores con los que se entrenó ese modelo. Lo que se mide del robot (PWM, duraciones, factor del sonar) queda en la configuración del robot. Son dos cosas distintas y no se mezclan.
+
+**Cómo se carga** (solo en `REPOSO`):
+
+1. `POST /politica` sube el archivo a LittleFS como `pol/nueva.pol`.
+2. El robot verifica:
+   - el SHA-256;
+   - la versión del formato y la del contrato;
+   - que las dimensiones sean 36 de entrada y 5 de salida;
+   - que conozca el motor y que la red entre en memoria.
+3. Corre los vectores dorados por toda la cadena, con los parámetros del paquete: estimador, memoria, observación, máscara y red. Tolera 1e-4 en los logits; la máscara y la acción tienen que ser idénticas.
+4. Si todo pasa, `nueva` pasa a ser `activa`, y la que estaba queda guardada como `anterior`. Si algo falla, el robot la rechaza, conserva la que tenía y dice qué verificación falló.
+5. Al arrancar, repite la autoprueba con la `activa`. Si falla, no habilita ningún modo que use la observación: ni `A_BORDO` ni `REMOTO`.
+
+El robot identifica cada paquete por los primeros 8 caracteres de su SHA-256, y lo informa al anunciarse, en `/estado` y al inicio de cada episodio.
+
+**Interfaz en el firmware:**
+
+```cpp
+// politica.h: lo único que cambia entre modelos
+constexpr int CONTRATO = 1, OBS_N = 36, ACC_N = 5;
+
+struct Decision { bool ok; float logits[ACC_N]; uint32_t t_us; };
+
+class Politica {
+ public:
+  virtual ~Politica() = default;
+  virtual const char *motor() const = 0;          // "mlp", "remota", "fija"
+  virtual bool lista() const = 0;
+  virtual Decision decidir(const float obs[OBS_N], uint8_t mascara) = 0;
+};
+
+// Común a todos los motores: ninguno puede elegir una acción prohibida.
+int elegir(const float logits[ACC_N], uint8_t mascara);
+```
+
+- **`mlp`.** Capas densas en cualquier cantidad, con el tamaño y la activación de cada una (tanh, ReLU o lineal) leídos del paquete. Los pesos van en la PSRAM, que tiene 8 MB. Una red de 128-128, como la del experimento E5, es solo otro paquete.
+- **`remota`.** Manda los 36 valores y la máscara a la PC y espera los logits. La acción la elige igual el robot, con `elegir`.
+- **`fija`.** Elige siempre la primera acción permitida. Sirve para probar el lazo sin ninguna red.
+- **Otro tipo de modelo**, por ejemplo recurrente o cuantizado a int8, es una clase nueva con la misma interfaz y un código de motor nuevo en el encabezado del paquete. El resto del firmware no cambia.
+
+**Del lado de la PC** (`pc/politicas/`):
+
+```python
+class Politica(Protocol):
+    contrato: int          # 1
+    params_hash: str       # hash de los parámetros del contrato con que se entrenó
+    def decidir(self, obs: np.ndarray, mascara: int) -> np.ndarray: ...   # 5 logits
+```
+
+- **Implementaciones:**
+  - `PaquetePol`: lee el `.pol` y hace la misma cuenta que el firmware, en numpy float32.
+  - `CheckpointSB3`: el `MaskablePPO` guardado, para comparar.
+  - `Heuristica`: la línea de base de la notebook.
+- **Cómo se elige:** `pc_en_el_lazo.py --politica pol:<archivo>` o `--politica sb3:<archivo>`.
+- **La prueba común:** `pc/tests/test_contrato.py`. Cualquier política tiene que pasarla:
+  - recibe 36 valores;
+  - nunca elige una acción prohibida;
+  - es determinista;
+  - si trae vectores dorados, los reproduce.
+
+**Cadena de paridad:** SB3 → `actor.npz` → `.pol` → numpy en la PC → C en el robot. Cada salto se comprueba con los mismos vectores dorados. El código C del contrato corre además en la PC con `pio test -e native`, sin el robot.
+
+**Compatibilidad en `REMOTO`.** Al iniciar, la PC compara el `params_hash` de su política con el del paquete activo en el robot. Si no coinciden, no arranca: el robot armaría la observación con parámetros distintos de los del entrenamiento.
+
+### 13.6 Comunicación
+
+| Canal | Para qué | Puerto |
+| --- | --- | --- |
+| UDP, binario | Lazo de control: anuncio, latido, pedido y respuesta de pose, decisión remota, telemetría por paso y comandos (iniciar episodio, parar, cambiar de modo, primitiva manual) | 4210 en el robot; 4211 en la PC |
+| HTTP | Administración: `GET /estado`, `GET` y `PUT /config`, `GET` y `POST /politica`, `POST /ota`, `GET /log` (los últimos pasos) y `POST /parar`. Los cambios se aceptan solo en `REPOSO`; `/parar` se atiende siempre | 80 |
+
+- **Mensajes UDP.** Todos empiezan con un encabezado de 8 bytes: marca `RL`, versión del protocolo, tipo de mensaje y número de secuencia.
+  - Las estructuras están en un solo archivo, `include/protocolo.h`.
+  - `pc/protocolo.py` las replica con `struct`, y una prueba compara tamaños y campos con un mensaje real del robot.
+- **Pose.**
+  - El pedido lleva el número de paso.
+  - La respuesta lleva la pose, el número de cuadro de la cámara y si el marcador se detectó.
+  - Con la pose del primer paso viaja también la posición del objetivo.
+- **Duplicados y orden.** Cada mensaje lleva su número de secuencia; el robot ignora los repetidos y los viejos.
+- **Autenticación.**
+  - Los cambios por HTTP (`/config`, `/politica` y `/ota`) piden `OTA_PASSWORD`.
+  - Por UDP, el robot solo acepta comandos de la PC con la que hizo el apretón de manos.
+  - Alcanza para una red de laboratorio. No protege contra alguien con acceso a la misma red.
+- **Firewall de la PC.** Tiene que aceptar UDP entrante en el puerto 4211, en el perfil de red privada.
+
+### 13.7 Modos, estados y protecciones
+
+**Estados.** El robot arranca en `ARRANQUE`, corre la autoprueba y pasa a `REPOSO`. Desde `REPOSO` puede ir a:
+- `MANUAL` o `SYSID`;
+- `EPISODIO`, con la política `A_BORDO` o `REMOTO`;
+- `ACTUALIZANDO`, para cargar un firmware o una política.
+
+`FALLA` bloquea los motores hasta un comando explícito o un reinicio.
 
 **Protecciones:**
 
-- Un temporizador de hardware corta el PWM cuando vence la duración de la primitiva, aunque la tarea de control se cuelgue.
-- Máximo de pasos por episodio: 150.
-- Parada de emergencia: un comando desde la PC y un pulsador en el robot.
-- Pose: hasta 3 pedidos, con 300 ms de espera cada uno. Si no llega, el paso sigue con la pose estimada. A los 5 pasos seguidos sin pose, el robot queda detenido.
-- En modo remoto, sin respuesta de la PC en 2 s: el robot queda detenido.
-- Autoprueba fallida: los motores no se habilitan.
-- Tensión de batería baja, si está el divisor: aviso y parada.
+- **Temporizador de hardware.** Corta el PWM al vencer la duración de la primitiva, aunque la tarea de control se cuelgue. Ya está en `prueba_hw`.
+- **Pasos por episodio:** 150 como máximo.
+- **Parada.** Un comando de la PC, por UDP o por HTTP, corta el PWM en el acto. **El pulsador físico no se usa** (decisión del 7/12/2026); en su lugar está el latido.
+- **Latido.** Mientras el robot se mueve, la PC manda un latido cada 250 ms. Si pasa 1 s sin latido, el robot no arranca otra primitiva y queda en pausa.
+- **Pose.** Hasta 3 pedidos, con 300 ms de espera cada uno. Si no llega, el paso sigue con la pose estimada. A los 5 pasos seguidos sin pose, el robot queda detenido.
+- **PC en `REMOTO`.** Sin respuesta de la PC en 2 s, el robot queda detenido.
+- **WiFi caído.** El robot termina la primitiva en curso y queda en pausa.
+- **Arranque.** Un pull-down de 10 kΩ mantiene STBY en 0 mientras la placa arranca, así que los motores no se mueven antes de que el firmware tome el control.
+- **Autoprueba fallida.** No se habilitan `REMOTO` ni `A_BORDO`. `MANUAL` y `SYSID` siguen disponibles, porque no usan la observación.
+- **Batería.** Con el pack por debajo de 6,6 V, no se habilitan los motores. Ya está en `prueba_hw`.
+- **Reinicios.** Si el robot se reinició con los motores en marcha o por baja tensión, lo informa al anunciarse. Ya está en `prueba_hw`.
+- **Actualizaciones.** De firmware y de política, solo en `REPOSO`.
 
-**Modos:** `REMOTO` (PC en el lazo), `A_BORDO` (la red corre en el ESP32 y la PC solo manda la pose), `SYSID` (ejecuta secuencias de primitivas para medir) y `MANUAL` (para acomodar el robot).
-
-### 13.3 Telemetría
+### 13.8 Telemetría
 
 Un registro por paso, con número de secuencia y marca de tiempo. El formato está en el [apéndice C](#c-registro-de-telemetría-por-paso). Lleva todo lo necesario para reconstruir la decisión: lecturas crudas, pose recibida, pose estimada, observación, máscara, logits, acción, PWM y tiempos de cada tramo. Son unos 250 bytes por paso.
 
-La PC guarda además la pose de cada cuadro y el video cenital de cada ensayo.
+Al inicio de cada episodio va un registro de cabecera con:
+- la versión del firmware;
+- el paquete de política activo y su `params_hash`;
+- la configuración del robot.
 
-### 13.4 Herramientas de PC
+La PC recalcula cada paso en Python a partir de los datos crudos y marca cualquier diferencia con lo que calculó el robot. La PC guarda además la pose de cada cuadro y el video cenital de cada ensayo.
+
+### 13.9 Herramientas de PC
 
 | Herramienta | Qué hace |
 | --- | --- |
-| `localizador.py` | Captura la cámara cenital, detecta los marcadores con OpenCV, aplica la homografía y la corrección de altura, y contesta los pedidos de pose |
-| `calibrar_camara.py` | Calcula la homografía con los cuatro marcadores de las esquinas y la guarda con su hash. Se corre al inicio de cada sesión |
-| `registrador.py` | Recibe la telemetría y la guarda por ensayo, junto con las poses y el video |
+| `robot.py` | Cliente del robot: lo descubre, muestra el estado, lo detiene, cambia la configuración, sube políticas y firmware |
+| `localizador.py` | Captura la cámara, detecta los marcadores con el detector ajustado y contesta los pedidos de pose. Usa la lente calibrada, la pose de la cámara que dan los cuatro marcadores de las esquinas, y la intersección del rayo con el plano a la altura de cada marcador |
+| `calibrar_camara.py` | Calibra la lente con el tablero de ajedrez (una vez por foco) y calcula la pose de la cámara con las esquinas (al inicio de cada sesión). Guarda los dos resultados con su hash |
+| `exportar_paquete.py` | Arma el `.pol` y su `.json` a partir de una corrida |
+| `politicas/` | La interfaz `Politica` y sus implementaciones ([sección 13.5](#135-la-política-como-módulo-intercambiable)) |
+| `protocolo.py` | Los mensajes UDP, iguales a los de `protocolo.h` |
+| `registrador.py` | Recibe la telemetría, recalcula cada paso en Python y guarda todo por ensayo, junto con las poses y el video |
 | `arbitro.py` | Inicia y cierra cada ensayo y aplica las reglas de éxito, colisión y tiempo |
-| `pc_en_el_lazo.py` | Carga un checkpoint de SB3 y responde acciones en modo `REMOTO` |
-| `sysid.py` | Dispara las secuencias de medición y calcula los parámetros a partir de las poses |
+| `pc_en_el_lazo.py` | Responde las decisiones en modo `REMOTO` con la política que se le pase |
+| `sysid.py` | Dispara las secuencias de medición, calcula los parámetros a partir de las poses y genera la configuración del robot |
 | `analisis_sim2real.ipynb` | Compara simulación contra real |
 
-Para detectar los marcadores alcanza con el módulo ArUco de OpenCV, que incluye la familia AprilTag 36h11. Se evita así una dependencia más.
+**Detector y calibración.** Para detectar los marcadores alcanza con el módulo ArUco de OpenCV, que incluye la familia AprilTag 36h11. Se evita así una dependencia más.
+- La calibración de la lente del setup A y el ajuste del detector para el marcador del robot se hicieron el 7/12/2026, con prototipos que hoy están en `capturas_camara/`, una carpeta ignorada por git. Pasan a `pc/` solo como código; las imágenes no se suben.
+- La calibración guardada son solo números, sin imágenes.
 
 El localizador usa OpenCV, que es código de terceros, y necesita dos accesos que el entrenamiento no necesita: la cámara y la red local para hablar con el robot. Cómo aislarlo es una decisión tuya: está como pregunta en la [sección 18](#18-próximos-pasos-y-preguntas-abiertas).
+
+### 13.10 Orden de implementación
+
+Al 7/12/2026 quedan 6 días para la entrega. El orden pone primero lo que destraba todo lo demás. Con `REMOTO` andando, el robot ya entra en la entrega; `A_BORDO` es un extra.
+
+| Etapa | Contenido | Cómo se da por cumplida | Día |
+| --- | --- | --- | --- |
+| F0 | `firmware/robot/`: secretos, versión, WiFi y mDNS, `GET /estado`, OTA por HTTP con vuelta atrás | Una carga por USB; después dos por WiFi seguidas; y una versión que no se confirma vuelve sola a la anterior | 8/12 |
+| F1 | Protocolo UDP y `robot.py`: anuncio, latido, parada y primitivas manuales | Con las ruedas en el aire: si se corta el WiFi o se cierra la PC, el robot se detiene | 8/12 |
+| F2 | `localizador.py` contestando pedidos de pose; modo `SYSID`; ensayos S1 a S3 y S6 a S8 | Pose en menos de 300 ms; tabla de primitivas medida y cargada en la configuración del robot | 9/12 |
+| F3 | Contrato en C, paquete `.pol` y autoprueba | Los 1.015 pasos dorados en verde con `pio test -e native` y en el robot | 9 y 10/12 |
+| F4 | `REMOTO` con `pc/politicas/`: hito M5 | 8 de 10 llegadas en arena vacía | 10/12 |
+| F5 | `A_BORDO` con el motor `mlp`: hito M6 | Mismas decisiones que en `REMOTO` sobre los dorados; ensayos de la sección 12.5 | 11/12 |
+| F6 | Ensayos e informe | Hito M7 | 11 y 12/12 |
+
+Si F2 se demora, F3 puede avanzar en paralelo, porque solo necesita la PC. La política del robot se reentrena con lo que mida F2: una corrida lleva unos 4 minutos en la GPU (`LISTO.json` de `FULL_c9d1c8d2`).
 
 ---
 
@@ -960,9 +1188,21 @@ desafio_robot/
 ├── configs/                            # base_H0.json, H1, HS, smoke…
 ├── maps/                               # bancos de mapas + .sha256
 ├── runs/<run_id>/                      # config, logs, checkpoints, figuras, manifiesto
-├── export/                             # policy_weights.h, golden_vectors.json
-├── firmware/                           # proyecto ESP-IDF
-├── pc/                                 # localizador, registrador, árbitro, sysid
+├── export/                             # policy_weights.h, golden_vectors.json, paquetes .pol
+├── firmware/
+│   ├── prueba_hw/                      # diagnóstico del hardware (7/12/2026)
+│   └── robot/                          # navegación: PlatformIO + Arduino-ESP32 (revisión 4)
+│       ├── platformio.ini              # entornos usb, ota y native
+│       ├── scripts/                    # secretos.py, version.py, ota_http.py
+│       ├── src/hw/                     # motores, sonar, entradas, primitivas
+│       ├── src/contrato/               # estimador, memoria, observacion, mascara
+│       ├── src/politica/               # politica.h, mlp, remota, fija
+│       ├── src/sistema/                # control, seguridad, red, udp, http, ota, almacen, config,
+│       │                               # autoprueba, telemetria, version
+│       └── test/                       # el contrato contra los vectores dorados, corriendo en la PC
+├── pc/                                 # robot, localizador, calibrar_camara, exportar_paquete,
+│                                       # politicas/, protocolo, registrador, arbitro,
+│                                       # pc_en_el_lazo, sysid, tests/
 ├── sysid/                              # poses, planillas y logs crudos + sysid.json
 ├── ensayos/<fecha>/                    # telemetría, poses y video por ensayo
 └── informe/
@@ -1011,6 +1251,13 @@ desafio_robot/
 | 23 | El plazo: 30 días para simulación, hardware, firmware e informe | Alta | Alto | Camino mínimo; corte G2; los experimentos opcionales al final | Entregar solo la simulación |
 | 24 | Ejecutar código o pesos de terceros | — | Medio | No cargar `policy.pth`; entrenar en un contenedor sin red; versiones fijas, también para OpenCV en el localizador | — |
 | 25 | Alcance que crece: paragolpes, servo, más algoritmos | Media | Alto | H1, E5 y E6 marcados como opcionales | No hacerlos |
+| 26 | Motores de hasta 6 V con el pack lleno a 8,4 V | Alta | Medio | Ciclo útil limitado a 6 V sobre la tensión medida del pack | Regulador aparte para los motores |
+| 27 | LM2596S desajustado: más de 5 V en la placa y el sonar | Media | Alto | Ajustarlo a 5,3 V sin carga antes de conectar nada, y medir otra vez si se toca el preset | — |
+| 28 | Una actualización por WiFi deja al robot sin arrancar | Baja | Alto | Vuelta atrás automática; la ranura anterior queda intacta; solo en `REPOSO` | Carga por USB (entorno `usb`) |
+| 29 | El firewall de la PC (Windows o Norton) bloquea el UDP del robot | Alta | Medio | OTA empujada por HTTP; regla para UDP entrante en el puerto 4211, en red privada | Punto de acceso del propio ESP32 |
+| 30 | Las credenciales del WiFi terminan en el repo o en un binario compartido | Baja | Alto | `.env` y `secretos.h` ignorados; el script no imprime valores; `.pio/` ignorado | Cambiar la contraseña del WiFi |
+| 31 | Una política corre con una observación armada con parámetros distintos de los de su entrenamiento | Media | Alto | Los parámetros del contrato viajan en el paquete; `params_hash` en `REMOTO`; autoprueba con los dorados | — |
+| 32 | Al 7/12 quedan 6 días y falta todo el firmware de navegación | Alta | Alto | Orden de la [sección 13.10](#1310-orden-de-implementación): `REMOTO` primero; `A_BORDO` es un extra | Entregar la simulación, con el robot en `REMOTO` o como trabajo en curso |
 
 **Lo que más me preocupa**, en orden:
 
@@ -1045,6 +1292,8 @@ desafio_robot/
 | P19 | Protecciones en el firmware | Ensayos seguros y repetibles |
 | P20 | Regla de corte el 30/11 | La entrega no depende del hardware |
 | P21 | Repetición en simulación de las acciones reales | Ubicar la causa de la brecha |
+| P22 | Firmware con un contrato fijo y una política enchufable, que se carga como paquete con sus parámetros y sus vectores dorados | Cambiar de modelo sin recompilar y sin mezclar parámetros de entrenamientos distintos |
+| P23 | Actualización por WiFi con vuelta atrás automática | Iterar con el robot en la arena, sin cable y sin riesgo de dejarlo inutilizable |
 
 ---
 
@@ -1084,7 +1333,14 @@ El docente pidió validar el desafío por correo antes de avanzar [S1 00:20:29] 
 
 ## 18. Próximos pasos y preguntas abiertas
 
-**Esta semana:**
+**Al 7/12/2026** (revisión 4):
+
+1. Agregar `OTA_PASSWORD` al `.env`. Se usa al compilar; nunca se muestra ni se sube.
+2. Confirmar tres cosas de la red del `.env`: que tiene 2,4 GHz, que la PC está en la misma red y que el router no aísla a los clientes entre sí.
+3. Medir con regla el lado del negro de un tag de esquina: fija la escala de la cámara.
+4. Empezar por la etapa F0 del firmware ([sección 13.10](#1310-orden-de-implementación)).
+
+**Primera semana (14/11/2026):**
 
 1. Responder las preguntas de abajo.
 2. Mandar el mail al docente con el tema y este plan resumido.
@@ -1107,6 +1363,8 @@ El docente pidió validar el desafío por correo antes de avanzar [S1 00:20:29] 
 | 8 | El localizador usa OpenCV y necesita la cámara y la red local. ¿Lo corrés en un contenedor con solo esos dos accesos, o en un venv con versiones fijas? | Cómo se empaqueta esa herramienta |
 | 9 | ¿El desafío es individual o en grupo? | Reparto de tareas y plazo |
 | 10 | ¿El auditor es el docente o alguien más? ¿Tiene GPU? | Cuánto pesa el modo `SMOKE` |
+| 11 | ¿La red WiFi tiene 2,4 GHz? ¿La PC y el robot pueden estar en la misma red, sin aislamiento de clientes? | Si no, la red pasa a ser el punto de acceso del propio ESP32 o un router aparte |
+| 12 | ¿Aceptás una regla del firewall de Windows (y de Norton, si filtra) para UDP entrante en el puerto 4211, en red privada? | Sin ella, el robot no puede pedir la pose ni mandar la telemetría |
 
 ---
 
@@ -1146,6 +1404,27 @@ El docente pidió validar el desafío por correo antes de avanzar [S1 00:20:29] 
             "evaluacion": "maps/eval_600_v3.npz"}
 }
 ```
+
+**Configuración del robot** (revisión 4). Va en LittleFS, en formato `clave=valor`, y la genera `sysid.py`. El PWM es una fracción del techo de 6 V, como en `prueba_hw`. Los valores de abajo son de ejemplo, no medidos:
+
+```
+# config_robot.txt
+primitiva.AV.pwm=0.45
+primitiva.AV.ms=300
+primitiva.AL.pwm=0.45
+primitiva.AL.ms=1000
+primitiva.RE.pwm=0.40
+primitiva.RE.ms=400
+giro.pwm=0.45
+giro.ms_por_grado=11.5
+giro.ms_min=120
+freno.ms=150
+sonar.factor_escala=1.025
+pack.cal=1.000
+pack.corte_v=6.6
+```
+
+El config de entrenamiento y la configuración del robot no se pisan: los parámetros del contrato viajan en el paquete `.pol`, y lo que se mide del robot queda en este archivo.
 
 ### B. Pseudocódigo de la máscara, el estimador y la memoria
 
@@ -1283,6 +1562,11 @@ def vista_del_robot(dist, edad, h):
 | `t_inferencia_us` | uint16 | Estimador + memoria + máscara + red |
 | `v_bat_mv` | uint16 | Tensión de batería, si está el divisor |
 
+Al inicio de cada episodio va además un registro de cabecera (revisión 4) con:
+- la versión del firmware;
+- el identificador del paquete de política y su `params_hash`;
+- la configuración del robot.
+
 ### D. Inferencia en C
 
 ```c
@@ -1309,6 +1593,8 @@ int elegir_accion(const float obs[36], uint8_t mask, float logits[5]) {
 ```
 
 Son unas 6.700 multiplicaciones por inferencia. En un ESP32-S3 a 240 MHz debería tardar bastante menos que 5 ms (estimación; se mide con `t_inferencia_us`).
+
+En la revisión 4, esta cuenta la hace el motor `mlp` con los tamaños y las activaciones que trae el paquete. Es el mismo código, con las dimensiones como variables y los pesos en la PSRAM en vez de en la flash.
 
 ### E. Referencias
 
