@@ -7,6 +7,7 @@ medido y lo esperado y un `sonar.factor_escala` sugerido. No cambia la configura
 
     python pc/sonar_pared.py                      a mano: el robot se pone frente a la pared, Enter mide, q termina
     python pc/sonar_pared.py --puntos 6 --entre RE,RE    sin intervención: mide, retrocede dos RE, mide, ...
+    python pc/sonar_pared.py --puntos 5 --entre GI90     desde el centro: mide, gira 90° a la izquierda, mide, ...
 
 Con --entre el robot se mueve (modo SYSID) y se comprueba antes de cada movimiento que el centro quede dentro de
 --caja. Hace falta que las esquinas estén medidas con cinta: si no, las paredes de la calibración no son las reales.
@@ -59,7 +60,8 @@ def main():
     ap.add_argument("--robot")
     ap.add_argument("--n", type=int, default=10, help="mediciones del sonar por punto")
     ap.add_argument("--puntos", type=int, default=0, help="sin intervención: cantidad de puntos (0 = a mano)")
-    ap.add_argument("--entre", default="RE", help="primitivas entre un punto y el siguiente, con --puntos")
+    ap.add_argument("--entre", default="RE", help="primitivas entre un punto y el siguiente, con --puntos: AV, AL, RE "
+                                                  "o un giro en el lugar con sus grados (GI90, GD45)")
     ap.add_argument("--caja", default="0.20,1.40,0.20,1.00", help="xmin,xmax,ymin,ymax del centro del robot (m)")
     ap.add_argument("--al-eje", type=float, default=0.08, help="del eje de giro al sonar, hacia adelante (m)")
     ap.add_argument("--semi", type=float, default=15.0, help="semiángulo del cono (grados)")
@@ -69,9 +71,14 @@ def main():
     ap.add_argument("--nota", default="")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    entre = [t.strip().upper() for t in a.entre.split(",") if t.strip()]
-    if any(t not in ("AV", "AL", "RE") for t in entre):
-        raise SystemExit("--entre admite AV, AL y RE")
+    entre = []
+    for t in (t.strip().upper() for t in a.entre.split(",") if t.strip()):
+        if t in ("AV", "AL", "RE"):
+            entre.append((t, 0.0))
+        elif t[:2] in ("GI", "GD") and t[2:].replace(".", "", 1).isdigit() and 0 < float(t[2:]) <= 180:
+            entre.append((t[:2], float(t[2:])))
+        else:
+            raise SystemExit("--entre admite AV, AL, RE y giros con grados, como GI90 o GD45")
     xmin, xmax, ymin, ymax = (float(v) for v in a.caja.split(","))
 
     ip = resolver_robot(a.robot)
@@ -98,7 +105,8 @@ def main():
     cab = {"tipo": "cabecera", "ensayo": "sonar_pared", "fecha": time.strftime("%Y-%m-%dT%H:%M:%S"),
            "firmware": e["version"], "pack_v": e["v_pack"], "arena_m": [ancho, alto],
            "esquinas_con_cinta": inf["esquinas_con_cinta"], "sonar_factor_escala": float(cfg["sonar.factor_escala"]),
-           "al_eje_m": a.al_eje, "semi_deg": a.semi, "inc_max_deg": a.inc_max, "nota": a.nota}
+           "al_eje_m": a.al_eje, "semi_deg": a.semi, "inc_max_deg": a.inc_max, "puntos": a.puntos,
+           "entre": a.entre if a.puntos else None, "nota": a.nota}
     archivo.write_text(json.dumps(cab, ensure_ascii=False) + "\n", encoding="utf-8")
     filas = []
     print(f"{'#':>2} {'pose (x; y; rumbo)':>24} {'esperado':>9} {'incid.':>6} {'cono':>6} {'medido':>13} {'pérd.':>5}")
@@ -137,15 +145,16 @@ def main():
             print(f"{k:2d} ({p[0]:.3f}; {p[1]:.3f}; {np.degrees(p[2]):+6.1f}°) {ex['centro_m']:9.3f} "
                   f"{ex['incidencia_deg']:5.0f}° {cono:>6} {med:>13} {len(v) - len(ok):2d}/{len(v)}")
             if a.puntos and k < a.puntos:
-                for acc in entre:
+                for acc, grados_giro in entre:
                     ia = ACCIONES.index(acc)
-                    paso = {"AV": 0.08, "AL": 0.24, "RE": -0.06}[acc]
+                    paso = {"AV": 0.08, "AL": 0.24, "RE": -0.06}.get(acc, 0.0)  # los giros son en el lugar
                     q = medir(loc, 3) or p
                     px, py = q[0] + paso * np.cos(q[2]), q[1] + paso * np.sin(q[2])
                     if not (xmin <= px <= xmax and ymin <= py <= ymax):
                         print(f"Corto: {acc} dejaría al robot en ({px:.2f}; {py:.2f}), fuera de la caja.")
                         raise StopIteration
-                    cod, txt = enl.comando(Cmd.PRIMITIVA, espera=6.0, modo=int(Modo.SYSID), accion=ia, giro_deg=0.0)
+                    cod, txt = enl.comando(Cmd.PRIMITIVA, espera=6.0, modo=int(Modo.SYSID), accion=ia,
+                                           giro_deg=grados_giro)
                     if cod != 0:
                         print(f"Corto: {acc} sin respuesta o rechazado ({txt}).")
                         raise StopIteration

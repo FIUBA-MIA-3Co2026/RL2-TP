@@ -1,41 +1,41 @@
 {
  "setup": "A",
  "marco": "Origen en la esquina interior de la pared cercana con la pared izquierda (vista desde atrás de la cámara). x a lo largo de la pared cercana, y hacia la pared del fondo, z hacia arriba. Rumbo psi desde +x, positivo hacia la izquierda.",
- "ancho_m": 1.6,
- "alto_m": 1.2,
+ "ancho_m": 1.58,
+ "alto_m": 1.26,
  "lente": "lente_setup_A.json",
  "esquinas": {
   "medido_con_cinta": false,
-  "nota": "PROVISORIO. Ajustado con la imagen (pc/localizador.py --ajustar-esquinas, 2026-12-08 07:45), con el ID 0 supuesto en su centro anterior y el eje x del ID 0 al ID 1. Reemplazar por la medición con cinta de cada centro en el marco de la arena y poner medido_con_cinta en true.",
-  "lado_m": 0.168,
+  "nota": "2026-12-08 12:00. Marco de las paredes reales (1,58 x 1,26 m interiores, medidos con cinta por el usuario). Paredes laterales y del fondo ubicadas en la imagen nítida de las 9:50; la pared cercana, a 1,26 m de la del fondo. Los tags, con un ajuste libre de la cámara (sin las esquinas de abajo del ID 0, que tapa la pared cercana; 0,81 px). El lado del negro sale de la cinta: los bordes internos de los QR a 1,21 m (ID 0 a ID 1) y 0,86 m (ID 0 a ID 3) y el ancho de la arena dan 16,67 a 16,76 cm; se usa el promedio. Error estimado: 1 a 2 cm en y (la pared del fondo en la imagen y la cercana por la cinta), menos de 1 cm en x. Falta medir con regla el lado del negro y, si hace falta más precisión, cada tag a sus dos paredes.",
+  "lado_m": 0.1671,
   "tags": {
    "0": {
     "centro": [
-     0.15,
-     0.15
+     0.1023,
+     0.1408
     ],
-    "giro_deg": -179.94
+    "giro_deg": 178.81
    },
    "1": {
     "centro": [
-     1.5371,
-     0.15
+     1.4759,
+     0.1147
     ],
-    "giro_deg": -179.05
+    "giro_deg": 179.81
    },
    "2": {
     "centro": [
-     1.5262,
-     1.1892
+     1.4845,
+     1.1412
     ],
-    "giro_deg": 179.6
+    "giro_deg": 178.36
    },
    "3": {
     "centro": [
-     0.1176,
-     1.1936
+     0.0935,
+     1.1698
     ],
-    "giro_deg": -179.67
+    "giro_deg": 179.45
    }
   }
  },
