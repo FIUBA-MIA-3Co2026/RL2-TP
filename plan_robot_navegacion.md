@@ -213,7 +213,7 @@ Cada decisión tiene una opción elegida y una alternativa a la que se puede vol
 
 **Supuestos sobre lo que no sé** (están como preguntas en la [sección 18](#18-próximos-pasos-y-preguntas-abiertas)):
 
-- Hay una cámara que se puede conectar a la PC y fijar sobre la arena, a unos 2 m de altura. Si la única cámara es un módulo del ESP32-S3, hay que resolverlo antes de empezar: es la pregunta 1.
+- Hay una cámara que se puede conectar a la PC y fijar sobre la arena, a unos 2 m de altura. Si la única cámara es un módulo del ESP32-S3, hay que resolverlo antes de empezar: es la pregunta 1. **Respondido el 7/12/2026:** es una Logitech StreamCam por USB. Ese supuesto queda como setup 0 y el primer montaje real es el setup A ([sección 5.4](#54-montajes-de-la-cámara)).
 - El driver de motores es un puente H común (L298N, TB6612FNG o DRV8833) y los motores no tienen encoders.
 - La máquina de entrenamiento tiene GPU NVIDIA con soporte de Docker. Si no, se usa venv.
 - Hay lugar para una arena de aproximadamente 1,6 × 1,2 m, con dónde fijar la cámara arriba.
@@ -251,7 +251,7 @@ El ESP32-S3 mueve el robot, mide con el sonar y decide. La cámara cenital va co
 | 2 resistencias (por ejemplo 1 kΩ y 2 kΩ) | Divisor para bajar el eco del HC-SR04 de 5 V a 3,3 V | H0 |
 | Capacitor electrolítico de 470 µF o más | Sostener la tensión del ESP32 cuando arrancan los motores | H0 |
 | 6 marcadores impresos en papel mate: 4 para las esquinas, 1 para el robot (unos 8 cm) y 1 para el objetivo | Localización cenital | H0 |
-| Soporte para fijar la cámara sobre el centro de la arena | Localización cenital | H0 |
+| Soporte para fijar la cámara: sobre el centro de la arena (setup 0) o a un costado, inclinada (setup A) | Localización cenital | H0 |
 | Cartón o madera para paredes y cajas | Arena y obstáculos | H0 |
 | Cinta métrica y un transportador impreso | Comprobar la cámara | H0 |
 | 2 microswitches con palanca + un paragolpes liviano | Contacto | H1 |
@@ -267,8 +267,9 @@ El ESP32-S3 mueve el robot, mide con el sonar y decide. La cámara cenital va co
 - **Posición del sonar.** Va al frente y centrado. Su distancia al eje de giro se mide y entra al config, porque al girar el sensor se mueve sobre un arco.
 - **Marcador del robot.** Va horizontal, arriba de todo, centrado sobre el eje de giro y con un lado paralelo al frente del robot. Lo que quede desalineado se mide en el ensayo S7 y se corrige en el localizador. Si no puede ir sobre el eje, su desplazamiento entra al config.
 - **Rueda loca.** Después de un giro queda cruzada y desvía el primer avance. Se mide en el ensayo S2 y el simulador lo modela.
-- **Cámara cenital.** Fija, sobre el centro de la arena y a una altura desde la que vea las cuatro esquinas. Exposición fija y corta, para que los marcadores salgan nítidos. Con 1280 × 720 y la arena ocupando casi todo el cuadro, un marcador de 8 cm ocupa entre 50 y 60 píxeles de lado (estimación).
-- **Paralaje.** El marcador del robot está a unos 10 cm del piso y el del objetivo está en el piso. Con la cámara a 2 m, un marcador a 10 cm de altura y a 0,8 m del centro se ve corrido unos 4 cm hacia afuera. El localizador lo corrige con la altura del marcador, que se mide y entra al config.
+- **Cámara cenital (setup 0, el supuesto original).** Fija, sobre el centro de la arena y a una altura desde la que vea las cuatro esquinas. Exposición fija y corta, para que los marcadores salgan nítidos. Con 1280 × 720 y la arena ocupando casi todo el cuadro, un marcador de 8 cm ocupa entre 50 y 60 píxeles de lado (estimación).
+- **Paralaje (setup 0).** El marcador del robot está a unos 10 cm del piso y el del objetivo está en el piso. Con la cámara a 2 m, un marcador a 10 cm de altura y a 0,8 m del centro se ve corrido unos 4 cm hacia afuera. El localizador lo corrige con la altura del marcador, que se mide y entra al config.
+- **Otros montajes de la cámara.** El setup A (la StreamCam, inclinada) y los que vengan están en la [sección 5.4](#54-montajes-de-la-cámara).
 - **Altura de los obstáculos.** Paredes y cajas tienen que ser más altas que el sonar y rígidas. La tela y la goma espuma absorben el ultrasonido. No conviene que sean mucho más altas que el marcador del robot: un obstáculo alto lo tapa cuando el robot queda justo detrás, visto desde la cámara.
 
 ### 5.3 Arena
@@ -280,7 +281,7 @@ La arena es un rectángulo con paredes, cajas y cilindros como obstáculos, y un
 | Parámetro | Valor inicial | Se confirma con |
 | --- | --- | --- |
 | Tamaño de la arena | 1,6 × 1,2 m | El lugar disponible y el campo visual de la cámara |
-| Altura de la cámara | Unos 2 m | El lugar disponible |
+| Altura de la cámara | Unos 2 m, vertical (setup 0); 1,78 m, inclinada 25° (setup A) | El lugar disponible; el ensayo S7 de cada setup |
 | Radio de barrido del robot | 0,12 m | El chasis armado |
 | Distancia del sonar al eje de giro | 0,08 m | El chasis armado |
 | Llegada | La cámara mide 0,12 m o menos entre el eje de giro y el centro del objetivo | — |
@@ -291,6 +292,82 @@ La arena es un rectángulo con paredes, cajas y cilindros como obstáculos, y un
 | Duración máxima de un episodio | 150 pasos, unos 2 minutos | — |
 
 Con 0,12 m de radio de llegada, el centro del objetivo queda debajo del robot. La cámara mide la posición del objetivo al inicio del episodio, antes de que el robot lo tape. Como el objetivo está a 0,30 m o más de cualquier pared, la regla de freno de la máscara (15 cm) no le impide llegar.
+
+### 5.4 Montajes de la cámara
+
+La política no depende de dónde esté la cámara. El simulador no modela su altura ni su inclinación, solo el error de la pose que entrega: de 0,5 a 1,5 cm de posición, de 1 a 3° de rumbo, ±2 % de escala y hasta 5 % de pasos sin pose ([sección 7.7](#77-aleatorización-de-dominio)). Por eso cada montaje se trata como un *setup* aparte:
+
+- Tiene su calibración y su ensayo S7.
+- Si S7 da errores dentro de esos rangos, sirve sin reentrenar.
+- La telemetría de cada episodio guarda con qué setup se corrió.
+
+| Setup | Cámara | Montaje | Estado |
+| --- | --- | --- | --- |
+| **0** | Supuesta: webcam de 78° de campo diagonal, tipo C920 | Vertical, sobre el centro de la arena, a unos 2 m | El supuesto original del plan ([sección 5.2](#52-consideraciones-eléctricas-y-mecánicas)). Queda como referencia |
+| **A** | Logitech StreamCam, USB-C, 1920 × 1080 | A un costado de la arena: lente a 1,78 m del piso, inclinada unos 25° respecto de la vertical (nivel de burbuja), a unos 1,96 m del piso medidos sobre el eje de la lente | Montada el 7/12/2026. Es la que se prueba ahora. Falta S7 |
+
+#### Setup A: StreamCam inclinada
+
+**La cámara.**
+
+- Según Logitech, el campo es de 67,5° × 41,2° en 16:9, 75° en diagonal. Su hoja de datos también dice 78°, que no cierra con los otros dos valores. Tiene foco automático de 10 cm a infinito.
+- En la PC (7/12) entrega MJPEG a 1920 × 1080 hasta 60 cuadros por segundo, y sin comprimir (YUY2 o NV12) a 1080p hasta 30.
+- **A 1,78 m, en vertical, no alcanza.** Cubriría 2,38 × 1,34 m, y la arena de 1,2 m de ancho quedaría con 7 cm por lado. Por eso va inclinada.
+
+**Qué ve.** Cálculo con una cámara ideal, sin distorsión; lo confirma la calibración. El pie de la cámara es el punto del piso que queda justo debajo de la lente y se marca con una plomada.
+
+| Borde de la imagen | Distancia horizontal desde el pie de la cámara | Ancho que se ve en el piso |
+| --- | --- | --- |
+| Abajo | 0,14 m | 2,23 m |
+| Centro (eje de la lente) | 0,83 m | 2,62 m |
+| Arriba | 1,82 m | 3,18 m |
+
+**Dónde va la arena.**
+
+- **El lado largo (1,6 m) va a lo ancho de la imagen, centrado.** Con el lado largo en la dirección de la inclinación no entra.
+- **El borde cercano va a 0,33 m del pie de la cámara**, y el lejano queda a 1,53 m. Así, con 10 cm libres alrededor de la arena, quedan todavía 83 píxeles o más hasta el borde de la imagen.
+- **Margen de error.** Con el borde cercano a 0,33 m, la arena entra con esos 10 cm aunque la inclinación real esté entre 22° y 28°. Con 25° exactos, el borde cercano puede ir entre 0,24 y 0,51 m.
+- Antes de cada sesión se comprueba en la imagen en vivo que se vean los cuatro marcadores de las esquinas, con margen.
+
+**Resolución y paralaje** (marcador de 8 cm a 10 cm del piso):
+
+| Zona de la arena | Lado del marcador | 1 píxel en el piso | Paralaje |
+| --- | --- | --- | --- |
+| Lado cercano | 66 px | 1,2 mm | 2 a 5 cm |
+| Centro | 54 px | 1,4 × 1,6 mm | 5,5 a 7 cm |
+| Lado lejano | 45 px (40 px en profundidad) | 1,6 × 2,0 mm | 9 a 10 cm |
+
+La resolución alcanza en toda la arena. El problema es el paralaje.
+
+**Qué cambia en el localizador respecto del setup 0:**
+
+1. **Paralaje.** Con la cámara inclinada, el corrimiento del marcador del robot llega a 10 cm en el lado lejano. Además no es radial desde el centro de la imagen sino desde el pie de la cámara, así que la corrección del setup 0 no sirve.
+   - **Método:** se calibra la lente con un tablero de ajedrez (`calibrateCamera` de OpenCV). La pose de la cámara sale de los cuatro marcadores de las esquinas, con sus posiciones medidas (`solvePnP`). La pose del robot sale de cortar los rayos de las esquinas de su marcador con el plano a la altura del marcador; el objetivo se corta con el plano del piso.
+   - **Variante más simple:** dos homografías, una para el piso y otra para el plano del marcador del robot. La segunda se calcula con marcadores de referencia sobre tacos de esa altura.
+   - **Precisión:** con cualquiera de los dos, 1 cm de error en la altura medida del marcador da a lo sumo 1 cm de error de posición en el lado lejano.
+   - El método sirve también para el setup 0, así que hay un solo localizador y cada setup tiene su archivo de datos.
+2. **Lente.** La arena ocupa casi todo el cuadro, y la distorsión pesa más en los bordes. La calibración se hace a 1080p y con el foco ya fijo.
+3. **Ajustes de la cámara.**
+   - Foco automático apagado y foco fijo: si el foco cambia, la calibración deja de valer.
+   - Exposición manual y corta, antiparpadeo en 50 Hz y MJPEG a 1080p.
+   - Si G HUB o Logitech Capture tienen activado el seguimiento de cara o el encuadre automático, hay que apagarlo, porque recorta la imagen.
+   - **Pendiente:** el 7/12, ffmpeg abrió la cámara pero el OpenCV del venv no, ni con DirectShow ni con Media Foundation. Falta comprobar desde el programa que se pueden fijar el foco y la exposición; se resuelve al escribir el localizador.
+4. **Oclusiones.** Con la vista oblicua, cada objeto tapa una franja del piso detrás de él, del lado opuesto a la cámara.
+   - **Obstáculos.** Con 17 cm de alto o menos, no tapan el marcador del robot en ningún lugar de la arena (el peor caso es la esquina lejana, con el robot pegado al obstáculo). Con hasta 21 cm se ve al menos el centro del marcador. Con hasta 26 cm no tapan el objetivo, que está a 0,30 m o más de ellos. Además tienen que ser más altos que el sonar.
+   - **Pared del lado de la cámara.** Tapa una franja del piso detrás de ella. Con 20 cm de alto, la franja es de unos 4 cm en el centro y 11 cm en las esquinas. Los marcadores de las esquinas cercanas van fuera de esa franja o arriba de la pared.
+   - **Personas.** Nadie dentro del cuadro durante los episodios. En la primera imagen (7/12) aparecen piernas y muebles en las esquinas.
+5. **Piso.** La primera imagen muestra parquet plastificado, con reflejos de la luz en el centro. Los marcadores van en papel mate, sin plastificar. Si un reflejo cae sobre un marcador, hay que mover la luz o cubrir esa zona. S8 lo mide con luz de día y con luz artificial.
+6. **S7 por zonas.** Los puntos de S7 se reparten entre el lado cercano, el centro y el lado lejano, que es donde el rumbo va a salir peor.
+   - El criterio de la [sección 1](#1-objetivo-alcance-y-criterios-de-éxito) admite hasta 5° de error de rumbo, pero la política entrenó con 1 a 3°.
+   - Si en alguna zona el rumbo da entre 3 y 5°, hay dos salidas: ampliar ese rango en la aleatorización y reentrenar, o probar otro montaje (setup B).
+
+**Datos de cada setup en el config:**
+
+- modelo de la cámara y resolución;
+- altura e inclinación medidas, solo como referencia, porque la pose real sale de la calibración;
+- parámetros internos de la cámara y coeficientes de distorsión;
+- posiciones medidas de los cuatro marcadores de las esquinas;
+- altura del marcador del robot.
 
 ---
 
@@ -721,7 +798,7 @@ La cámara cenital es el instrumento de medición: registra la pose del robot an
 | S4 | Sonar frente a pared a 10, 20, 40, 80 y 120 cm, con incidencias de 0°, 15°, 30°, 45° y 60°; 200 muestras por punto | Error, ruido, lecturas perdidas, ángulo máximo útil, alcance mínimo | Modelo del sonar |
 | S5 | Sonar frente a una caja de canto, un cilindro y una esquina | Qué objetos no ve | Qué obstáculos usar en la arena |
 | S6 | Sonar y pose a distintos tiempos después de frenar | Tiempo de asentado | Duración del tramo de freno |
-| S7 | Marcador del robot quieto en 12 puntos medidos con cinta y a 4 rumbos medidos con el transportador | Error de posición y de rumbo por zona, después de corregir el paralaje | Ruido y error de escala de la cámara; criterio de la [sección 1](#1-objetivo-alcance-y-criterios-de-éxito) |
+| S7 | Marcador del robot quieto en 12 puntos medidos con cinta y a 4 rumbos medidos con el transportador. Se repite para cada setup de cámara ([sección 5.4](#54-montajes-de-la-cámara)) | Error de posición y de rumbo por zona (lado cercano, centro y lado lejano de la cámara), después de corregir el paralaje | Ruido y error de escala de la cámara; criterio de la [sección 1](#1-objetivo-alcance-y-criterios-de-éxito) |
 | S8 | Pedidos de pose con el robot en distintas zonas, con luz de día y con luz artificial | Fracción de pedidos sin respuesta; tiempo entre el pedido y la respuesta | Pasos sin pose; tiempo límite del pedido |
 | S9 | Paso completo con los motores desconectados | Duración de cada tramo: sonar, pedido de pose e inferencia | Verificar el presupuesto de tiempo |
 
@@ -911,8 +988,8 @@ desafio_robot/
 | --- | --- | --- | --- | --- | --- |
 | 1 | Un solo sonar no ve superficies oblicuas, cantos ni lo que queda al costado del camino | Alta | Alto | La máscara exige mirar a ±30° antes de avanzar; obstáculos anchos y de caras planas; ensayo S5 | Arena con obstáculos elegidos; paragolpes |
 | 2 | Girar para mirar hace los episodios lentos: en la ruta de prueba del simulador de juguete, la mitad de los pasos fueron giros para mirar | Alta | Medio | Avance largo en espacio libre; costo de tiempo en la recompensa; E3 lo mide contra el servo | Memoria que vence más tarde (E5); aceptarlo y reportarlo |
-| 3 | No hay una cámara apta para ir sobre la arena (por ejemplo, la única es un módulo del ESP32-S3) | Media | Alto | Resolverlo esta semana: es la pregunta 1 | Teléfono como webcam; webcam USB |
-| 4 | Paralaje: el marcador del robot está a unos 10 cm del piso y el del objetivo en el piso | Alta | Medio | Corrección con la altura medida del marcador; ensayo S7 | Cámara más alta y más centrada |
+| 3 | No hay una cámara apta para ir sobre la arena (por ejemplo, la única es un módulo del ESP32-S3) | Media | Alto | Resolverlo esta semana: es la pregunta 1. **Resuelto el 7/12/2026:** Logitech StreamCam, setup A | Teléfono como webcam; webcam USB |
+| 4 | Paralaje: el marcador del robot está a unos 10 cm del piso y el del objetivo en el piso | Alta | Medio | Corrección con la altura medida del marcador; ensayo S7. En el setup A (inclinada) llega a 10 cm y se corrige con el modelo de la cámara ([sección 5.4](#54-montajes-de-la-cámara)) | Cámara más alta y más centrada: otro setup |
 | 5 | Luz, reflejos o desenfoque: la cámara no detecta el marcador | Media | Medio | Marcadores grandes y mate; exposición fija y corta; el robot espera otro cuadro; pasos sin pose en la aleatorización | Luz difusa propia; marcador más grande |
 | 6 | Un obstáculo alto tapa el marcador del robot | Media | Medio | Obstáculos apenas más altos que el sonar; cámara centrada | Marcador sobre un soporte más alto, con su altura en el config |
 | 7 | El robot y el árbitro usan la misma cámara: un error de calibración no se nota en los resultados | Media | Alto | Ensayo S7 contra cinta; control con cinta en 6 de cada 30 ensayos; homografía por sesión, con hash | Medir todos los ensayos con cinta |
@@ -1020,7 +1097,7 @@ El docente pidió validar el desafío por correo antes de avanzar [S1 00:20:29] 
 
 | # | Pregunta | Qué cambia |
 | --- | --- | --- |
-| 1 | ¿Qué cámara es: una webcam USB, un teléfono o un módulo del ESP32-S3? ¿Se puede fijar a unos 2 m sobre la arena? | Si es un módulo del ESP32-S3, hace falta otra cámara para la PC (un teléfono como webcam alcanza) u otro microcontrolador para el robot |
+| 1 | ¿Qué cámara es: una webcam USB, un teléfono o un módulo del ESP32-S3? ¿Se puede fijar a unos 2 m sobre la arena? **Respondida el 7/12/2026:** Logitech StreamCam por USB. El primer montaje es el setup A: lente a 1,78 m, inclinada 25°. El setup 0 (vertical a 2 m) queda como referencia ([sección 5.4](#54-montajes-de-la-cámara)) | Si es un módulo del ESP32-S3, hace falta otra cámara para la PC (un teléfono como webcam alcanza) u otro microcontrolador para el robot. Con la StreamCam (67,5° × 41,2°) a 1,78 m, vertical no alcanza: por eso va inclinada |
 | 2 | ¿Qué placa ESP32-S3 es exactamente? | Pines libres |
 | 3 | ¿El eje de las ruedas motrices está en el centro del chasis o en un extremo? ¿Qué medidas tiene el chasis? ¿Hay lugar arriba para un marcador de 8 cm? | Radio de barrido, ancho de los huecos y posición del marcador |
 | 4 | ¿Qué driver de motores y qué motores son? ¿Qué batería? | Zona muerta, tamaño de los pasos, alimentación |
@@ -1050,7 +1127,10 @@ El docente pidió validar el desafío por correo antes de avanzar [S1 00:20:29] 
   },
   "giro": {"grilla_deg": 30, "a_grilla": true},
   "sonar": {"alcance_m": [0.03, 1.5], "semiangulo_deg": 15, "rayos": 7},
-  "camara": {"altura_m": 2.0, "altura_marcador_m": 0.10, "pasos_sin_pose_max": 5},
+  "camara": {"setup": "A", "altura_marcador_m": 0.10, "pasos_sin_pose_max": 5,
+             "setups": {"0": {"modelo": "webcam 78° (supuesta)", "altura_m": 2.0, "inclinacion_deg": 0},
+                        "A": {"modelo": "Logitech StreamCam", "resolucion": [1920, 1080],
+                              "altura_m": 1.78, "inclinacion_deg": 25, "borde_cercano_arena_m": 0.33}}},
   "memoria": {"sectores": 12, "edad_max_pasos": 8},
   "objetivo": {"edad_max_pasos": 10, "dist_min_a_obstaculo_m": 0.30},
   "mascara": {"variante": "avanzada", "d_freno_m": 0.15, "d_largo_m": 0.45, "margen_m": 0.03,
