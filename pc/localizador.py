@@ -115,6 +115,62 @@ class Geometria:
         }
         return self.informe
 
+    def ajustar_esquinas(self, detecciones):
+        """Mientras no estén medidas con cinta: ajusta en conjunto la pose de la cámara y la posición y el giro de
+        los marcadores de las esquinas, con el lado conocido (como capturas_camara/medir_esquinas.py). Conserva el
+        centro del primer marcador y toma la dirección del primero al segundo como eje x. Cambia la arena en
+        memoria y devuelve el informe de la calibración con las posiciones nuevas."""
+        from scipy.optimize import least_squares
+        e = self.arena["esquinas"]
+        ids = sorted(int(i) for i in e["tags"])
+        med = {}
+        for i in ids:
+            v = [d[i] for d in detecciones if i in d]
+            if not v:
+                raise RuntimeError(f"no se ve el marcador {i}: hacen falta los cuatro para ajustar")
+            med[i] = np.median(np.array(v), axis=0)
+        self.calibrar(detecciones)
+        rv0 = cv2.Rodrigues(self.R)[0].ravel()
+        c0 = np.array(e["tags"][str(ids[0])]["centro"], float)
+        ini = [*rv0, *self.t]
+        for k, i in enumerate(ids):
+            tag = e["tags"][str(i)]
+            d = np.array(tag["centro"], float) - c0
+            th = np.radians(tag["giro_deg"])
+            ini += [th] if k == 0 else ([d[0], th] if k == 1 else [d[0], d[1], th])
+        lado = e["lado_m"]
+
+        def tags_de(v):
+            r, j = {}, 6
+            for k, i in enumerate(ids):
+                if k == 0:
+                    r[i], j = (0.0, 0.0, v[j]), j + 1
+                elif k == 1:
+                    r[i], j = (v[j], 0.0, v[j + 1]), j + 2
+                else:
+                    r[i], j = (v[j], v[j + 1], v[j + 2]), j + 3
+            return r
+
+        def puntos(dx, dy, th):
+            c, s = np.cos(th), np.sin(th)
+            return np.column_stack([_local(lado) @ np.array([[c, s], [-s, c]]) + c0 + (dx, dy), np.zeros(4)])
+
+        def residuos(v):
+            t = tags_de(v)
+            obj = np.vstack([puntos(*t[i]) for i in ids])
+            proy = cv2.projectPoints(obj, v[:3], v[3:6], self.K, self.D)[0].reshape(-1, 2)
+            return (proy - np.vstack([med[i] for i in ids])).ravel()
+
+        sol = least_squares(residuos, np.array(ini, float))
+        for i, (dx, dy, th) in tags_de(sol.x).items():
+            e["tags"][str(i)] = {"centro": [round(float(c0[0] + dx), 4), round(float(c0[1] + dy), 4)],
+                                 "giro_deg": round(float(np.degrees(np.arctan2(np.sin(th), np.cos(th)))), 2)}
+        return self.calibrar(detecciones)
+
+    def guardar_arena(self, ruta, nota):
+        self.arena["esquinas"]["nota"] = nota
+        Path(ruta).write_text(json.dumps(self.arena, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
     def al_plano(self, px, z):
         """Puntos de la imagen (N, 2) -> puntos del plano horizontal z del marco de la arena (N, 3)."""
         n = cv2.undistortPoints(np.asarray(px, float).reshape(-1, 1, 2), self.K, self.D).reshape(-1, 2)
@@ -218,6 +274,11 @@ class Localizador:
             dets = [detectar(self.det, c) for _, _, c in self._cuadros(n)]
             return self.geo.calibrar(dets)
 
+    def ajustar_esquinas(self, n=15):
+        with self._lock:
+            dets = [detectar(self.det, c) for _, _, c in self._cuadros(n)]
+            return self.geo.ajustar_esquinas(dets)
+
     def medir_objetivo(self, n=5):
         """Posición del ID 5 (mediana de n cuadros). Con un objetivo fijo dado por la línea de comandos, ese."""
         if self.objetivo_fijo:
@@ -310,6 +371,9 @@ def main():
     ap.add_argument("--imagen", help="una imagen guardada en lugar de la cámara")
     ap.add_argument("--arena", default=str(ARENA))
     ap.add_argument("--camara", default=CAMARA)
+    ap.add_argument("--ajustar-esquinas", action="store_true",
+                    help="ajusta las posiciones de las esquinas con la imagen y las guarda en el --arena (provisorio, "
+                         "hasta medirlas con cinta)")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     geo = Geometria(a.arena)
@@ -331,6 +395,17 @@ def main():
     loc = Localizador(cam, geo)
     try:
         imprimir_informe(loc.calibrar())
+        if a.ajustar_esquinas:
+            inf = loc.ajustar_esquinas()
+            print("Ajuste de las esquinas con la imagen:")
+            for i, t in geo.arena["esquinas"]["tags"].items():
+                print(f"  ID {i}: ({t['centro'][0]:.3f}; {t['centro'][1]:.3f}) m, giro {t['giro_deg']:+.1f}°")
+            imprimir_informe(inf)
+            geo.guardar_arena(a.arena, "PROVISORIO. Ajustado con la imagen (pc/localizador.py --ajustar-esquinas, "
+                                       f"{time.strftime('%Y-%m-%d %H:%M')}), con el ID 0 supuesto en su centro anterior y "
+                                       "el eje x del ID 0 al ID 1. Reemplazar por la medición con cinta de cada centro "
+                                       "en el marco de la arena y poner medido_con_cinta en true.")
+            print(f"Guardado en {a.arena}")
         o = loc.medir_objetivo()
         print(f"Objetivo (ID 5): ({o[0]:.3f}; {o[1]:.3f}) m" if o else "Objetivo (ID 5): no se ve")
         while True:

@@ -6,7 +6,7 @@
  "lente": "lente_setup_A.json",
  "esquinas": {
   "medido_con_cinta": false,
-  "nota": "PROVISORIO. Estimado con la cámara (capturas_camara/medir_esquinas.py sobre la captura del 7/12 21:53, con el foco actual), antes de poner las paredes, con el ID 0 supuesto en (0,15; 0,15). Reemplazar por la medición con cinta de cada centro en el marco de la arena y poner medido_con_cinta en true.",
+  "nota": "PROVISORIO. Ajustado con la imagen (pc/localizador.py --ajustar-esquinas, 2026-12-08 07:45), con el ID 0 supuesto en su centro anterior y el eje x del ID 0 al ID 1. Reemplazar por la medición con cinta de cada centro en el marco de la arena y poner medido_con_cinta en true.",
   "lado_m": 0.168,
   "tags": {
    "0": {
@@ -14,28 +14,28 @@
      0.15,
      0.15
     ],
-    "giro_deg": -179.8
+    "giro_deg": -179.94
    },
    "1": {
     "centro": [
-     1.604,
+     1.5371,
      0.15
     ],
-    "giro_deg": -178.6
+    "giro_deg": -179.05
    },
    "2": {
     "centro": [
-     1.594,
-     1.271
+     1.5262,
+     1.1892
     ],
-    "giro_deg": -179.3
+    "giro_deg": 179.6
    },
    "3": {
     "centro": [
-     0.17,
-     1.21
+     0.1176,
+     1.1936
     ],
-    "giro_deg": -177.7
+    "giro_deg": -179.67
    }
   }
  },
@@ -43,9 +43,9 @@
   "id": 4,
   "lado_m": 0.13,
   "altura_m": 0.1,
-  "nota": "El borde de arriba del tag (según OpenCV) mira al frente del robot. altura_m: del piso a la cara del tag; falta medirla con regla. desplazamiento_m: del centro del tag al eje de giro, en el marco del robot (adelante, izquierda).",
+  "nota": "El borde de arriba del tag (según OpenCV) mira al frente del robot. altura_m: del piso a la cara del tag; falta medirla con regla. desplazamiento_m: del centro del tag al eje de giro, en el marco del robot (adelante, izquierda). -0,036 m medido el 8/12 con dos giros en el lugar (pc/sysid.py; residuo 0,2 cm): el tag está 3,6 cm adelante del centro de giro.",
   "desplazamiento_m": [
-   0.0,
+   -0.036,
    0.0
   ]
  },
