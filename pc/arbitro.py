@@ -1,7 +1,8 @@
 """Árbitro de los ensayos reales (plan, 12.5). Decide el resultado de un episodio con la cámara cenital.
 
 - Éxito: el robot declara la llegada y la cámara mide d_exito o menos entre el eje del robot y el objetivo
-  (0,15 m por defecto: `episodio.d_exito_m` del config de entrenamiento; la sección 12.5 del plan dice 0,12).
+  (0,15 m: `episodio.d_exito_m` del config de entrenamiento. La sección 12.5 del plan decía 0,12; el 8/12 se
+  decidió usar el mismo valor que la política).
 - Colisión: el paragolpes terminó el episodio (H1, contacto = choque), o hubo un avance en el que la cámara
   midió menos del 30 % del paso nominal. Los roces que no frenan al robot los anota quien opera.
 - Tiempo agotado: 150 pasos.

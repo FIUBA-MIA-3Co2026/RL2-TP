@@ -871,7 +871,7 @@ La materia pide medir el tiempo entre la entrada de sensores y la acción [C01 p
 - **Disposiciones.** A: arena vacía. B: tres obstáculos. C: pared con hueco. Cada una con 10 pares de pose inicial y posición del objetivo, definidos de antemano y marcados en el piso.
 - **Ensayos.** 30 por política (3 × 10). Se anotan batería, hora, luz y observaciones.
 - **Árbitro automático.** La PC decide el resultado con la cámara cenital:
-  - Éxito: el robot declara la llegada y la cámara mide 0,12 m o menos.
+  - Éxito: el robot declara la llegada y la cámara mide 0,12 m o menos. **Cambio del 8/12/2026:** el árbitro usa 0,15 m, el mismo umbral que el éxito en simulación (`episodio.d_exito_m`, tabla de la sección 5.3), para que el éxito real y el simulado se cuenten igual. El robot sigue declarando la llegada a 0,12 m.
   - Colisión: paragolpes activo (H1), o un avance en el que el robot se movió menos del 30 % del paso nominal. Los roces que no frenan al robot los anota quien opera, con el video como respaldo.
   - Tiempo agotado: 150 pasos.
 - **Control del árbitro.** En 6 de los 30 ensayos, elegidos de antemano, se mide además con cinta la distancia final. Si difiere de la cámara en más de 2 cm, se recalibra la cámara y se repite la tanda.
