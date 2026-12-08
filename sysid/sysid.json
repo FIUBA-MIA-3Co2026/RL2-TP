@@ -1,0 +1,991 @@
+{
+ "formato": 1,
+ "descripcion": "Identificación del sistema del robot (plan, 12.1). Una entrada por ensayo de pc/sysid.py, con los datos crudos en sysid/crudos/. «vigente» junta los ensayos hechos con la configuración que tiene cargada el robot y la compara con la aleatorización del simulador.",
+ "unidades": "cm, grados y ms; avance en la dirección del rumbo inicial, lateral positivo a la izquierda",
+ "ensayos": [
+  {
+   "id": "2026-12-08_074632",
+   "crudo": "crudos/2026-12-08_074632.jsonl",
+   "fecha": "2026-12-08T07:46:32",
+   "firmware": "20c5481 2026-12-08 07:41:28",
+   "pack_v": 7.77,
+   "paquete": "f82d285c",
+   "nominal_m": {
+    "AV": 0.08,
+    "AL": 0.24,
+    "RE": -0.06
+   },
+   "localizador": {
+    "desplazamiento_m": [
+     0.0,
+     0.0
+    ],
+    "esquinas_con_cinta": false,
+    "error_rms_px": 1.04
+   },
+   "config": {
+    "robot.nombre": "robot-rl2",
+    "primitiva.AV.pwm": "0.6000",
+    "primitiva.AV.ms": "300",
+    "primitiva.AL.pwm": "0.6000",
+    "primitiva.AL.ms": "1000",
+    "primitiva.RE.pwm": "0.6000",
+    "primitiva.RE.ms": "400",
+    "giro.pwm": "0.6000",
+    "giro.GI.ms_por_grado": "11.5000",
+    "giro.GD.ms_por_grado": "11.5000",
+    "giro.ms_0": "0.0000",
+    "giro.ms_min": "120",
+    "giro.ms_max": "800",
+    "freno.ms": "150",
+    "asentado.ms": "100",
+    "sonar.factor_escala": "1.0250",
+    "pack.cal": "1.0000",
+    "pack.corte_v": "6.6000",
+    "motor.inv_izq": "0",
+    "motor.inv_der": "0",
+    "motor.trim_izq": "1.0000",
+    "motor.trim_der": "1.0000",
+    "motor.pwm_hz": "20000",
+    "motor.rampa_ms": "100",
+    "episodio.contacto_termina": "1",
+    "pose.intentos": "3",
+    "pose.espera_ms": "300",
+    "pose.sin_pose_max": "5",
+    "latido.max_ms": "1000",
+    "remota.espera_ms": "2000"
+   },
+   "secuencia": "RE,AV,RE,AV,GI,GD,GI,GD,GI,GD,RE,RE,RE,RE,AL",
+   "nota": "Arena setup A sin paredes, piso de la arena. Cabecera reconstruida el 8/12 a partir de la sesión (el ensayo es anterior a que sysid.py guardara la cabecera). Primer ensayo, con los valores de fábrica del firmware. Sin la corrección del marcador: los giros muestran el eje corrido unos 5 cm, que es el marcador girando alrededor del eje. Cortado en el 6.º paso: se perdió la respuesta del GD (el robot lo ejecutó).",
+   "resumen": {
+    "AV": {
+     "ms": 300.0,
+     "nominal_cm": 8.0,
+     "avance_cm": {
+      "media": 7.75,
+      "desvio": 0.14,
+      "n": 2
+     },
+     "relacion": 0.968,
+     "lateral_cm": {
+      "media": 0.28,
+      "desvio": 0.19,
+      "n": 2
+     },
+     "giro_deg": {
+      "media": 0.93,
+      "desvio": 1.89,
+      "n": 2
+     }
+    },
+    "RE": {
+     "ms": 400.0,
+     "nominal_cm": -6.0,
+     "avance_cm": {
+      "media": -10.22,
+      "desvio": 0.19,
+      "n": 2
+     },
+     "relacion": 1.704,
+     "lateral_cm": {
+      "media": 0.05,
+      "desvio": 0.08,
+      "n": 2
+     },
+     "giro_deg": {
+      "media": -0.29,
+      "desvio": 2.73,
+      "n": 2
+     }
+    },
+    "GI": {
+     "30": {
+      "ms": 345.0,
+      "medido_deg": {
+       "media": 87.35,
+       "desvio": 0.0,
+       "n": 1
+      },
+      "eje_movido_cm": {
+       "media": 4.99,
+       "desvio": 0.0,
+       "n": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "2026-12-08_074809",
+   "crudo": "crudos/2026-12-08_074809.jsonl",
+   "fecha": "2026-12-08T07:48:09",
+   "firmware": "20c5481 2026-12-08 07:41:28",
+   "pack_v": 7.77,
+   "paquete": "f82d285c",
+   "nominal_m": {
+    "AV": 0.08,
+    "AL": 0.24,
+    "RE": -0.06
+   },
+   "localizador": {
+    "desplazamiento_m": [
+     -0.036,
+     0.0
+    ],
+    "esquinas_con_cinta": false,
+    "error_rms_px": 1.13
+   },
+   "config": {
+    "robot.nombre": "robot-rl2",
+    "primitiva.AV.pwm": "0.6000",
+    "primitiva.AV.ms": "300",
+    "primitiva.AL.pwm": "0.6000",
+    "primitiva.AL.ms": "1000",
+    "primitiva.RE.pwm": "0.6000",
+    "primitiva.RE.ms": "400",
+    "giro.pwm": "0.6000",
+    "giro.GI.ms_por_grado": "11.5000",
+    "giro.GD.ms_por_grado": "11.5000",
+    "giro.ms_0": "0.0000",
+    "giro.ms_min": "120",
+    "giro.ms_max": "800",
+    "freno.ms": "150",
+    "asentado.ms": "100",
+    "sonar.factor_escala": "1.0250",
+    "pack.cal": "1.0000",
+    "pack.corte_v": "6.6000",
+    "motor.inv_izq": "0",
+    "motor.inv_der": "0",
+    "motor.trim_izq": "1.0000",
+    "motor.trim_der": "1.0000",
+    "motor.pwm_hz": "20000",
+    "motor.rampa_ms": "100",
+    "episodio.contacto_termina": "1",
+    "pose.intentos": "3",
+    "pose.espera_ms": "300",
+    "pose.sin_pose_max": "5",
+    "latido.max_ms": "1000",
+    "remota.espera_ms": "2000"
+   },
+   "secuencia": "RE,RE,AL,RE,RE,GD,GI",
+   "nota": "Arena setup A sin paredes, piso de la arena. Cabecera reconstruida el 8/12 a partir de la sesión (el ensayo es anterior a que sysid.py guardara la cabecera). Con la corrección del marcador (-0,036 m), medida con los giros de este ensayo y del anterior.",
+   "resumen": {
+    "AL": {
+     "ms": 1000.0,
+     "nominal_cm": 24.0,
+     "avance_cm": {
+      "media": 31.9,
+      "desvio": 0.0,
+      "n": 1
+     },
+     "relacion": 1.329,
+     "lateral_cm": {
+      "media": 0.31,
+      "desvio": 0.0,
+      "n": 1
+     },
+     "giro_deg": {
+      "media": 0.21,
+      "desvio": 0.0,
+      "n": 1
+     }
+    },
+    "RE": {
+     "ms": 400.0,
+     "nominal_cm": -6.0,
+     "avance_cm": {
+      "media": -10.52,
+      "desvio": 0.24,
+      "n": 4
+     },
+     "relacion": 1.753,
+     "lateral_cm": {
+      "media": 0.05,
+      "desvio": 0.21,
+      "n": 4
+     },
+     "giro_deg": {
+      "media": 1.15,
+      "desvio": 1.91,
+      "n": 4
+     }
+    },
+    "GI": {
+     "30": {
+      "ms": 345.0,
+      "medido_deg": {
+       "media": 87.79,
+       "desvio": 0.0,
+       "n": 1
+      },
+      "eje_movido_cm": {
+       "media": 0.37,
+       "desvio": 0.0,
+       "n": 1
+      }
+     }
+    },
+    "GD": {
+     "30": {
+      "ms": 345.0,
+      "medido_deg": {
+       "media": 87.13,
+       "desvio": 0.0,
+       "n": 1
+      },
+      "eje_movido_cm": {
+       "media": 0.42,
+       "desvio": 0.0,
+       "n": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "2026-12-08_075036",
+   "crudo": "crudos/2026-12-08_075036.jsonl",
+   "fecha": "2026-12-08T07:50:36",
+   "firmware": "20c5481 2026-12-08 07:41:28",
+   "pack_v": 7.79,
+   "paquete": "f82d285c",
+   "nominal_m": {
+    "AV": 0.08,
+    "AL": 0.24,
+    "RE": -0.06
+   },
+   "localizador": {
+    "desplazamiento_m": [
+     -0.036,
+     0.0
+    ],
+    "esquinas_con_cinta": false,
+    "error_rms_px": 1.14
+   },
+   "config": {
+    "robot.nombre": "robot-rl2",
+    "primitiva.AV.pwm": "0.6000",
+    "primitiva.AV.ms": "300",
+    "primitiva.AL.pwm": "0.6000",
+    "primitiva.AL.ms": "765",
+    "primitiva.RE.pwm": "0.6000",
+    "primitiva.RE.ms": "250",
+    "giro.pwm": "0.3500",
+    "giro.GI.ms_por_grado": "11.5000",
+    "giro.GD.ms_por_grado": "11.5000",
+    "giro.ms_0": "0.0000",
+    "giro.ms_min": "120",
+    "giro.ms_max": "800",
+    "freno.ms": "150",
+    "asentado.ms": "100",
+    "sonar.factor_escala": "1.0250",
+    "pack.cal": "1.0000",
+    "pack.corte_v": "6.6000",
+    "motor.inv_izq": "0",
+    "motor.inv_der": "0",
+    "motor.trim_izq": "1.0000",
+    "motor.trim_der": "1.0000",
+    "motor.pwm_hz": "20000",
+    "motor.rampa_ms": "100",
+    "episodio.contacto_termina": "1",
+    "pose.intentos": "3",
+    "pose.espera_ms": "300",
+    "pose.sin_pose_max": "5",
+    "latido.max_ms": "1000",
+    "remota.espera_ms": "2000"
+   },
+   "secuencia": "GI15,GD15,GI30,GD30,GI45,GD45,GI15,GD15,GI30,GD30,GI45,GD45",
+   "nota": "Arena setup A sin paredes, piso de la arena. Cabecera reconstruida el 8/12 a partir de la sesión (el ensayo es anterior a que sysid.py guardara la cabecera). Giros con PWM 0,35 y la pendiente vieja (11,5 ms/°), para medir la recta.",
+   "resumen": {
+    "GI": {
+     "15": {
+      "ms": 173.0,
+      "medido_deg": {
+       "media": 8.77,
+       "desvio": 2.8,
+       "n": 2
+      },
+      "eje_movido_cm": {
+       "media": 0.11,
+       "desvio": 0.11,
+       "n": 2
+      }
+     },
+     "30": {
+      "ms": 345.0,
+      "medido_deg": {
+       "media": 36.56,
+       "desvio": 1.17,
+       "n": 2
+      },
+      "eje_movido_cm": {
+       "media": 0.1,
+       "desvio": 0.08,
+       "n": 2
+      }
+     },
+     "45": {
+      "ms": 518.0,
+      "medido_deg": {
+       "media": 64.82,
+       "desvio": 0.49,
+       "n": 2
+      },
+      "eje_movido_cm": {
+       "media": 0.09,
+       "desvio": 0.07,
+       "n": 2
+      }
+     }
+    },
+    "GD": {
+     "15": {
+      "ms": 173.0,
+      "medido_deg": {
+       "media": 8.36,
+       "desvio": 0.03,
+       "n": 2
+      },
+      "eje_movido_cm": {
+       "media": 0.05,
+       "desvio": 0.04,
+       "n": 2
+      }
+     },
+     "30": {
+      "ms": 345.0,
+      "medido_deg": {
+       "media": 40.03,
+       "desvio": 1.67,
+       "n": 2
+      },
+      "eje_movido_cm": {
+       "media": 0.14,
+       "desvio": 0.16,
+       "n": 2
+      }
+     },
+     "45": {
+      "ms": 518.0,
+      "medido_deg": {
+       "media": 65.48,
+       "desvio": 0.22,
+       "n": 2
+      },
+      "eje_movido_cm": {
+       "media": 0.12,
+       "desvio": 0.04,
+       "n": 2
+      }
+     }
+    },
+    "ajuste_giros": {
+     "ms_0": 118.6,
+     "GI_ms_por_grado": 6.164,
+     "GD_ms_por_grado": 5.983,
+     "residuo_ms": 8.9,
+     "residuo_deg": 1.47,
+     "n": 12,
+     "descartados": []
+    }
+   }
+  },
+  {
+   "id": "2026-12-08_075107",
+   "crudo": "crudos/2026-12-08_075107.jsonl",
+   "fecha": "2026-12-08T07:51:07",
+   "firmware": "20c5481 2026-12-08 07:41:28",
+   "pack_v": 7.78,
+   "paquete": "f82d285c",
+   "nominal_m": {
+    "AV": 0.08,
+    "AL": 0.24,
+    "RE": -0.06
+   },
+   "localizador": {
+    "desplazamiento_m": [
+     -0.036,
+     0.0
+    ],
+    "esquinas_con_cinta": false,
+    "error_rms_px": 1.07
+   },
+   "config": {
+    "robot.nombre": "robot-rl2",
+    "primitiva.AV.pwm": "0.6000",
+    "primitiva.AV.ms": "300",
+    "primitiva.AL.pwm": "0.6000",
+    "primitiva.AL.ms": "765",
+    "primitiva.RE.pwm": "0.6000",
+    "primitiva.RE.ms": "250",
+    "giro.pwm": "0.3500",
+    "giro.GI.ms_por_grado": "6.1600",
+    "giro.GD.ms_por_grado": "5.9800",
+    "giro.ms_0": "119.0000",
+    "giro.ms_min": "120",
+    "giro.ms_max": "800",
+    "freno.ms": "150",
+    "asentado.ms": "100",
+    "sonar.factor_escala": "1.0250",
+    "pack.cal": "1.0000",
+    "pack.corte_v": "6.6000",
+    "motor.inv_izq": "0",
+    "motor.inv_der": "0",
+    "motor.trim_izq": "1.0000",
+    "motor.trim_der": "1.0000",
+    "motor.pwm_hz": "20000",
+    "motor.rampa_ms": "100",
+    "episodio.contacto_termina": "1",
+    "pose.intentos": "3",
+    "pose.espera_ms": "300",
+    "pose.sin_pose_max": "5",
+    "latido.max_ms": "1000",
+    "remota.espera_ms": "2000"
+   },
+   "secuencia": "4×(AL,RE,RE,RE,RE), 2×(AV,AV,AV,RE,RE,RE,RE), 3×(GI15,GD15,GI30,GD30,GI45,GD45)",
+   "nota": "Arena setup A sin paredes, piso de la arena. Cabecera reconstruida el 8/12 a partir de la sesión (el ensayo es anterior a que sysid.py guardara la cabecera). Verificación larga con AL 765 ms, RE 250 ms y la primera recta del giro.",
+   "resumen": {
+    "AV": {
+     "ms": 300.0,
+     "nominal_cm": 8.0,
+     "avance_cm": {
+      "media": 8.0,
+      "desvio": 0.09,
+      "n": 6
+     },
+     "relacion": 1.0,
+     "lateral_cm": {
+      "media": 0.15,
+      "desvio": 0.15,
+      "n": 6
+     },
+     "giro_deg": {
+      "media": 1.0,
+      "desvio": 1.48,
+      "n": 6
+     }
+    },
+    "AL": {
+     "ms": 765.0,
+     "nominal_cm": 24.0,
+     "avance_cm": {
+      "media": 23.92,
+      "desvio": 0.19,
+      "n": 4
+     },
+     "relacion": 0.997,
+     "lateral_cm": {
+      "media": 0.02,
+      "desvio": 0.14,
+      "n": 4
+     },
+     "giro_deg": {
+      "media": -1.5,
+      "desvio": 0.76,
+      "n": 4
+     }
+    },
+    "RE": {
+     "ms": 250.0,
+     "nominal_cm": -6.0,
+     "avance_cm": {
+      "media": -5.32,
+      "desvio": 0.19,
+      "n": 24
+     },
+     "relacion": 0.887,
+     "lateral_cm": {
+      "media": -0.01,
+      "desvio": 0.09,
+      "n": 24
+     },
+     "giro_deg": {
+      "media": -0.06,
+      "desvio": 1.07,
+      "n": 24
+     }
+    },
+    "GI": {
+     "15": {
+      "ms": 211.0,
+      "medido_deg": {
+       "media": 17.25,
+       "desvio": 0.61,
+       "n": 3
+      },
+      "eje_movido_cm": {
+       "media": 0.19,
+       "desvio": 0.14,
+       "n": 3
+      }
+     },
+     "30": {
+      "ms": 304.0,
+      "medido_deg": {
+       "media": 32.71,
+       "desvio": 0.46,
+       "n": 3
+      },
+      "eje_movido_cm": {
+       "media": 0.15,
+       "desvio": 0.04,
+       "n": 3
+      }
+     },
+     "45": {
+      "ms": 396.0,
+      "medido_deg": {
+       "media": 47.93,
+       "desvio": 0.71,
+       "n": 3
+      },
+      "eje_movido_cm": {
+       "media": 0.12,
+       "desvio": 0.1,
+       "n": 3
+      }
+     }
+    },
+    "GD": {
+     "15": {
+      "ms": 209.0,
+      "medido_deg": {
+       "media": 15.77,
+       "desvio": 1.33,
+       "n": 3
+      },
+      "eje_movido_cm": {
+       "media": 0.11,
+       "desvio": 0.08,
+       "n": 3
+      }
+     },
+     "30": {
+      "ms": 298.0,
+      "medido_deg": {
+       "media": 31.06,
+       "desvio": 0.46,
+       "n": 3
+      },
+      "eje_movido_cm": {
+       "media": 0.17,
+       "desvio": 0.09,
+       "n": 3
+      }
+     },
+     "45": {
+      "ms": 388.0,
+      "medido_deg": {
+       "media": 48.77,
+       "desvio": 1.48,
+       "n": 3
+      },
+      "eje_movido_cm": {
+       "media": 0.32,
+       "desvio": 0.22,
+       "n": 3
+      }
+     }
+    },
+    "ajuste_giros": {
+     "ms_0": 117.8,
+     "GI_ms_por_grado": 5.739,
+     "GD_ms_por_grado": 5.624,
+     "residuo_ms": 5.9,
+     "residuo_deg": 1.04,
+     "n": 18,
+     "descartados": []
+    }
+   }
+  },
+  {
+   "id": "2026-12-08_075233",
+   "crudo": "crudos/2026-12-08_075233.jsonl",
+   "fecha": "2026-12-08T07:52:33",
+   "firmware": "20c5481 2026-12-08 07:41:28",
+   "pack_v": null,
+   "paquete": "f82d285c",
+   "nominal_m": {
+    "AV": 0.08,
+    "AL": 0.24,
+    "RE": -0.06
+   },
+   "localizador": {
+    "desplazamiento_m": [
+     -0.036,
+     0.0
+    ],
+    "esquinas_con_cinta": false,
+    "error_rms_px": null
+   },
+   "config": {
+    "robot.nombre": "robot-rl2",
+    "primitiva.AV.pwm": "0.6000",
+    "primitiva.AV.ms": "300",
+    "primitiva.AL.pwm": "0.6000",
+    "primitiva.AL.ms": "765",
+    "primitiva.RE.pwm": "0.6000",
+    "primitiva.RE.ms": "270",
+    "giro.pwm": "0.3500",
+    "giro.GI.ms_por_grado": "5.7400",
+    "giro.GD.ms_por_grado": "5.6200",
+    "giro.ms_0": "118.0000",
+    "giro.ms_min": "120",
+    "giro.ms_max": "800",
+    "freno.ms": "150",
+    "asentado.ms": "100",
+    "sonar.factor_escala": "1.0250",
+    "pack.cal": "1.0000",
+    "pack.corte_v": "6.6000",
+    "motor.inv_izq": "0",
+    "motor.inv_der": "0",
+    "motor.trim_izq": "1.0000",
+    "motor.trim_der": "1.0000",
+    "motor.pwm_hz": "20000",
+    "motor.rampa_ms": "100",
+    "episodio.contacto_termina": "1",
+    "pose.intentos": "3",
+    "pose.espera_ms": "300",
+    "pose.sin_pose_max": "5",
+    "latido.max_ms": "1000",
+    "remota.espera_ms": "2000"
+   },
+   "secuencia": "4×(RE,RE,AV), 2×(GI15,GD15,GI30,GD30,GI45,GD45)",
+   "nota": "Arena setup A sin paredes, piso de la arena. Cabecera reconstruida el 8/12 a partir de la sesión (el ensayo es anterior a que sysid.py guardara la cabecera). Verificación con RE 270 ms y la segunda recta del giro. El pack no quedó registrado al empezar (7,79 V al terminar). Un GD de 30° dio 15°: la rueda patinó o se trabó (el ajuste lo descarta).",
+   "resumen": {
+    "AV": {
+     "ms": 300.0,
+     "nominal_cm": 8.0,
+     "avance_cm": {
+      "media": 8.03,
+      "desvio": 0.09,
+      "n": 4
+     },
+     "relacion": 1.004,
+     "lateral_cm": {
+      "media": 0.07,
+      "desvio": 0.11,
+      "n": 4
+     },
+     "giro_deg": {
+      "media": 0.01,
+      "desvio": 0.64,
+      "n": 4
+     }
+    },
+    "RE": {
+     "ms": 270.0,
+     "nominal_cm": -6.0,
+     "avance_cm": {
+      "media": -6.06,
+      "desvio": 0.19,
+      "n": 8
+     },
+     "relacion": 1.01,
+     "lateral_cm": {
+      "media": 0.01,
+      "desvio": 0.17,
+      "n": 8
+     },
+     "giro_deg": {
+      "media": 0.5,
+      "desvio": 1.67,
+      "n": 8
+     }
+    },
+    "GI": {
+     "15": {
+      "ms": 204.0,
+      "medido_deg": {
+       "media": 12.91,
+       "desvio": 0.72,
+       "n": 2
+      },
+      "eje_movido_cm": {
+       "media": 0.08,
+       "desvio": 0.01,
+       "n": 2
+      }
+     },
+     "30": {
+      "ms": 290.0,
+      "medido_deg": {
+       "media": 29.41,
+       "desvio": 1.19,
+       "n": 2
+      },
+      "eje_movido_cm": {
+       "media": 0.14,
+       "desvio": 0.06,
+       "n": 2
+      }
+     },
+     "45": {
+      "ms": 376.0,
+      "medido_deg": {
+       "media": 43.19,
+       "desvio": 0.18,
+       "n": 2
+      },
+      "eje_movido_cm": {
+       "media": 0.09,
+       "desvio": 0.05,
+       "n": 2
+      }
+     }
+    },
+    "GD": {
+     "15": {
+      "ms": 202.0,
+      "medido_deg": {
+       "media": 12.85,
+       "desvio": 1.56,
+       "n": 2
+      },
+      "eje_movido_cm": {
+       "media": 0.1,
+       "desvio": 0.07,
+       "n": 2
+      }
+     },
+     "30": {
+      "ms": 287.0,
+      "medido_deg": {
+       "media": 21.51,
+       "desvio": 8.86,
+       "n": 2
+      },
+      "eje_movido_cm": {
+       "media": 0.67,
+       "desvio": 0.91,
+       "n": 2
+      }
+     },
+     "45": {
+      "ms": 371.0,
+      "medido_deg": {
+       "media": 45.43,
+       "desvio": 0.26,
+       "n": 2
+      },
+      "eje_movido_cm": {
+       "media": 0.17,
+       "desvio": 0.02,
+       "n": 2
+      }
+     }
+    },
+    "ajuste_giros": {
+     "ms_0": 133.3,
+     "GI_ms_por_grado": 5.523,
+     "GD_ms_por_grado": 5.282,
+     "residuo_ms": 5.1,
+     "residuo_deg": 0.95,
+     "n": 11,
+     "descartados": [
+      {
+       "accion": "GD",
+       "grados_pedidos": 30.0,
+       "ms": 287,
+       "medido_deg": -15.2
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "vigente": {
+  "config_robot": {
+   "primitiva.AV.pwm": "0.6000",
+   "primitiva.AV.ms": "300",
+   "primitiva.AL.pwm": "0.6000",
+   "primitiva.AL.ms": "765",
+   "primitiva.RE.pwm": "0.6000",
+   "primitiva.RE.ms": "270",
+   "giro.pwm": "0.3500",
+   "giro.GI.ms_por_grado": "5.6200",
+   "giro.GD.ms_por_grado": "5.4500",
+   "giro.ms_0": "125.0000",
+   "giro.ms_min": "120",
+   "giro.ms_max": "800",
+   "freno.ms": "150",
+   "asentado.ms": "100",
+   "motor.rampa_ms": "100",
+   "motor.trim_izq": "1.0000",
+   "motor.trim_der": "1.0000",
+   "motor.pwm_hz": "20000"
+  },
+  "primitivas": {
+   "AV": {
+    "nominal_cm": 8.0,
+    "avance_cm": {
+     "media": 8.01,
+     "desvio": 0.09,
+     "n": 10
+    },
+    "relacion": 1.002,
+    "lateral_cm": {
+     "media": 0.12,
+     "desvio": 0.13,
+     "n": 10
+    },
+    "giro_deg": {
+     "media": 0.61,
+     "desvio": 1.27,
+     "n": 10
+    }
+   },
+   "AL": {
+    "nominal_cm": 24.0,
+    "avance_cm": {
+     "media": 23.92,
+     "desvio": 0.19,
+     "n": 4
+    },
+    "relacion": 0.997,
+    "lateral_cm": {
+     "media": 0.02,
+     "desvio": 0.14,
+     "n": 4
+    },
+    "giro_deg": {
+     "media": -1.5,
+     "desvio": 0.76,
+     "n": 4
+    }
+   },
+   "RE": {
+    "nominal_cm": -6.0,
+    "avance_cm": {
+     "media": -6.06,
+     "desvio": 0.19,
+     "n": 8
+    },
+    "relacion": 1.01,
+    "lateral_cm": {
+     "media": 0.01,
+     "desvio": 0.17,
+     "n": 8
+    },
+    "giro_deg": {
+     "media": 0.5,
+     "desvio": 1.67,
+     "n": 8
+    }
+   },
+   "giros": {
+    "ms_0": 117.6,
+    "GI_ms_por_grado": 5.971,
+    "GD_ms_por_grado": 5.805,
+    "residuo_ms": 10.2,
+    "residuo_deg": 1.74,
+    "n": 41,
+    "descartados": [
+     {
+      "accion": "GD",
+      "grados_pedidos": 30.0,
+      "ms": 287,
+      "medido_deg": -15.2
+     }
+    ],
+    "config_cargada": {
+     "ms_0": 125.0,
+     "GI_ms_por_grado": 5.62,
+     "GD_ms_por_grado": 5.45
+    }
+   }
+  },
+  "ensayos": {
+   "AV": [
+    "2026-12-08_075107",
+    "2026-12-08_075233"
+   ],
+   "AL": [
+    "2026-12-08_075107"
+   ],
+   "RE": [
+    "2026-12-08_075233"
+   ],
+   "giros": [
+    "2026-12-08_075036",
+    "2026-12-08_075107",
+    "2026-12-08_075233"
+   ]
+  },
+  "localizador_desplazamiento_m": [
+   -0.036,
+   0.0
+  ],
+  "simulador": {
+   "config": "runs/FULL_c9d1c8d2/config.json",
+   "comparacion": {
+    "g_avance": {
+     "sim": "ganancia del avance por episodio: 1 ± 0.2 (uniforme)",
+     "medido": 0.01,
+     "limite": 0.2,
+     "que_es": "mayor error del avance medio de un ensayo respecto del nominal (relativo)",
+     "cubierto": true
+    },
+    "ruido_mov_avance": {
+     "sim": "ruido del avance en cada paso: normal, desvío 0.1 relativo",
+     "medido": 0.022,
+     "limite": 0.1,
+     "que_es": "desvío del avance entre ejecuciones dentro de un ensayo (relativo)",
+     "cubierto": true
+    },
+    "desvio_avance_deg": {
+     "sim": "cambio de rumbo en cada avance: uniforme entre 0 y +3.0° (siempre a la izquierda)",
+     "medido": {
+      "media": 0.18,
+      "desvio": 1.54,
+      "min": -2.4,
+      "max": 3.4,
+      "negativos": 0.55
+     },
+     "limite": [
+      0.0,
+      3.0
+     ],
+     "que_es": "cambio de rumbo en avances y retrocesos (grados; incluye el ruido de la cámara)",
+     "cubierto": false
+    },
+    "g_giro": {
+     "sim": "ganancia del giro por episodio: 1 ± 0.2 (uniforme)",
+     "medido": 0.047,
+     "limite": 0.2,
+     "que_es": "mayor diferencia de un ensayo con la recta de todos (relativa)",
+     "por_ensayo": {
+      "2026-12-08_075036": [
+       0.957,
+       0.949
+      ],
+      "2026-12-08_075107": [
+       1.059,
+       1.016
+      ],
+      "2026-12-08_075233": [
+       0.969,
+       0.96
+      ]
+     },
+     "cubierto": true
+    },
+    "asimetria": {
+     "sim": "diferencia entre los dos lados por episodio: ± 0.1 (uniforme)",
+     "medido": 0.021,
+     "limite": 0.1,
+     "que_es": "mayor (GI − GD) / (GI + GD) de un ensayo, con la recta de cada lado ya calibrada",
+     "cubierto": true
+    },
+    "ruido_mov_giro": {
+     "sim": "ruido del giro en cada paso: normal, desvío 0.1 relativo",
+     "medido": 0.077,
+     "limite": 0.1,
+     "que_es": "desvío del giro entre ejecuciones dentro de un ensayo y un lado (relativo; los descartados del ajuste no entran)",
+     "descartados": 1,
+     "cubierto": true
+    }
+   }
+  }
+ }
+}

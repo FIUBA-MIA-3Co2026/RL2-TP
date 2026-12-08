@@ -10,7 +10,10 @@ sugerida (aproximada: supone velocidad constante después de la rampa). No cambi
 
 Seguridad: antes de cada avance o retroceso se comprueba que la posición prevista quede dentro de --caja (por
 defecto, lejos de los marcadores de las esquinas). Si no, o si la cámara no ve al robot, se corta la secuencia.
-Ctrl+C para al robot. Registro en pc/ensayos/sysid/ (ignorado por git).
+Ctrl+C para al robot.
+
+Registro (plan, 12.1): los datos crudos van a sysid/crudos/<fecha_hora>.jsonl, con la configuración del robot en
+la cabecera, y el resumen se agrega a sysid/sysid.json (ver pc/sysid_datos.py). Son solo números.
 """
 import argparse
 import json
@@ -28,6 +31,7 @@ from enlace import Enlace, Http, resolver_robot
 from localizador import Camara, Geometria, Localizador, imprimir_informe
 from pc_en_el_lazo import buscar_paquete
 from protocolo import ACCIONES, Cmd, Modo
+import sysid_datos
 
 AQUI = Path(__file__).resolve().parent
 SECUENCIA = "RE,AV,RE,AV,GI,GD,GI,GD,GI,GD,RE,RE,RE,RE,AL"
@@ -71,6 +75,7 @@ def main():
     ap.add_argument("--cuadros", type=int, default=5)
     ap.add_argument("--camara", default="Logitech StreamCam")
     ap.add_argument("--arena", default=str(AQUI / "calibracion" / "arena_setup_A.json"))
+    ap.add_argument("--nota", default="", help="condiciones del ensayo (piso, batería, ...) para sysid.json")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     secuencia = []
@@ -93,8 +98,10 @@ def main():
         raise SystemExit("el robot no está en REPOSO")
 
     cam = Camara(a.camara)
-    loc = Localizador(cam, Geometria(a.arena))
-    imprimir_informe(loc.calibrar())
+    geo = Geometria(a.arena)
+    loc = Localizador(cam, geo)
+    inf = loc.calibrar()
+    imprimir_informe(inf)
     enl = Enlace(ip)
 
     def al_pedido_pose(ep, paso, intento):
@@ -104,9 +111,15 @@ def main():
 
     enl.al_pedido_pose = al_pedido_pose
     enl.conectar()
-    carpeta = AQUI / "ensayos" / "sysid"
-    carpeta.mkdir(parents=True, exist_ok=True)
-    archivo = carpeta / f"{time.strftime('%Y-%m-%d_%H%M%S')}.jsonl"
+    sysid_datos.CRUDOS.mkdir(parents=True, exist_ok=True)
+    archivo = sysid_datos.CRUDOS / f"{time.strftime('%Y-%m-%d_%H%M%S')}.jsonl"
+    cabecera = {"tipo": "cabecera", "fecha": time.strftime("%Y-%m-%dT%H:%M:%S"), "firmware": e["version"],
+                "pack_v": e["v_pack"], "paquete": e["paquete"].get("id"),
+                "nominal_m": {"AV": float(ds[0]), "AL": float(ds[1]), "RE": float(ds[4])},
+                "localizador": {"desplazamiento_m": geo.arena["robot"].get("desplazamiento_m"),
+                                "esquinas_con_cinta": inf["esquinas_con_cinta"], "error_rms_px": round(inf["error_rms_px"], 2)},
+                "config": cfg, "secuencia": a.secuencia, "caja": a.caja, "nota": a.nota}
+    archivo.write_text(json.dumps(cabecera, ensure_ascii=False) + "\n", encoding="utf-8")
     filas = []
     try:
         p0 = medir(loc, a.cuadros)
@@ -171,8 +184,10 @@ def main():
         cam.cerrar()
 
     if not filas:
+        archivo.unlink()
         return
-    print(f"\nResumen ({archivo.relative_to(AQUI.parent)}):")
+    sysid_datos.registrar(archivo, a.nota)
+    print(f"\nResumen ({archivo.relative_to(AQUI.parent)}; agregado a sysid/sysid.json):")
     ajustar_giros(filas, cfg)
     rampa = float(cfg.get("motor.rampa_ms", 100))
     for acc in ACCIONES:
