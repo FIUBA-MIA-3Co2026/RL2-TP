@@ -15,6 +15,10 @@ Este plan adapta el paper de Tsampazis et al. (2023) a un robot de dos motores c
 
 Faltan el firmware de navegación y las herramientas de PC: la revisión 4 los planifica.
 
+**Al 8/12/2026:**
+- **Firmware y herramientas.** El firmware de navegación y las herramientas de PC andan. El robot navega en modo `REMOTO` con la política `f82d285c` (E3/H1 s0), sin reentrenar.
+- **Ensayos en la arena real.** Sin obstáculos y con una caja, llegó en las 23 corridas, sin ningún contacto. Con dos cajas llegó en 7 de 10, y sin contacto en 3. Resultados y lo que se aprendió en la [sección 12.7](#127-resultados-en-la-arena-real-812); el reporte del día es `informe/reporte_2026-12-08.md`.
+
 ## Revisión 4: firmware con WiFi, OTA y política intercambiable
 
 7/12/2026. Esta revisión completa el firmware y las herramientas de PC ([sección 13](#13-firmware-y-herramientas-de-pc)). No cambia la simulación ni la formulación del problema.
@@ -872,7 +876,10 @@ La materia pide medir el tiempo entre la entrada de sensores y la acción [C01 p
 - **Ensayos.** 30 por política (3 × 10). Se anotan batería, hora, luz y observaciones.
 - **Árbitro automático.** La PC decide el resultado con la cámara cenital:
   - Éxito: el robot declara la llegada y la cámara mide 0,12 m o menos. **Cambio del 8/12/2026:** el árbitro usa 0,15 m, el mismo umbral que el éxito en simulación (`episodio.d_exito_m`, tabla de la sección 5.3), para que el éxito real y el simulado se cuenten igual. El robot sigue declarando la llegada a 0,12 m.
-  - Colisión: paragolpes activo (H1), o un avance en el que el robot se movió menos del 30 % del paso nominal. Los roces que no frenan al robot los anota quien opera, con el video como respaldo.
+  - Colisión: paragolpes activo (H1), o un avance en el que el robot se movió menos del 30 % del paso nominal. Los roces que no frenan al robot los anota quien opera, con el video como respaldo. **Cambio del 8/12/2026, en la serie de dos cajas:**
+    - **Contactos.** Se usa la regla del entrenamiento de H1: los contactos sueltos no terminan el episodio, y se cuentan aparte la llegada y la llegada sin contacto.
+    - **Pasos bloqueados.** Un giro que gira menos del 30 % de lo pedido también cuenta como contacto, igual que un avance corto.
+    - **Atascado.** Con más de 5 pasos seguidos con contacto, la PC para al robot y el resultado es colisión.
   - Tiempo agotado: 150 pasos.
 - **Control del árbitro.** En 6 de los 30 ensayos, elegidos de antemano, se mide además con cinta la distancia final. Si difiere de la cámara en más de 2 cm, se recalibra la cámara y se repite la tanda.
 - **Registro.** Telemetría completa por paso, la pose de cada cuadro y el video cenital de cada ensayo.
@@ -889,6 +896,26 @@ Las tres disposiciones reales existen también como mapas del simulador. La note
 - repetición en simulación: se alimenta el simulador con las acciones reales de un ensayo y se comparan, paso a paso, la trayectoria y las lecturas del sonar. Si divergen rápido, el modelo de movimiento o el del sonar está mal.
 
 Con eso se ajustan los rangos, se reentrena y se repite. Cada vuelta del lazo es una corrida nueva con su identificador.
+
+### 12.7 Resultados en la arena real (8/12)
+
+Primera vuelta del lazo, con la política de la simulación sin reentrenar: E3/H1 s0, en `REMOTO`. Las primitivas del robot se calibraron con la cámara para que coincidieran con las del simulador. En vez de las disposiciones B y C, después de la A se corrieron series de dificultad creciente. Detalle: `sim2real/reales/LEEME.md` e `informe/reporte_2026-12-08.md`.
+
+| Serie | Llegadas | Sin ningún contacto | En simulación |
+| --- | --- | --- | --- |
+| A: arena vacía | 8 de 8 | 8 de 8 | 99,7 % |
+| Objetivo con el ID 5, sin obstáculos | 5 de 5 | 5 de 5 | — |
+| Una caja en el camino | 10 de 10 | 10 de 10 | — |
+| Dos cajas en el camino | 7 de 10 [40; 89] | 3 de 10 [11; 60] | B, tres cajas: 99,5 % y 78,5 % |
+
+Los intervalos son de Wilson al 95 %. En todos los episodios, el recálculo en la PC coincidió con el robot (logits con diferencias de 1e-6 o menos).
+
+**Lo que se aprendió.** Con dos cajas, tres supuestos del simulador no se cumplen:
+- **El sonar ve las esquinas.** El real no las ve en diagonal: una cara lisa refleja como un espejo, y desde la diagonal de una esquina ninguna cara queda de frente. Pasó en el 5,2 % de los pasos con dos cajas, contra el 0,7 % con una, y así empezaron 3 de los choques.
+- **El robot es un círculo y los giros no chocan.** El chasis real se traba de costado contra una caja, y la política repite el mismo giro. Las tres fallas terminaron así.
+- **El paragolpes detecta de costado.** Los finales de carrera reales no detectan los roces de costado.
+
+La próxima vuelta del lazo: correr en simulación las disposiciones reales; sumar al simulador el sonar especular, el chasis con choques en los giros y el paragolpes solo adelante; corregir la posición del sonar (11 cm, no 8) y el desvío de los avances; reentrenar y repetir la serie de dos cajas.
 
 ---
 
@@ -1168,7 +1195,7 @@ Los hitos se numeran M0 a M7 para no confundirlos con los niveles de hardware H0
 | M2 · Experimentos | 27/11 | E1, E2 y E3 completos; curvas y tablas | Corrida `FULL` reproducible, con manifiesto |
 | M3 · Robot armado | 27/11 | Motores, sonar, localizador cenital y telemetría funcionando | El robot ejecuta las cinco primitivas y recibe su pose de la PC |
 | M4 · Corte | 30/11 (G2) | Identificación del sistema hecha, o decisión de entregar solo simulación | Ver la regla de corte |
-| M5 · PC en el lazo | 4/12 | Política reentrenada con lo medido, navegando en modo `REMOTO` | Llega al objetivo en arena vacía, 8 de 10 |
+| M5 · PC en el lazo | 4/12 | Política reentrenada con lo medido, navegando en modo `REMOTO` | Llega al objetivo en arena vacía, 8 de 10. **Cumplido el 8/12/2026:** 8 de 8, con la política sin reentrenar y las primitivas calibradas ([sección 12.7](#127-resultados-en-la-arena-real-812)) |
 | M6 · Red a bordo | 7/12 (G3) | Autoprueba en verde; ensayos reales completos | 30 ensayos registrados de la política final |
 | M7 · Informe | 11/12 | PDF con resultados, comparación sim-real y dificultades | Cumple la consigna |
 | Entrega | 13/12 | PDF en el campus y repositorio | — |
@@ -1226,25 +1253,25 @@ desafio_robot/
 
 | # | Complicación | Prob. | Impacto | Mitigación | Plan B |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Un solo sonar no ve superficies oblicuas, cantos ni lo que queda al costado del camino | Alta | Alto | La máscara exige mirar a ±30° antes de avanzar; obstáculos anchos y de caras planas; ensayo S5 | Arena con obstáculos elegidos; paragolpes |
+| 1 | Un solo sonar no ve superficies oblicuas, cantos ni lo que queda al costado del camino | Alta | Alto | La máscara exige mirar a ±30° antes de avanzar; obstáculos anchos y de caras planas; ensayo S5. **Confirmado el 8/12/2026:** las esquinas vistas en diagonal no devuelven eco, y el simulador sí las ve. Fue el 5,2 % de los pasos con dos cajas, y así empezaron 3 choques ([sección 12.7](#127-resultados-en-la-arena-real-812)) | Arena con obstáculos elegidos; paragolpes |
 | 2 | Girar para mirar hace los episodios lentos: en la ruta de prueba del simulador de juguete, la mitad de los pasos fueron giros para mirar | Alta | Medio | Avance largo en espacio libre; costo de tiempo en la recompensa; E3 lo mide contra el servo | Memoria que vence más tarde (E5); aceptarlo y reportarlo |
 | 3 | No hay una cámara apta para ir sobre la arena (por ejemplo, la única es un módulo del ESP32-S3) | Media | Alto | Resolverlo esta semana: es la pregunta 1. **Resuelto el 7/12/2026:** Logitech StreamCam, setup A | Teléfono como webcam; webcam USB |
 | 4 | Paralaje: el marcador del robot está a unos 10 cm del piso y el del objetivo en el piso | Alta | Medio | Corrección con la altura medida del marcador; ensayo S7. En el setup A (inclinada) llega a 10 cm y se corrige con el modelo de la cámara ([sección 5.4](#54-montajes-de-la-cámara)) | Cámara más alta y más centrada: otro setup |
 | 5 | Luz, reflejos o desenfoque: la cámara no detecta el marcador | Media | Medio | Marcadores grandes y mate; exposición fija y corta; el robot espera otro cuadro; pasos sin pose en la aleatorización | Luz difusa propia; marcador más grande |
 | 6 | Un obstáculo alto tapa el marcador del robot | Media | Medio | Obstáculos apenas más altos que el sonar; cámara centrada | Marcador sobre un soporte más alto, con su altura en el config |
 | 7 | El robot y el árbitro usan la misma cámara: un error de calibración no se nota en los resultados | Media | Alto | Ensayo S7 contra cinta; control con cinta en 6 de cada 30 ensayos; homografía por sesión, con hash | Medir todos los ensayos con cinta |
-| 8 | El robot depende de la PC y del WiFi en cada paso | Media | Medio | Pedido y respuesta con reintentos; el robot espera quieto; parada a los 5 pasos sin pose | Red dedicada: un router aparte o el punto de acceso del propio ESP32 |
+| 8 | El robot depende de la PC y del WiFi en cada paso | Media | Medio | Pedido y respuesta con reintentos; el robot espera quieto; parada a los 5 pasos sin pose. **8/12/2026:** una pausa de 134 s por WiFi, con RSSI −68 dBm, que se reanudó a mano. El episodio siguió | Red dedicada: un router aparte o el punto de acceso del propio ESP32 |
 | 9 | Sin sensores de contacto, el robot no detecta un choque | Alta | Medio | Márgenes de la máscara; el árbitro detecta el avance que no avanza; video | Microswitches (H1) |
 | 10 | Los pasos no salen iguales: zona muerta, batería, piso | Alta | Medio | Primitivas medidas con la cámara; aleatorización; rampa de arranque; registrar la tensión de batería | Compensar el PWM con la tensión medida; recalibrar por sesión |
 | 11 | Los giros cortos (15°) son poco repetibles por la zona muerta de los motores | Media | Bajo | El ensayo S3 mide 15°, 30° y 45°; el giro siguiente corrige | Duración mínima de giro; alinear a la grilla al inicio del episodio |
 | 12 | La rueda loca desvía el primer avance después de un giro | Alta | Medio | Ensayo S2; el simulador lo modela; la acción previa está en la observación | Rueda loca de bolilla |
-| 13 | El círculo de barrido de un chasis largo es grande: huecos por los que no pasa, o giros que rozan | Media | Medio | Medir el círculo; huecos de la arena más anchos que el diámetro más un margen | Recortar el chasis o mover el eje hacia el centro |
+| 13 | El círculo de barrido de un chasis largo es grande: huecos por los que no pasa, o giros que rozan | Media | Medio | Medir el círculo; huecos de la arena más anchos que el diámetro más un margen. **Confirmado el 8/12/2026:** el chasis se traba de costado contra una caja al girar, y el simulador no lo modela. La PC para al robot si queda atascado | Recortar el chasis o mover el eje hacia el centro |
 | 14 | WiFi y motores juntos: caídas de tensión y reinicios | Media | Alto | Ramas separadas, capacitor, masa común, rampa de arranque | Batería aparte para la lógica |
 | 15 | Eco de 5 V directo a un pin del ESP32 | — | Alto | Divisor resistivo desde el primer día | Módulo de 3,3 V |
 | 16 | Error en el simulador en lote que la política aprende a explotar | Media | Alto | Simulador de referencia, invariantes, inspección visual, línea de base heurística | Plan B1 con simulador en numpy |
 | 17 | La integración del entorno propio con MaskablePPO no funciona como espero | Media | Medio | Probarla el primer día con un entorno mínimo | Planes B1 o B2 |
 | 18 | La máscara hace casi todo el trabajo y el aprendizaje aporta poco | Media | Bajo | La línea de base de máscara con política aleatoria lo mide; es un resultado válido | Reportarlo tal cual |
-| 19 | La política oscila entre girar a un lado y al otro | Media | Medio | Acción previa en la observación; ventana de alineación de medio giro; costo de tiempo | Regla que impida deshacer el giro anterior |
+| 19 | La política oscila entre girar a un lado y al otro | Media | Medio | Acción previa en la observación; ventana de alineación de medio giro; costo de tiempo. **Visto el 8/12/2026:** frente a dos cajas en línea alternó giros durante 100 a 110 pasos | Regla que impida deshacer el giro anterior |
 | 20 | La recompensa moldeada produce conductas no deseadas, como rondar cerca del objetivo | Media | Medio | Progreso como diferencia de potencial; costo por tiempo; métricas sin moldeado | Simplificar a progreso + llegada + colisión |
 | 21 | La brecha sim-real es grande aunque la simulación dé bien | Alta | Alto | Lazo de la [sección 12](#12-sim2real); PC en el lazo; repetición en simulación para ubicar la causa | Reportar la brecha y su análisis; es un resultado legítimo según el docente [S4 02:07:40] |
 | 22 | Resultados no idénticos entre corridas en GPU | Alta | Bajo | Criterio estadístico declarado; nivel 2 en CPU | — |
@@ -1332,6 +1359,15 @@ El docente pidió validar el desafío por correo antes de avanzar [S1 00:20:29] 
 ---
 
 ## 18. Próximos pasos y preguntas abiertas
+
+**Al 8/12/2026**, después de los ensayos reales ([sección 12.7](#127-resultados-en-la-arena-real-812)):
+
+1. Correr en simulación las 10 disposiciones reales de dos cajas (`sim2real/reales/2026-12-08_dos_cajas.csv`) con la política actual, para separar la dificultad de la disposición de la brecha del modelo.
+2. Sumar al simulador el sonar especular: una cara devuelve eco solo si el pie de la perpendicular desde el sonar cae sobre ella, a 50° o menos del eje.
+3. Sumar al simulador el chasis real, con choques en los giros, y el paragolpes solo adelante.
+4. Corregir la posición del sonar (11 cm del eje) y el desvío de los avances, que es hacia los dos lados.
+5. Reentrenar E3/H1 y repetir la serie de dos cajas.
+6. Escribir el informe (M7) con estos resultados.
 
 **Al 7/12/2026** (revisión 4):
 
