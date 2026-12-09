@@ -104,3 +104,53 @@ En todos:
 
 - **Primero mira alrededor.** Aun con el objetivo de frente (#5), la política gira primero hacia los costados y después avanza. Lo mismo se ve en los pares de la disposición A.
 - **Llegadas de costado.** En los episodios 1 y 4, el robot quedó a 14–16 cm del objetivo con un ángulo grande. Con ese ángulo, la máscara solo deja girar. Después de alinearse eligió el avance largo (24 cm), que lo llevó al otro lado del objetivo; terminó igual a 12 cm o menos, pero con 5 o 6 pasos de más. Falta ver si en simulación pasa con la misma frecuencia.
+
+## 8/12/2026: una caja
+
+Diez corridas con una caja entre el robot y el objetivo (ID 5), en una posición distinta en casi todas. **Llegó en las 10, sin ningún choque.**
+
+Detalle por episodio: `2026-12-08_una_caja.csv`. GIF: `../../gifs_1_obstaculos/`. Como en la serie anterior, los números de los GIF van al revés: `episodio10.gif` es la corrida 1 y `episodio1.gif`, la 10. El CSV tiene la correspondencia en la columna `gif`.
+
+### Condiciones
+
+- **Robot, política y firmware.** Los mismos que en las series sin obstáculos.
+- **La caja.** Tiene la tapa blanca, 22 × 12,5 cm de base y unos 9 cm de alto, más que el sonar: la vio en todas las corridas. Está dentro de los tamaños del entrenamiento: lados de 10 a 30 cm.
+- **Medición de la caja.** El marcador que se le pegó arriba (ID 6) salió impreso de unos 3,5 cm en lugar de 8, y la cámara no lo lee. Por eso la caja se midió así:
+  - **Corridas 1 y 2:** con una foto, antes de empezar. La posición se cargó fija en el servidor.
+  - **Corridas 3 a 5:** la caja se movió entre corridas y el servidor siguió usando la posición de la corrida 1. Se midió después con el video de cada episodio. El registro guarda las dos posiciones: `obstaculo`, la real, y `obstaculo_cargado`, la que usó el servidor.
+  - **Desde la corrida 6:** el servidor la mide sola al iniciar cada episodio, por la tapa blanca (`localizador.caja_blanca`), con la altura conocida. Contra la foto, la medición difiere 1 cm o menos.
+- **Reglas.** Antes de cada corrida se controlaron:
+  - las del banco de mapas: el objetivo a 30 cm o más de las paredes y de la caja, el inicio a 17 cm o más, y 40 cm o más entre los dos;
+  - que la caja quedara en el camino: a 15 cm o menos de la recta entre el inicio y el objetivo. En 8 de las 10 corridas quedó a 4 cm o menos; en la 5, a 11 cm, y en la 6, a 14 cm.
+  - **Pasos angostos.** Al principio también se pedía que cada paso entre la caja y una pared fuera cerrado o de 27 cm o más, como en la disposición B. Pero el entrenamiento sí tiene pasos angostos: solo exige que exista algún camino. Por eso esa regla quedó como aviso. Dos corridas tuvieron un paso más angosto: la 5, de 23 cm, y la 7, de 26 cm.
+- **Arbitraje.** El primer contacto del paragolpes termina el episodio como choque. No hubo ninguno.
+
+### Resultados
+
+| # | Inicio (m, rumbo) | Objetivo (m) | Caja: centro (m), giro | Caja a la recta | Pasos | Distancia final |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | (0,26; 0,62), 1° | (1,24; 0,65) | (0,75; 0,63), 90° | 0 cm | 19 | 7,4 cm |
+| 2 | (1,15; 0,64), 182° | (0,34; 0,61) | (0,75; 0,63), 90° | 0 cm | 64 | 4,0 cm |
+| 3 | (1,22; 0,22), 134° | (0,39; 0,88) | (0,89; 0,52), 54° | 0 cm | 34 | 7,7 cm |
+| 4 | (0,35; 0,42), 180° | (1,17; 0,41) | (0,71; 0,42), −88° | 0 cm | 48 | 10,2 cm |
+| 5 | (1,23; 0,94), 173° | (0,38; 0,33) | (0,79; 0,92), −90° | 11 cm | 14 | 11,1 cm |
+| 6 | (1,19; 0,91), 271° | (0,38; 0,33) | (1,16; 0,57), 0° | 14 cm | 21 | 10,2 cm |
+| 7 | (0,25; 0,27), 31° | (1,00; 0,76) | (0,69; 0,38), −51° | 3 cm | 11 | 8,2 cm |
+| 8 | (0,26; 0,29), 39° | (1,00; 0,76) | (0,56; 0,64), −47° | 2 cm | 14 | 8,4 cm |
+| 9 | (0,28; 0,77), 177° | (1,00; 0,76) | (0,59; 0,78), −87° | 0 cm | 32 | 6,7 cm |
+| 10 | (0,34; 0,89), 90° | (1,23; 0,38) | (0,77; 0,83), −89° | 4 cm | 21 | 11,1 cm |
+
+En todas:
+- el recálculo en la PC coincide con el robot;
+- la pose del último paso y la final difieren 0,1 cm o menos.
+
+El giro de la caja es la dirección de su lado largo.
+
+**Un intento anulado (corrida 6, episodio 1796775387).** El robot pidió la pose inicial y la PC no la contestó, así que terminó en el paso 0 sin moverse. El servidor tampoco recibió el fin del episodio. La causa no se confirmó. Lo más probable es que el hilo de recepción UDP del servidor (`enlace._rx`) haya terminado por un error de red, que entonces cortaba la recepción sin avisar. Ahora avisa y sigue, y el comando `hilos` del servidor muestra en qué está cada hilo. La misma disposición se repitió y llegó. El intento queda en el CSV como `anulado`.
+
+### Lo que se vio
+
+- **Giros alternados frente a la caja.** Cuando el robot queda de frente a la caja y muy cerca (sonar a 4–7 cm), la máscara no deja avanzar. Si gira 30°, el sonar ve libre, y la política vuelve a girar hacia el objetivo, que está detrás de la caja. Así alterna giros durante muchos pasos: unos 45 en la corrida 2 y 11 en la 9. Siempre terminó saliendo con un avance largo hacia un costado. Falta ver si en simulación pasa lo mismo con la misma caja.
+- **Rodeos.** Rodeó la caja por los dos lados, según la disposición. Nunca la tocó.
+- **Pasarse del objetivo.** Igual que en la serie anterior, en la corrida 4 quedó a 12 cm sin declarar la llegada, y el avance largo siguiente lo pasó del objetivo: 14 pasos de más.
+- **El sonar contra la caja.** En las corridas 1 y 2, el sonar midió las caras de la caja donde las ubicó la cámara, con 1–2 cm de diferencia. En la 4, lo que parecía un eco sin explicación era la caja, que se había movido.

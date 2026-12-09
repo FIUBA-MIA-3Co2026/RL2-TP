@@ -1,0 +1,12 @@
+n,episodio,hora,inicio_x,inicio_y,rumbo_deg,objetivo_x,objetivo_y,distancia_inicial_m,caja_medida,caja_x,caja_y,caja_giro_deg,caja_largo_m,caja_ancho_m,caja_alto_m,caja_a_la_recta_m,inicio_a_caja_m,objetivo_a_caja_m,paso_mas_angosto_m,resultado_arbitro,motivo_robot,pasos,d_camara_m,salto_pose_final_m,recalculo_ok,gif
+1,1796774342,175902,0.262,0.62,0.8,1.236,0.647,0.975,foto,0.754,0.628,90.0,0.225,0.12,0.09,0.0,0.432,0.422,0.516,exito,LLEGADA,19,0.074,0.001,1,gifs_1_obstaculos/episodio10.gif
+2,1796774616,180336,1.151,0.642,181.9,0.342,0.609,0.81,foto,0.754,0.628,90.0,0.225,0.12,0.09,0.0,0.337,0.352,0.516,exito,LLEGADA,64,0.04,0.0,1,gifs_1_obstaculos/episodio9.gif
+3,1796774750,180550,1.222,0.225,134.2,0.389,0.878,1.058,video,0.892,0.522,53.5,0.231,0.127,0.09,0.0,0.378,0.552,0.391,exito,LLEGADA,34,0.077,0.001,1,gifs_1_obstaculos/episodio8.gif
+4,1796774861,180741,0.349,0.417,180.5,1.167,0.41,0.818,video,0.707,0.422,-88.4,0.222,0.125,0.09,0.0,0.295,0.397,0.309,exito,LLEGADA,48,0.102,0.0,1,gifs_1_obstaculos/episodio7.gif
+5,1796775147,181227,1.229,0.941,173.3,0.385,0.333,1.041,video,0.788,0.915,-89.5,0.22,0.123,0.09,0.111,0.379,0.584,0.234,exito,LLEGADA,14,0.111,0.001,1,gifs_1_obstaculos/episodio6.gif
+6,1796775387,181627,,,,0.384,0.333,,automática,1.16,0.568,0.0,0.221,0.126,0.09,,,0.688,0.31,anulado,SIN_POSE_INICIAL,0,,,,
+6,1796775638,182038,1.193,0.908,270.9,0.384,0.333,0.992,automática,1.161,0.568,0.0,0.221,0.126,0.09,0.143,0.276,0.688,0.309,exito,LLEGADA,21,0.102,0.0,1,gifs_1_obstaculos/episodio5.gif
+7,1796775764,182244,0.247,0.265,31.3,1.004,0.763,0.906,automática,0.694,0.384,-51.2,0.224,0.132,0.09,0.028,0.365,0.413,0.255,exito,LLEGADA,11,0.082,0.001,1,gifs_1_obstaculos/episodio4.gif
+8,1796775818,182338,0.257,0.285,39.1,1.003,0.763,0.886,automática,0.556,0.642,-46.7,0.225,0.132,0.09,0.017,0.396,0.358,0.431,exito,LLEGADA,14,0.084,0.001,1,gifs_1_obstaculos/episodio3.gif
+9,1796775874,182434,0.283,0.771,177.3,1.003,0.762,0.72,automática,0.593,0.782,-87.3,0.222,0.125,0.09,0.0,0.248,0.346,0.364,exito,LLEGADA,32,0.067,0.0,1,gifs_1_obstaculos/episodio2.gif
+10,1796775977,182617,0.338,0.888,90.0,1.23,0.38,1.026,automática,0.772,0.832,-89.3,0.223,0.125,0.09,0.038,0.37,0.522,0.315,exito,LLEGADA,21,0.111,0.001,1,gifs_1_obstaculos/episodio1.gif

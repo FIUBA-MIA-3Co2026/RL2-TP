@@ -98,6 +98,7 @@ class Enlace:
         self.al_estado = None           # (campos, estado_anterior)
         self.al_aviso = print
         self._q_pose = queue.Queue()
+        self.recibidos = {}  # datagramas recibidos por IP de origen (diagnóstico: comando `hilos` del servidor)
         self._q_dec = queue.Queue()
 
     # --- envío ---
@@ -182,8 +183,15 @@ class Enlace:
                 datos, (ip, _) = self.sock.recvfrom(2048)
             except (socket.timeout, ConnectionResetError):
                 continue
-            except OSError:
-                break
+            except OSError as ex:
+                if not self._vivo:
+                    break
+                # Antes cortaba la recepción sin avisar: el 8/12 el robot se quedó sin pose inicial y el servidor no se
+                # enteró del fin del episodio. Se avisa y se sigue.
+                self.al_aviso(f"[enlace] error recibiendo: {ex!r}")
+                time.sleep(0.05)
+                continue
+            self.recibidos[ip] = self.recibidos.get(ip, 0) + 1
             if ip != self.ip:
                 continue
             m = P.leer(datos)
@@ -237,7 +245,11 @@ class Enlace:
             except queue.Empty:
                 continue
             c = self._ultimo(self._q_pose, c)
-            r = self.al_pedido_pose(c["episodio"], c["paso"], c["intento"]) if self.al_pedido_pose else None
+            try:
+                r = self.al_pedido_pose(c["episodio"], c["paso"], c["intento"]) if self.al_pedido_pose else None
+            except Exception as ex:  # sin esto, un error mataba el hilo y el robot se quedaba sin poses
+                self.al_aviso(f"[enlace] error armando la pose: {ex!r}")
+                r = None
             campos = {"episodio": c["episodio"], "paso": c["paso"], "detectado": 0}
             if r:
                 campos.update(r)

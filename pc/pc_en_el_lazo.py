@@ -42,6 +42,10 @@ AYUDA = """Comandos:
   r                    reanudar (sale de PAUSA)
   o | o x,y            medir el objetivo (ID 5) con la cámara, o fijarlo a mano (metros, marco de la arena)
   c                    recalibrar la cámara con los marcadores de las esquinas
+  ob | ob L,A,H | ob no medir la caja (ID 6 arriba); con medidas en metros, fijarlas antes; no: sin caja
+  ob fija x,y,grados,L,A,H   una caja medida aparte, sin marcador (metros; grados: dirección del largo)
+  ob blanca [alto]     una caja de tapa blanca, sin marcador: se mide sola en cada episodio (alto en metros)
+  revisar              medir objetivo, caja y robot, y controlar las reglas del banco de mapas
   pose                 pedir una pose ahora
   e                    estado del robot
   av | al | re | gi [grados] | gd [grados]   primitiva suelta (con medición después)
@@ -53,6 +57,67 @@ AYUDA = """Comandos:
 
 def grados(r):
     return float(np.degrees(r))
+
+
+def revisar_disposicion(ancho, alto, robot, objetivo, caja=None):
+    """Las reglas del banco de mapas (sim2real/LEEME.md): el objetivo a 30 cm o más de todo, el inicio (eje del robot)
+    a 17 cm o más y 40 cm o más entre los dos. Además avisa (sin rechazar) si un paso entre la caja y una pared mide
+    entre 2 y 27 cm: la disposición B los evitaba, pero el entrenamiento los tiene, porque solo pide que haya algún
+    camino libre. Devuelve (líneas, problemas)."""
+    def a_paredes(x, y):
+        return min(x, ancho - x, y, alto - y)
+
+    def a_caja(x, y):
+        c, g = caja["centro"], caja["giro_rad"]
+        dx, dy = x - c[0], y - c[1]
+        lx, ly = dx * np.cos(g) + dy * np.sin(g), -dx * np.sin(g) + dy * np.cos(g)
+        return float(np.hypot(max(abs(lx) - caja["largo"] / 2, 0), max(abs(ly) - caja["ancho"] / 2, 0)))
+
+    lineas, mal = [], []
+    if caja is not None:
+        e = np.array(caja["esquinas"])
+        pasos = {"la pared de los ID 0 y 3": e[:, 0].min(), "la pared de los ID 1 y 2": ancho - e[:, 0].max(),
+                 "la pared cercana": e[:, 1].min(), "la pared del fondo": alto - e[:, 1].max()}
+        lineas.append(f"caja: centro ({caja['centro'][0]:.2f}; {caja['centro'][1]:.2f}), giro {grados(caja['giro_rad']):+.0f}°; "
+                      "pasos: " + ", ".join(f"{100 * g:.0f} cm a {k}" for k, g in pasos.items()))
+        for k, g in pasos.items():
+            if g < -0.01:
+                mal.append(f"la caja se sale de la arena por {k}")
+            elif 0.02 < g < 0.27:
+                lineas.append(f"aviso: paso de {100 * g:.0f} cm entre la caja y {k} (más angosto que 27 cm; "
+                              "el entrenamiento los tiene)")
+    if objetivo is not None:
+        dp, dc = a_paredes(*objetivo), (a_caja(*objetivo) if caja is not None else None)
+        lineas.append(f"objetivo ({objetivo[0]:.2f}; {objetivo[1]:.2f}): {100 * dp:.0f} cm a las paredes"
+                      + (f", {100 * dc:.0f} cm a la caja" if dc is not None else ""))
+        if dp < 0.30:
+            mal.append(f"objetivo a {100 * dp:.0f} cm de una pared (mínimo 30)")
+        if dc is not None and dc < 0.30:
+            mal.append(f"objetivo a {100 * dc:.0f} cm de la caja (mínimo 30)")
+    else:
+        mal.append("no hay objetivo")
+    if robot is not None:
+        x, y = robot[:2]
+        dp, dc = a_paredes(x, y), (a_caja(x, y) if caja is not None else None)
+        lineas.append(f"robot ({x:.2f}; {y:.2f}; {grados(robot[2]):+.0f}°): {100 * dp:.0f} cm a las paredes"
+                      + (f", {100 * dc:.0f} cm a la caja" if dc is not None else ""))
+        if dp < 0.17:
+            mal.append(f"robot a {100 * dp:.0f} cm de una pared (mínimo 17)")
+        if dc is not None and dc < 0.17:
+            mal.append(f"robot a {100 * dc:.0f} cm de la caja (mínimo 17)")
+        if objetivo is not None:
+            d = float(np.hypot(objetivo[0] - x, objetivo[1] - y))
+            lineas.append(f"del robot al objetivo: {100 * d:.0f} cm")
+            if caja is not None:
+                k = np.linspace(0, 1, max(2, int(d / 0.005)))
+                dl = min(a_caja(x + t * (objetivo[0] - x), y + t * (objetivo[1] - y)) for t in k)
+                lineas.append(f"la caja está a {100 * dl:.0f} cm de la recta entre el robot y el objetivo"
+                              + (" (en el camino)" if dl <= 0.15 else " (fuera del camino: más de 15 cm)"))
+            if d < 0.40:
+                mal.append(f"robot a {100 * d:.0f} cm del objetivo (mínimo 40)")
+    else:
+        mal.append("no veo el robot")
+    return lineas, mal
 
 
 def texto_mascara(bits):
@@ -82,6 +147,9 @@ class Servidor:
         self.fin = threading.Event()
         self.t_ultimo_paso = 0.0
         self.eventos = []  # (perf_counter, {paso, accion, d} o {paso, x, y}) del episodio, para el GIF
+        self.obstaculo = None  # la caja medida con su marcador (localizador.medir_obstaculo)
+        self.caja_fija = None  # o una caja medida aparte (comando ob fija), sin marcador
+        self.alto_caja_blanca = None  # o una caja de tapa blanca que se mide sola (comando ob blanca)
         self.politica = None
         self.paq_robot = self.ruta_paq = None
         self.loc = None
@@ -236,6 +304,9 @@ class Servidor:
             return print("  No se puede: no hay objetivo (`o` o `o x,y`).")
         if not self.a.sin_camara and not self.a.objetivo:
             self.medir_objetivo()
+        if self.a.obstaculo and self.cam:
+            if self.medir_obstaculo() is None:
+                return print("  No se puede: no veo la caja.")
         if self.cam:
             cola = self.cam.cola_ms()
             if cola is None or cola > COLA_MAX_MS:
@@ -247,7 +318,8 @@ class Servidor:
                 "politica_pc": self.politica.nombre if self.politica else None, "robot_ip": self.ip,
                 "anuncio": self.enl.anuncio, "disposicion": self.a.disposicion, "ensayo": self.a.ensayo,
                 "localizador": getattr(self.loc, "informe", None) or getattr(self.loc.geo, "informe", None),
-                "contacto_termina": self.a.contacto_termina, "d_exito": self.a.d_exito}
+                "contacto_termina": self.a.contacto_termina, "d_exito": self.a.d_exito,
+                "obstaculo": self.obstaculo if self.a.obstaculo else None}
         carpeta = self.reg.empezar(ep, self.objetivo, meta)
         self.eventos = []
         if self.cam:
@@ -292,8 +364,10 @@ class Servidor:
         if self.cam and carpeta is not None:
             titulo = f"ep {ep}" + (f"  disp. {self.a.disposicion}" if self.a.disposicion else "") + (
                 f"  objetivo ({self.objetivo[0]:.2f}; {self.objetivo[1]:.2f})" if self.objetivo else "")
+            caja = self.obstaculo if self.a.obstaculo else None
             threading.Thread(target=self.armar_gif, daemon=True, name="gif",
-                             args=(carpeta, self.cam.dejar_de_grabar(), list(self.eventos), self.objetivo, titulo)).start()
+                             args=(carpeta, self.cam.dejar_de_grabar(), list(self.eventos), self.objetivo, titulo,
+                                   caja)).start()
         self.ep_actual = None
         d = f"{arb['d_camara'] * 100:.1f} cm" if arb["d_camara"] is not None else "-"
         print(f"== {arb['resultado'].upper()}: {arb['detalle']} | el robot terminó por {arb['motivo_robot']} en "
@@ -309,18 +383,51 @@ class Servidor:
                 "  ATENCIÓN: con el robot quieto deberían coincidir; ¿poses atrasadas? Revisar antes de contarlo."
                 if salto > SALTO_MAX_M else ""))
 
-    def armar_gif(self, carpeta, cuadros, eventos, objetivo, titulo):
+    def armar_gif(self, carpeta, cuadros, eventos, objetivo, titulo, caja=None):
         """En segundo plano: guarda el video del episodio y arma episodio.gif en su carpeta (ignorada por git)."""
         try:
             import video
             obj = list(objetivo) if objetivo else None
-            video.guardar_crudo(carpeta, cuadros, eventos, obj, self.a.d_exito, titulo, self.loc.geo)
-            ruta = video.armar_gif(cuadros, carpeta / "episodio.gif", self.loc.geo, obj, self.a.d_exito, eventos, titulo)
+            cajas = [caja] if caja else []
+            video.guardar_crudo(carpeta, cuadros, eventos, obj, self.a.d_exito, titulo, self.loc.geo, cajas)
+            ruta = video.armar_gif(cuadros, carpeta / "episodio.gif", self.loc.geo, obj, self.a.d_exito, eventos, titulo,
+                                   cajas=cajas)
             if ruta is None:
                 return print("   GIF: no hubo cuadros de video")
             print(f"   GIF: {ruta.relative_to(AQUI.parent)} ({len(cuadros)} cuadros, {ruta.stat().st_size / 1e6:.1f} MB)")
         except Exception as ex:
             print(f"   GIF: no se pudo armar ({ex})")
+
+    def medir_obstaculo(self):
+        if self.alto_caja_blanca is not None and self.cam:
+            self.obstaculo = self.loc.medir_caja_blanca(self.alto_caja_blanca)
+            return self.obstaculo
+        if self.caja_fija is not None:
+            self.obstaculo = self.caja_fija
+            return self.obstaculo
+        if not self.a.obstaculo or not self.cam:
+            return None
+        largo, ancho, alto = self.a.obstaculo
+        self.obstaculo = self.loc.medir_obstaculo(largo, ancho, alto, self.a.id_obstaculo)
+        return self.obstaculo
+
+    def revisar(self):
+        if not self.cam:
+            return print("  sin cámara")
+        if not self.a.objetivo and not getattr(self.loc, "objetivo_fijo", False):
+            self.medir_objetivo()
+        caja = None
+        if self.a.obstaculo:
+            caja = self.medir_obstaculo()
+            if caja is None:
+                return print("  -> FUERA: no veo la caja")
+        r = self.loc.pedir_pose()
+        robot = (r["x"], r["y"], r["psi"]) if r["detectado"] else None
+        g = self.loc.geo.arena
+        lineas, mal = revisar_disposicion(g["ancho_m"], g["alto_m"], robot, self.objetivo, caja)
+        for l in lineas:
+            print("  " + l)
+        print("  -> " + ("FUERA: " + "; ".join(mal) if mal else "OK"))
 
     def primitiva(self, accion, grados_=0.0):
         self.responder(self.enl.comando(Cmd.PRIMITIVA, espera=5.0, modo=int(Modo.MANUAL), accion=accion,
@@ -348,11 +455,18 @@ class Servidor:
             return print(f"  {e['estado']} ({e['modo']}, {e['motivo']}), episodio {e['episodio']} paso {e['paso']}, "
                          f"pack {e['v_pack']:.2f} V, RSSI {e['rssi']} dBm, latido hace {e['ms_desde_latido']} ms, "
                          f"paquete {e['paquete'].get('id', '-')}")
+        if cmd == "hilos":
+            import traceback
+            nombres = {t.ident: t.name for t in threading.enumerate()}
+            for ident, marco in sys._current_frames().items():
+                pila = traceback.extract_stack(marco)[-4:]
+                print(f"  -- {nombres.get(ident, ident)}: " + " <- ".join(f"{f.name}:{f.lineno}" for f in reversed(pila)))
+            return print(f"  datagramas recibidos: {self.enl.recibidos}")
         if cmd == "latido":
             self.enl.latido_activo = arg.lower() not in ("no", "off", "0")
             return print(f"  latido {'activo' if self.enl.latido_activo else 'CORTADO'}")
         if en_episodio:
-            return print("  durante el episodio: solo p, r, e, latido")
+            return print("  durante el episodio: solo p, r, e, latido, hilos")
         if cmd == "o":
             if arg:
                 x, y = (float(v) for v in arg.replace(";", ",").split(","))
@@ -366,6 +480,34 @@ class Servidor:
         if cmd == "c":
             from localizador import imprimir_informe
             return imprimir_informe(self.loc.calibrar()) if self.cam else print("  sin cámara")
+        if cmd == "ob":
+            if arg == "no":
+                self.a.obstaculo, self.obstaculo, self.caja_fija, self.alto_caja_blanca = None, None, None, None
+                return print("  sin caja")
+            if arg.startswith("blanca"):
+                self.alto_caja_blanca = float(arg[6:].strip() or 0.09)
+                self.caja_fija = None
+                self.a.obstaculo = [None, None, self.alto_caja_blanca]
+            elif arg.startswith("fija"):
+                self.alto_caja_blanca = None
+                from localizador import caja
+                v = [float(t) for t in arg[4:].replace(";", ",").split(",")]
+                if len(v) != 6:
+                    return print("  ob fija x,y,grados,largo,ancho,alto (metros; grados: dirección del largo)")
+                self.caja_fija = caja(v[:2], np.radians(v[2]), *v[3:])
+                self.a.obstaculo = v[3:]
+            elif arg:
+                v = [float(t) for t in arg.replace(";", ",").split(",")]
+                if len(v) != 3:
+                    return print("  ob largo,ancho,alto (metros)")
+                self.a.obstaculo = v
+            caja = self.medir_obstaculo()
+            if caja is None:
+                return print("  sin --obstaculo" if not self.a.obstaculo else "  no veo la caja")
+            return print(f"  caja: centro ({caja['centro'][0]:.3f}; {caja['centro'][1]:.3f}), giro "
+                         f"{grados(caja['giro_rad']):+.1f}°, {100 * caja['largo']:.1f} × {100 * caja['ancho']:.1f} cm")
+        if cmd == "revisar":
+            return self.revisar()
         if cmd == "pose":
             r = self.loc.pedir_pose()
             cola = f", cola {r['cola_ms']:.0f} ms" if r.get("cola_ms") is not None else ""
@@ -441,6 +583,9 @@ def main():
     ap.add_argument("--pasos-max", type=int, default=0, help="0: los del paquete (150)")
     ap.add_argument("--d-exito", type=float, default=D_EXITO)
     ap.add_argument("--objetivo", type=lista_floats(2), help="x,y en metros (si no, el ID 5 con la cámara)")
+    ap.add_argument("--obstaculo", type=lista_floats(3),
+                    help="largo,ancho,alto de una caja con un marcador arriba (metros); se mide al iniciar cada episodio")
+    ap.add_argument("--id-obstaculo", type=int, default=6)
     ap.add_argument("--sin-camara", action="store_true")
     ap.add_argument("--pose-fija", type=lista_floats(3), help="con --sin-camara: x,y,grados")
     ap.add_argument("--camara", default="Logitech StreamCam")

@@ -2,6 +2,7 @@
 
 Encima del video dibuja:
 - el objetivo y el círculo de llegada del árbitro (d_exito) sobre el piso;
+- las cajas (obstáculos), con su base en el piso y su tapa;
 - el recorrido del robot con las poses que contestó la cámara;
 - el episodio, el paso, la acción elegida, la distancia al objetivo y el tiempo.
 
@@ -21,7 +22,7 @@ import numpy as np
 
 from protocolo import ACCIONES
 
-VERDE, CIAN, BLANCO, NEGRO = (60, 220, 60), (255, 230, 0), (255, 255, 255), (0, 0, 0)
+VERDE, CIAN, BLANCO, NEGRO, ROJO = (60, 220, 60), (255, 230, 0), (255, 255, 255), (0, 0, 0), (40, 40, 230)
 
 
 def proyectar(geo, P):
@@ -35,7 +36,8 @@ def _texto(img, txt, org, escala=0.5):
     cv2.putText(img, txt, org, cv2.FONT_HERSHEY_SIMPLEX, escala, BLANCO, 1, cv2.LINE_AA)
 
 
-def armar_gif(cuadros, destino, geo=None, objetivo=None, d_exito=0.15, eventos=(), titulo="", fps=10, ancho_gif=480):
+def armar_gif(cuadros, destino, geo=None, objetivo=None, d_exito=0.15, eventos=(), titulo="", fps=10, ancho_gif=480,
+              cajas=()):
     """cuadros: [(t, jpeg)] con t en time.perf_counter(). eventos: [(t, {...})] con las claves que haya de paso,
     accion, d (distancia al objetivo) y x, y (pose de la cámara). Devuelve la ruta del GIF, o None sin cuadros."""
     if not cuadros:
@@ -52,6 +54,13 @@ def armar_gif(cuadros, destino, geo=None, objetivo=None, d_exito=0.15, eventos=(
             P = np.column_stack([objetivo[0] + d_exito * np.cos(a), objetivo[1] + d_exito * np.sin(a), np.zeros_like(a)])
             circulo = (proyectar(geo, P) * esc).astype(np.int32)
             centro = tuple(int(v) for v in proyectar(geo, [[objetivo[0], objetivo[1], 0.0]])[0] * esc)
+    poligonos = []  # (base, tapa) de cada caja, en píxeles del GIF
+    if esc is not None:
+        for c in cajas:
+            e = np.array(c["esquinas"], float)
+            base = proyectar(geo, np.column_stack([e, np.zeros(4)])) * esc
+            tapa = proyectar(geo, np.column_stack([e, np.full(4, c["alto"])])) * esc
+            poligonos.append((base.astype(np.int32), tapa.astype(np.int32)))
     eventos = sorted(eventos, key=lambda e: e[0])
     ruta = []   # el recorrido en píxeles, en el orden de los eventos con pose
     if esc is not None:
@@ -75,6 +84,9 @@ def armar_gif(cuadros, destino, geo=None, objetivo=None, d_exito=0.15, eventos=(
         while k < len(eventos) and eventos[k][0] <= t:
             estado.update(eventos[k][1])
             k += 1
+        for base, tapa in poligonos:
+            cv2.polylines(img, [base], True, ROJO, 1, cv2.LINE_AA)
+            cv2.polylines(img, [tapa], True, ROJO, 2, cv2.LINE_AA)
         if circulo is not None:
             cv2.polylines(img, [circulo], True, VERDE, 1, cv2.LINE_AA)
             cv2.drawMarker(img, centro, VERDE, cv2.MARKER_CROSS, 10, 2)
@@ -100,14 +112,15 @@ def armar_gif(cuadros, destino, geo=None, objetivo=None, d_exito=0.15, eventos=(
     return destino
 
 
-def guardar_crudo(carpeta, cuadros, eventos, objetivo, d_exito, titulo, geo=None):
+def guardar_crudo(carpeta, cuadros, eventos, objetivo, d_exito, titulo, geo=None, cajas=()):
     """Guarda los cuadros, los eventos y la pose de la cámara en la carpeta del episodio, para rearmar el GIF."""
     carpeta = Path(carpeta)
     np.savez(carpeta / "video.npz", t=np.array([t for t, _ in cuadros]),
              jpeg=np.array([np.frombuffer(j, np.uint8) for _, j in cuadros], dtype=object))
     camara = {"R": geo.R.tolist(), "t": geo.t.tolist()} if geo is not None and geo.R is not None else None
     (carpeta / "eventos.json").write_text(json.dumps({"objetivo": objetivo, "d_exito": d_exito, "titulo": titulo,
-                                                      "camara": camara, "eventos": eventos}), encoding="utf-8")
+                                                      "camara": camara, "cajas": list(cajas), "eventos": eventos}),
+                                       encoding="utf-8")
 
 
 def main():
@@ -120,7 +133,7 @@ def main():
     if ev.get("camara"):
         geo.R, geo.t = np.array(ev["camara"]["R"]), np.array(ev["camara"]["t"])
     print(armar_gif(cuadros, carpeta / "episodio.gif", geo if geo.R is not None else None, ev["objetivo"],
-                    ev["d_exito"], [tuple(e) for e in ev["eventos"]], ev["titulo"]))
+                    ev["d_exito"], [tuple(e) for e in ev["eventos"]], ev["titulo"], cajas=ev.get("cajas", [])))
 
 
 if __name__ == "__main__":

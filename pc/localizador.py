@@ -74,6 +74,53 @@ def _local(lado):
     return np.array([[-h, h], [h, h], [h, -h], [-h, -h]])  # arriba-izq., arriba-der., abajo-der., abajo-izq.
 
 
+def caja(centro, giro_rad, largo, ancho, alto, id_marcador=None):
+    """Una caja en el marco de la arena: el largo va en la dirección giro_rad. Las esquinas son las de la base."""
+    c = np.asarray(centro, float)
+    u, v = np.array([np.cos(giro_rad), np.sin(giro_rad)]), np.array([-np.sin(giro_rad), np.cos(giro_rad)])
+    esq = np.array([c + sx * largo / 2 * u + sy * ancho / 2 * v for sx, sy in ((1, 1), (1, -1), (-1, -1), (-1, 1))])
+    return {"id": id_marcador, "centro": [float(c[0]), float(c[1])], "giro_rad": float(giro_rad), "largo": largo,
+            "ancho": ancho, "alto": alto, "esquinas": esq.tolist()}
+
+
+def caja_blanca(gris, geo, alto, tags=(), umbral=200, lados=(0.08, 0.32)):
+    """Una caja de tapa blanca, sin marcador legible: la mancha clara más grande, con forma de rectángulo, que no
+    contiene ningún marcador detectado (tags: {id: esquinas}) y cuya tapa, cortada con el plano a la altura `alto`,
+    tiene los lados entre `lados` y cae dentro de la arena. Devuelve caja(...) o None."""
+    m = (gris > umbral).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+    cnts, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    centros = [np.asarray(e, float).mean(axis=0) for e in tags.values()]
+    ancho_a, alto_a = geo.arena["ancho_m"], geo.arena["alto_m"]
+    mejor = None
+    for k in cnts:
+        area = cv2.contourArea(k)
+        if area < 2000:
+            continue
+        rect = cv2.minAreaRect(k)
+        if area / max(rect[1][0] * rect[1][1], 1) < 0.8:
+            continue
+        if any(cv2.pointPolygonTest(k, (float(c[0]), float(c[1])), False) >= 0 for c in centros):
+            continue
+        P = geo.al_plano(cv2.boxPoints(rect), alto)[:, :2]
+        l = sorted(np.linalg.norm(P[i] - P[(i + 1) % 4]) for i in range(4))
+        cen = P.mean(axis=0)
+        if not (lados[0] <= l[0] and l[3] <= lados[1]):
+            continue
+        if not (0.05 < cen[0] < ancho_a - 0.05 and 0.05 < cen[1] < alto_a - 0.05):
+            continue
+        if mejor is None or area > mejor[0]:
+            mejor = (area, P)
+    if mejor is None:
+        return None
+    P = mejor[1]
+    a, b = P[1] - P[0], P[2] - P[1]
+    largo_v, ancho_v = (a, b) if np.linalg.norm(a) >= np.linalg.norm(b) else (b, a)
+    giro = float(np.arctan2(largo_v[1], largo_v[0]))
+    giro = (giro + np.pi / 2) % np.pi - np.pi / 2   # la dirección del largo, entre -90° y 90°
+    return caja(P.mean(axis=0), giro, float(np.linalg.norm(largo_v)), float(np.linalg.norm(ancho_v)), alto)
+
+
 class Geometria:
     def __init__(self, arena=ARENA):
         arena = Path(arena)
@@ -444,6 +491,32 @@ class Localizador:
                 return None
             self.objetivo = tuple(float(c) for c in np.median(np.array(v), axis=0))
             return self.objetivo
+
+    def medir_obstaculo(self, largo, ancho, alto, id_marcador=6, n=5):
+        """Caja con un marcador arriba, centrado, con los bordes paralelos a los de la caja y el borde de arriba
+        (según OpenCV) a lo largo de la caja. Devuelve {centro, giro_rad, largo, ancho, alto, esquinas (4 × 2, en el
+        piso)} con la mediana de n cuadros, o None si no se ve el marcador."""
+        with self._lock:
+            c, a = [], []
+            for _, _, cuadro in self._cuadros(n):
+                d = detectar(self.det, cuadro, ids={id_marcador})
+                if id_marcador in d:
+                    P = self.geo.al_plano(d[id_marcador], alto)[:, :2]
+                    frente = (P[0] + P[1]) / 2 - (P[3] + P[2]) / 2
+                    c.append(P.mean(axis=0))
+                    a.append(np.arctan2(frente[1], frente[0]))
+            if not c:
+                return None
+        centro = np.median(np.array(c), axis=0)
+        giro = float(np.arctan2(np.median(np.sin(a)), np.median(np.cos(a))))
+        return caja(centro, giro, largo, ancho, alto, id_marcador)
+
+    def medir_caja_blanca(self, alto, n=5):
+        """La caja de tapa blanca (caja_blanca) en la mediana de n cuadros."""
+        with self._lock:
+            cs = [c for _, _, c in self._cuadros(n)]
+        g = np.median(np.array(cs), axis=0).astype(np.uint8)
+        return caja_blanca(g, self.geo, alto, detectar(self.det, g))
 
     def _buscar_robot(self, cuadro):
         if self.ultimo_px is not None:
