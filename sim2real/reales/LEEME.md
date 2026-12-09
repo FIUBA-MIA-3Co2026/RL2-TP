@@ -114,11 +114,12 @@ Detalle por episodio: `2026-12-08_una_caja.csv`. GIF: `../../gifs_1_obstaculos/`
 ### Condiciones
 
 - **Robot, política y firmware.** Los mismos que en las series sin obstáculos.
-- **La caja.** Tiene la tapa blanca, 22 × 12,5 cm de base y unos 9 cm de alto, más que el sonar: la vio en todas las corridas. Está dentro de los tamaños del entrenamiento: lados de 10 a 30 cm.
-- **Medición de la caja.** El marcador que se le pegó arriba (ID 6) salió impreso de unos 3,5 cm en lugar de 8, y la cámara no lo lee. Por eso la caja se midió así:
+- **La caja.** Tiene la tapa blanca, 22 × 12,5 cm de base y 10,5 cm de alto, más que el sonar, que tiene el centro a 7,5 cm: la vio en todas las corridas. Está dentro de los tamaños del entrenamiento: lados de 10 a 30 cm.
+- **Medición de la caja.** El marcador que se le pegó arriba (ID 6) mide unos 7 cm de lado, no los 8 del PDF. A esa distancia de la cámara y con el foco blando de la tarde, la cámara no lo lee. Por eso la caja se midió así:
   - **Corridas 1 y 2:** con una foto, antes de empezar. La posición se cargó fija en el servidor.
   - **Corridas 3 a 5:** la caja se movió entre corridas y el servidor siguió usando la posición de la corrida 1. Se midió después con el video de cada episodio. El registro guarda las dos posiciones: `obstaculo`, la real, y `obstaculo_cargado`, la que usó el servidor.
   - **Desde la corrida 6:** el servidor la mide sola al iniciar cada episodio, por la tapa blanca (`localizador.caja_blanca`), con la altura conocida. Contra la foto, la medición difiere 1 cm o menos.
+  - **Altura.** En toda la serie se cargaron 9 cm de alto (columna `caja_alto_m` del CSV); la caja mide 10,5. Con la tapa 1,5 cm más alta de lo supuesto, la posición medida queda corrida unos 8 mm, alejándose de la cámara. Las cifras de la serie no cambian.
 - **Reglas.** Antes de cada corrida se controlaron:
   - las del banco de mapas: el objetivo a 30 cm o más de las paredes y de la caja, el inicio a 17 cm o más, y 40 cm o más entre los dos;
   - que la caja quedara en el camino: a 15 cm o menos de la recta entre el inicio y el objetivo. En 8 de las 10 corridas quedó a 4 cm o menos; en la 5, a 11 cm, y en la 6, a 14 cm.
@@ -154,3 +155,87 @@ El giro de la caja es la dirección de su lado largo.
 - **Rodeos.** Rodeó la caja por los dos lados, según la disposición. Nunca la tocó.
 - **Pasarse del objetivo.** Igual que en la serie anterior, en la corrida 4 quedó a 12 cm sin declarar la llegada, y el avance largo siguiente lo pasó del objetivo: 14 pasos de más.
 - **El sonar contra la caja.** En las corridas 1 y 2, el sonar midió las caras de la caja donde las ubicó la cámara, con 1–2 cm de diferencia. En la 4, lo que parecía un eco sin explicación era la caja, que se había movido.
+
+## 8/12/2026: dos cajas
+
+Diez corridas, de la 4 a la 13, con dos cajas entre el robot y el objetivo (ID 5). **Llegó en 7 de 10; en 3, sin ningún contacto.** Las 3 fallas fueron choques: el robot quedó trabado contra una caja.
+
+En simulación, en la disposición B (tres cajas), las políticas E3/H1 llegan en el 99,5 % de los episodios y sin ningún contacto en el 78,5 % (3 semillas, una de ellas la usada aquí; `../LEEME.md`). Las disposiciones no son las mismas, pero la diferencia es grande. Se explica sobre todo por tres diferencias con el simulador, que están en «Lo que se vio»: esquinas que el sonar no ve, giros que chocan y roces que el paragolpes no detecta.
+
+Antes de la serie hubo tres corridas con otros objetos (1 a 3). Después de cerrarla se hicieron dos extras para juntar GIF (14 y 15). Ninguna de esas cinco entra en las cifras.
+
+Detalle por episodio: `2026-12-08_dos_cajas.csv`, con las 15 corridas; la columna `grupo` dice cuáles son de la serie. GIF: `../../gifs_2_obstaculos/`, de 10 de las 12 corridas de la 4 a la 15. La columna `gif` del CSV dice cuál es cuál. Los de las corridas 5 y 9 no se publican.
+
+### Condiciones
+
+- **Robot, política y firmware.** Los mismos que en las series anteriores.
+- **Las cajas.**
+  - **Blanca:** la de la serie de una caja, de 22 × 12,5 cm de base y 10,5 cm de alto, ahora con lastre. El servidor la mide sola por la tapa blanca.
+  - **Azul:** de cartón, de 32 × 14 cm de base y unos 18 cm de alto (estimado), con el ID 7 arriba. Se mide por el marcador. Hasta la corrida 8 se registró con 14,6 cm de ancho, lo que dio la cámara; desde la 9, con 14, medido a mano. Su largo pasa 2 cm el máximo del entrenamiento (30 cm).
+  - **El ID 7.** En el centro de la arena el detector no lo lee a la escala normal. Por eso `Localizador.medir_obstaculo` prueba también con la imagen al doble. Con el foco de la tarde (nitidez de 30 a 38, contra unos 200 a la mañana) queda al límite: a veces hubo que repetir la medición.
+  - **Cajas que se tapan.** Si la azul, que es más alta, queda entre la cámara y la blanca, le tapa parte de la tapa. En la corrida 14 la blanca se midió de 15 cm de largo, y su posición en el registro está corrida. Para la 15 se reacomodaron.
+- **Reglas.** Las mismas que en la serie de una caja: las del banco de mapas, y al menos una caja en el camino, a 15 cm o menos de la recta entre el inicio y el objetivo. En 7 de las 10 corridas las cajas quedaron a 6 cm o menos una de la otra: juntas forman una pared que el robot tiene que rodear.
+- **Arbitraje.** Cambió respecto de la serie de una caja:
+  - **Los contactos no terminan el episodio** (`--contacto-termina 0`), como en el entrenamiento de H1. Lo termina tener más de 5 pasos seguidos con contacto. Por eso se dan dos cifras: llegadas, y llegadas sin ningún contacto (éxito limpio).
+  - **Pasos bloqueados.** También cuenta como contacto que la cámara mida que el avance anterior movió menos del 30 % de lo nominal, o que el giro anterior giró menos del 30 % de lo pedido (solo en giros de 5° o más). Así se detecta a un robot trabado de costado, que el paragolpes no ve.
+  - **Atascado.** Con más de 5 pasos seguidos con paragolpes o bloqueados, la PC para al robot y el resultado es choque. Esta regla se agregó después de la corrida 5 (`pc/arbitro.py`, `pc/pc_en_el_lazo.py`). Se probó contra los 711 giros y 142 avances de todos los episodios del día en modo `REMOTO`. Marca la corrida 5 y el final de la previa 1, y además episodios en los que la pose de la cámara estaba fija o atrasada, que no son choques. Por eso sin cámara (en el banco) no se aplica.
+  - **Roces.** Los que no frenan ni bloquean al robot los anota quien opera (corridas 7 y 13).
+
+### Resultados
+
+| # | Inicio (m, rumbo) | Objetivo (m) | Caja blanca: centro (m), giro | Caja azul: centro (m), giro | Cajas a la recta (blanca / azul) | Entre las cajas | Resultado | Pasos | Distancia final | Contactos (pasos) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 4 | (0,22; 0,46), 1° | (1,23; 0,38) | (0,72; 0,46), −89° | (0,52; 0,21), 0° | 0 / 14 cm | 6 cm | Éxito limpio | 52 | 6,0 cm | — |
+| 5 | (0,27; 0,95), 330° | (1,23; 0,38) | (0,83; 0,73), 90° | (0,60; 0,53), 3° | 0 / 5 cm | 2 cm | Choque, atascado | 23 | — | Paragolpes en 12 y 13; bloqueado de 18 a 44 |
+| 6 | (0,25; 0,94), 316° | (1,23; 0,38) | (0,81; 0,67), −90° | (0,55; 0,46), −2° | 0 / 12 cm | 4 cm | Éxito limpio | 25 | 11,2 cm | — |
+| 7 | (0,61; 1,05), 264° | (1,23; 0,38) | (0,33; 0,86), −88° | (0,93; 0,80), −89° | 24 / 0 cm | 46 cm | Éxito | 18 | 5,6 cm | 5 |
+| 8 | (1,26; 0,94), 210° | (0,34; 0,35) | (0,64; 0,77), −53° | (0,79; 0,52), −53° | 8 / 0 cm | 2 cm | Choque, atascado | 34 | — | 13 a 17, 29 a 34 |
+| 9 | (1,19; 0,97), 210° | (0,34; 0,35) | (0,78; 0,50), −59° | (0,62; 0,77), −60° | 2 / 1 cm | 4 cm | Choque, atascado | 137 | — | 118, 122, 132 a 137 |
+| 10 | (1,26; 0,93), 209° | (0,34; 0,35) | (0,87; 0,56), 51° | (0,72; 0,78), −38° | 1 / 0 cm | 3 cm | Éxito | 81 | 5,6 cm | 14, 16, 48, 49 |
+| 11 | (0,98; 1,05), 270° | (0,34; 0,35) | (0,78; 0,56), 0° | (1,11; 0,55), −90° | 6 / 26 cm | 14 cm | Éxito limpio | 25 | 2,0 cm | — |
+| 12 | (0,25; 0,94), 359° | (1,20; 0,34) | (0,60; 0,63), −88° | (0,87; 0,73), −1° | 0 / 0 cm | 4 cm | Éxito | 53 | 6,9 cm | 6, 7 |
+| 13 | (1,25; 0,97), 178° | (0,32; 0,91) | (0,79; 0,99), −90° | (0,38; 0,49), 1° | 0 / 35 cm | 37 cm | Éxito | 27 | 8,4 cm | Roces de 15 a 26, vistos por el operador |
+
+| Serie (4 a 13) | Llegadas | Sin ningún contacto |
+| --- | --- | --- |
+| Total | 7 de 10 | 3 de 10 |
+
+El giro de cada caja es la dirección de su lado largo. La distancia a la recta es la del borde de la caja; 0 cm quiere decir que la recta la cruza.
+
+**Corrida 5.** Es la única que se corrió sin la regla de atascado. En el paso 10 avanzó hacia una esquina de la caja blanca que el sonar no vio. La empujó y la giró, aun con lastre, y quedó trabado de costado pidiendo el mismo giro. En el paso 44 el operador lo sacó a mano; lo que sigue, que incluye una llegada en el paso 87, no cuenta. Con la regla, que se aplicó después sobre el registro, la PC lo habría parado en el paso 23. Eso dice la tabla.
+
+En todas las corridas:
+- el recálculo en la PC coincide con el robot;
+- la pose del último paso y la final difieren 0,1 cm o menos.
+
+### Corridas que no cuentan
+
+- **Previas (1 a 3).**
+  - **Condiciones.** Se corrieron con la caja blanca y otro objeto, y con la regla de la serie de una caja: el primer contacto termina el episodio. Las tres terminaron con el paragolpes.
+  - **Corrida 1.** El segundo objeto era una caja oscura de 25,5 × 8,8 × 15,5 cm, más angosta que las del entrenamiento. El sonar no vio sus esquinas; el robot la empujó y el paragolpes saltó en el paso 54.
+  - **Corridas 2 y 3.** El segundo objeto era un estuche de unos 23 × 10,7 × 15 cm, de otro material y abombado. En los barridos devuelve peor el eco en oblicuo que la caja blanca (`../../sysid/crudos/sonar_barrido_*.txt`). En la 2, el robot avanzó contra la caja blanca, que el sonar no vio. En la 3, tocó el estuche al girar a 1 cm de él.
+  - **Después.** El estuche se cambió por la caja azul, de cartón como la blanca, y se pasó a la regla de contacto del entrenamiento. La serie empieza en la corrida 4, la primera con los dos cambios.
+- **Extras (14 y 15).** Se hicieron después de cerrar la serie, para tener 10 GIF publicables.
+  - **Corrida 14.** Choque: quedó atascado contra la cara de la caja azul y la PC lo paró en el paso 39.
+  - **Corrida 15.** Llegó sin contactos, en 128 pasos y a 5,1 cm, después de vacilar unos 100 pasos frente a las dos cajas en línea.
+  - **Con las extras**, las llegadas serían 8 de 12, y 4 de 12 sin contacto.
+
+### Lo que se vio
+
+- **Esquinas que el sonar no ve.**
+  - **Por qué.** Una cara lisa refleja el sonido como un espejo: el eco vuelve solo si el sonar la tiene más o menos de frente. Desde la diagonal de una esquina, ninguna de las dos caras queda de frente, y la arista devuelve muy poco. El simulador, en cambio, da eco con cualquier rayo que toque una superficie con 35° de incidencia o menos, así que casi siempre ve la esquina.
+  - **Cuánto.** Se contaron los pasos en que el simulador vería una caja a 40 cm o menos y el sonar real no la vio. Con una caja fue el 0,7 %; con dos, el 5,2 %, en las 9 corridas de la 4 a la 12. En 18 de esos 23 pasos, el robot estaba en diagonal a la esquina.
+  - **Efecto.** Así empezó el choque de las corridas 5, 8 y 10.
+  - **Por qué casi no pasó con una caja.** En esa serie, la caja quedó siempre atravesada en el camino, con una cara hacia el robot.
+  - **Fuentes.** Script: `sonar_esquinas.py`. Barridos del sonar en el lugar: `../../sysid/crudos/sonar_barrido_*.txt`. Detalle: `../../informe/bitacora.md`.
+- **Giros que chocan.** En el simulador el robot es un círculo y los giros nunca chocan. El chasis real, en cambio, se traba de costado contra una caja, y la política, que es determinista, repite el mismo giro. Pasó en las tres fallas (5, 8 y 9) y en la extra 14. La regla de atascado corta estos casos, pero no los evita.
+- **Vacilación frente a dos cajas en línea.** El robot alterna giros frente a la pared que forman las cajas: unos 110 pasos en la corrida 9, que terminó trabada, y unos 100 en la extra 15, que llegó. Con una caja, esas vacilaciones duraban de 11 a 45 pasos.
+- **Roces que el paragolpes no ve.** Los dos finales de carrera están adelante. En las corridas 7 y 13, el operador vio roces de costado que no registraron. El simulador detecta los contactos de la mitad delantera durante los avances, fuera de la zona muerta frontal, pero ninguno durante los giros. Esto responde la duda de `../LEEME.md`: de costado, los finales de carrera reales no detectan.
+- **Contacto con una cara vista en diagonal (corrida 12).** El sonar vio la caja: leyó 0,39, 0,31 y 0,23 m. Pero la máscara solo dejaba avanzar, porque el robot estaba alineado con el objetivo y la lectura pasaba los 15 cm de freno. Con la cara en diagonal, el tercer avance la tocó con la esquina delantera.
+- **Llegó sin cámara durante 4 pasos (corrida 13).**
+  - **Qué pasó.** Al rozar la caja blanca se dobló el papel del marcador del robot, y la cámara lo perdió en los pasos 15 a 18.
+  - **Resultado.** El robot siguió con su propia estimación, a partir de los pasos que dio (la distancia pasó de 0,47 a 0,40 m), y llegó a 8,4 cm.
+  - **El entrenamiento.** Pierde entre el 0 y el 5 % de las poses y da el objetivo por conocido hasta 10 pasos sin pose.
+  - **El firmware.** Pausa el episodio a los 5 pasos seguidos sin pose (`pose.sin_pose_max`): quedó a uno del límite.
+- **Pausa por WiFi (corrida 9).** En el paso 29 no llegó la decisión de la PC (RSSI −68 dBm), y el robot se pausó 134 s (`SIN_PC`) hasta que se reanudó a mano. El GIF local está rearmado sin esos cuadros (`episodio.gif`); el original es `episodio_con_pausa.gif`.
+- **GIF retocado (corrida 6).** Se veían los pies del operador, fuera de la arena, a la izquierda de la pared de los ID 0 y 3. En todos los cuadros se taparon con ese mismo pedazo de piso, tomado de la corrida 7 con la misma cámara (la mediana de 10 cuadros). La arena no se tocó. El original queda en `pc/ensayos/2026-12-08/214048_ep1796787648/episodio.gif`.

@@ -24,7 +24,7 @@ import numpy as np
 
 import contrato as C
 import politicas
-from arbitro import D_EXITO, arbitrar
+from arbitro import D_EXITO, arbitrar, bloqueo, texto_bloqueo
 from enlace import Enlace, Http, resolver_robot
 from paquete import Paquete
 from protocolo import ACCIONES, SONAR_ESTADOS, Cmd, EstadoRobot, Modo, Motivo
@@ -44,8 +44,10 @@ AYUDA = """Comandos:
   c                    recalibrar la cámara con los marcadores de las esquinas
   ob | ob L,A,H | ob no medir la caja (ID 6 arriba); con medidas en metros, fijarlas antes; no: sin caja
   ob fija x,y,grados,L,A,H   una caja medida aparte, sin marcador (metros; grados: dirección del largo)
-  ob blanca [alto]     una caja de tapa blanca, sin marcador: se mide sola en cada episodio (alto en metros)
+  ob blanca [alto] [n] n cajas de tapa blanca, sin marcador: se miden solas en cada episodio (alto en metros)
+  ob marcador ID L,A,H una caja más, ubicada por su marcador (centrado y alineado; metros)
   revisar              medir objetivo, caja y robot, y controlar las reglas del banco de mapas
+  foto                 guardar un cuadro en pc/ensayos/fotos/ (diagnóstico; ignorada por git)
   pose                 pedir una pose ahora
   e                    estado del robot
   av | al | re | gi [grados] | gd [grados]   primitiva suelta (con medición después)
@@ -59,59 +61,76 @@ def grados(r):
     return float(np.degrees(r))
 
 
-def revisar_disposicion(ancho, alto, robot, objetivo, caja=None):
+def a_caja(caja, x, y):
+    """Distancia (m) de un punto a la base de una caja; 0 adentro."""
+    c, g = caja["centro"], caja["giro_rad"]
+    dx, dy = x - c[0], y - c[1]
+    lx, ly = dx * np.cos(g) + dy * np.sin(g), -dx * np.sin(g) + dy * np.cos(g)
+    return float(np.hypot(max(abs(lx) - caja["largo"] / 2, 0), max(abs(ly) - caja["ancho"] / 2, 0)))
+
+
+def revisar_disposicion(ancho, alto, robot, objetivo, cajas=None):
     """Las reglas del banco de mapas (sim2real/LEEME.md): el objetivo a 30 cm o más de todo, el inicio (eje del robot)
-    a 17 cm o más y 40 cm o más entre los dos. Además avisa (sin rechazar) si un paso entre la caja y una pared mide
-    entre 2 y 27 cm: la disposición B los evitaba, pero el entrenamiento los tiene, porque solo pide que haya algún
-    camino libre. Devuelve (líneas, problemas)."""
+    a 17 cm o más y 40 cm o más entre los dos. Además avisa (sin rechazar) si un paso entre una caja y una pared, o
+    entre dos cajas, mide entre 2 y 27 cm: la disposición B los evitaba, pero el entrenamiento los tiene, porque solo
+    pide que haya algún camino libre. cajas: una caja, una lista o None. Devuelve (líneas, problemas)."""
+    if cajas is None:
+        cajas = []
+    elif isinstance(cajas, dict):
+        cajas = [cajas]
+    nombre = (lambda i: "la caja") if len(cajas) == 1 else (lambda i: f"la caja {i + 1}")
+
     def a_paredes(x, y):
         return min(x, ancho - x, y, alto - y)
 
-    def a_caja(x, y):
-        c, g = caja["centro"], caja["giro_rad"]
-        dx, dy = x - c[0], y - c[1]
-        lx, ly = dx * np.cos(g) + dy * np.sin(g), -dx * np.sin(g) + dy * np.cos(g)
-        return float(np.hypot(max(abs(lx) - caja["largo"] / 2, 0), max(abs(ly) - caja["ancho"] / 2, 0)))
+    def a_cajas(x, y):
+        return [a_caja(c, x, y) for c in cajas]
 
     lineas, mal = [], []
-    if caja is not None:
+    for i, caja in enumerate(cajas):
         e = np.array(caja["esquinas"])
         pasos = {"la pared de los ID 0 y 3": e[:, 0].min(), "la pared de los ID 1 y 2": ancho - e[:, 0].max(),
                  "la pared cercana": e[:, 1].min(), "la pared del fondo": alto - e[:, 1].max()}
-        lineas.append(f"caja: centro ({caja['centro'][0]:.2f}; {caja['centro'][1]:.2f}), giro {grados(caja['giro_rad']):+.0f}°; "
+        for j in range(i):
+            otra = cajas[j]
+            pasos[nombre(j)] = min(min(a_caja(otra, *p) for p in e), min(a_caja(caja, *p) for p in otra["esquinas"]))
+        lineas.append(f"{nombre(i)}: centro ({caja['centro'][0]:.2f}; {caja['centro'][1]:.2f}), giro "
+                      f"{grados(caja['giro_rad']):+.0f}°, {100 * caja['largo']:.0f} × {100 * caja['ancho']:.0f} cm; "
                       "pasos: " + ", ".join(f"{100 * g:.0f} cm a {k}" for k, g in pasos.items()))
         for k, g in pasos.items():
             if g < -0.01:
-                mal.append(f"la caja se sale de la arena por {k}")
+                mal.append(f"{nombre(i)} se sale de la arena por {k}")
             elif 0.02 < g < 0.27:
-                lineas.append(f"aviso: paso de {100 * g:.0f} cm entre la caja y {k} (más angosto que 27 cm; "
+                lineas.append(f"aviso: paso de {100 * g:.0f} cm entre {nombre(i)} y {k} (más angosto que 27 cm; "
                               "el entrenamiento los tiene)")
+    texto_cajas = lambda ds: "".join(f", {100 * d:.0f} cm a {nombre(i)}" for i, d in enumerate(ds))
     if objetivo is not None:
-        dp, dc = a_paredes(*objetivo), (a_caja(*objetivo) if caja is not None else None)
-        lineas.append(f"objetivo ({objetivo[0]:.2f}; {objetivo[1]:.2f}): {100 * dp:.0f} cm a las paredes"
-                      + (f", {100 * dc:.0f} cm a la caja" if dc is not None else ""))
+        dp, dc = a_paredes(*objetivo), a_cajas(*objetivo)
+        lineas.append(f"objetivo ({objetivo[0]:.2f}; {objetivo[1]:.2f}): {100 * dp:.0f} cm a las paredes" + texto_cajas(dc))
         if dp < 0.30:
             mal.append(f"objetivo a {100 * dp:.0f} cm de una pared (mínimo 30)")
-        if dc is not None and dc < 0.30:
-            mal.append(f"objetivo a {100 * dc:.0f} cm de la caja (mínimo 30)")
+        for i, d in enumerate(dc):
+            if d < 0.30:
+                mal.append(f"objetivo a {100 * d:.0f} cm de {nombre(i)} (mínimo 30)")
     else:
         mal.append("no hay objetivo")
     if robot is not None:
         x, y = robot[:2]
-        dp, dc = a_paredes(x, y), (a_caja(x, y) if caja is not None else None)
+        dp, dc = a_paredes(x, y), a_cajas(x, y)
         lineas.append(f"robot ({x:.2f}; {y:.2f}; {grados(robot[2]):+.0f}°): {100 * dp:.0f} cm a las paredes"
-                      + (f", {100 * dc:.0f} cm a la caja" if dc is not None else ""))
+                      + texto_cajas(dc))
         if dp < 0.17:
             mal.append(f"robot a {100 * dp:.0f} cm de una pared (mínimo 17)")
-        if dc is not None and dc < 0.17:
-            mal.append(f"robot a {100 * dc:.0f} cm de la caja (mínimo 17)")
+        for i, d in enumerate(dc):
+            if d < 0.17:
+                mal.append(f"robot a {100 * d:.0f} cm de {nombre(i)} (mínimo 17)")
         if objetivo is not None:
             d = float(np.hypot(objetivo[0] - x, objetivo[1] - y))
             lineas.append(f"del robot al objetivo: {100 * d:.0f} cm")
-            if caja is not None:
-                k = np.linspace(0, 1, max(2, int(d / 0.005)))
-                dl = min(a_caja(x + t * (objetivo[0] - x), y + t * (objetivo[1] - y)) for t in k)
-                lineas.append(f"la caja está a {100 * dl:.0f} cm de la recta entre el robot y el objetivo"
+            k = np.linspace(0, 1, max(2, int(d / 0.005)))
+            for i, caja in enumerate(cajas):
+                dl = min(a_caja(caja, x + t * (objetivo[0] - x), y + t * (objetivo[1] - y)) for t in k)
+                lineas.append(f"{nombre(i)} está a {100 * dl:.0f} cm de la recta entre el robot y el objetivo"
                               + (" (en el camino)" if dl <= 0.15 else " (fuera del camino: más de 15 cm)"))
             if d < 0.40:
                 mal.append(f"robot a {100 * d:.0f} cm del objetivo (mínimo 40)")
@@ -147,11 +166,18 @@ class Servidor:
         self.fin = threading.Event()
         self.t_ultimo_paso = 0.0
         self.eventos = []  # (perf_counter, {paso, accion, d} o {paso, x, y}) del episodio, para el GIF
-        self.obstaculo = None  # la caja medida con su marcador (localizador.medir_obstaculo)
+        self.obstaculo = None  # lista de cajas medidas (medir_obstaculo), o None
         self.caja_fija = None  # o una caja medida aparte (comando ob fija), sin marcador
-        self.alto_caja_blanca = None  # o una caja de tapa blanca que se mide sola (comando ob blanca)
+        self.alto_caja_blanca = None  # o cajas de tapa blanca que se miden solas (comando ob blanca)
+        self.n_cajas_blancas = 1
+        self.cajas_marcador = {}  # id -> (largo, ancho, alto): cajas que se ubican por su marcador (comando ob marcador)
         self.politica = None
         self.paq_robot = self.ruta_paq = None
+        # vigilancia de atascos durante el episodio (vigilar)
+        self.params_ep = None
+        self.ult_tel = None
+        self.seguidos = 0
+        self.atascado = None
         self.loc = None
         self.cam = None
         self.enl = None
@@ -254,12 +280,30 @@ class Servidor:
             self.eventos.append((time.perf_counter(), {"paso": c["paso"], "accion": c["accion"],
                                                        "d": float(c["obj_d"])}))
             print(self.linea_paso(c))
+            if c["episodio"] == self.ep_actual:
+                self.vigilar(c)
         elif c["episodio"] == 0:
             pose = f"({c['pose_rx'][0]:.3f}; {c['pose_rx'][1]:.3f}; {grados(c['pose_rx'][2]):+.1f}°)" if c["pose_intentos"] else "-"
             prev = ACCIONES[c["accion_previa"]] if c["accion_previa"] < 5 else "medir"
             print(f"  {prev}: {c['dur_ms']} ms, PWM {c['pwm_izq']}/{c['pwm_der']}, sonar "
                   f"{c['sonar_m']:.3f} m ({SONAR_ESTADOS[min(c['sonar_estado'], 3)]}), pose {pose}, "
                   f"paragolpes {c['paragolpes']:04b}")
+
+    def vigilar(self, c):
+        """Cuenta los pasos seguidos con paragolpes o con la acción previa bloqueada (arbitro.bloqueo). Si pasan de
+        contacto_max (la regla del entrenamiento de H1), para al robot: atascado. El robot solo cuenta el paragolpes,
+        y de costado contra una caja puede no tocarlo nunca (8/12/2026: 28 giros pedidos sin girar)."""
+        prev, self.ult_tel = self.ult_tel, c
+        if self.atascado is not None or self.params_ep is None or not self.cam or c["accion"] >= 5:
+            return
+        b = bloqueo(prev, c, self.params_ep.ds)
+        if b:
+            print(f"  [árbitro] {texto_bloqueo(b)}")
+        self.seguidos = self.seguidos + 1 if (c["paragolpes"] or b) else 0
+        if self.seguidos > self.params_ep.contacto_max:
+            self.atascado = c["paso"]
+            print(f"  [árbitro] {self.seguidos} pasos seguidos con contacto o bloqueado: paro al robot (atascado)")
+            self.enl.parar()
 
     @staticmethod
     def linea_paso(c):
@@ -319,9 +363,12 @@ class Servidor:
                 "anuncio": self.enl.anuncio, "disposicion": self.a.disposicion, "ensayo": self.a.ensayo,
                 "localizador": getattr(self.loc, "informe", None) or getattr(self.loc.geo, "informe", None),
                 "contacto_termina": self.a.contacto_termina, "d_exito": self.a.d_exito,
-                "obstaculo": self.obstaculo if self.a.obstaculo else None}
+                "obstaculo": self.obstaculo[0] if self.a.obstaculo and self.obstaculo else None,
+                "obstaculos": self.obstaculo if self.a.obstaculo else None}
         carpeta = self.reg.empezar(ep, self.objetivo, meta)
         self.eventos = []
+        self.params_ep = C.Params(self.paq_robot.params_texto)
+        self.ult_tel, self.seguidos, self.atascado = None, 0, None
         if self.cam:
             self.cam.grabar()
         self.ep_actual = ep
@@ -351,7 +398,8 @@ class Servidor:
         rec = self.reg.recalcular(self.paq_robot, self.politica)
         p = C.Params(self.paq_robot.params_texto)
         pasos = self.reg.en_orden()
-        arb = arbitrar(pasos, self.reg.fin, pose_final, self.objetivo, p.ds, self.a.d_exito)
+        arb = arbitrar(pasos, self.reg.fin, pose_final, self.objetivo, p.ds, self.a.d_exito,
+                       contacto_termina=self.a.contacto_termina, atascado=self.atascado, camara=bool(self.cam))
         # Después del último paso el robot no se mueve: su pose y la final tienen que coincidir. Si no, la cámara le
         # pasó poses atrasadas (8/12, A3: 16 cm) y el episodio no se puede contar.
         ult = next((x for x in reversed(pasos) if x.get("pose_intentos")), None)
@@ -364,14 +412,16 @@ class Servidor:
         if self.cam and carpeta is not None:
             titulo = f"ep {ep}" + (f"  disp. {self.a.disposicion}" if self.a.disposicion else "") + (
                 f"  objetivo ({self.objetivo[0]:.2f}; {self.objetivo[1]:.2f})" if self.objetivo else "")
-            caja = self.obstaculo if self.a.obstaculo else None
+            cajas = list(self.obstaculo) if self.a.obstaculo and self.obstaculo else []
             threading.Thread(target=self.armar_gif, daemon=True, name="gif",
                              args=(carpeta, self.cam.dejar_de_grabar(), list(self.eventos), self.objetivo, titulo,
-                                   caja)).start()
+                                   cajas)).start()
         self.ep_actual = None
         d = f"{arb['d_camara'] * 100:.1f} cm" if arb["d_camara"] is not None else "-"
         print(f"== {arb['resultado'].upper()}: {arb['detalle']} | el robot terminó por {arb['motivo_robot']} en "
               f"{arb['pasos']} pasos | distancia final con la cámara {d}")
+        print("   contactos: " + (f"en los pasos {arb['pasos_con_contacto']}" if arb["pasos_con_contacto"] else
+                                   "ninguno") + (" (éxito limpio)" if arb["resultado"] == "exito" and arb["limpio"] else ""))
         dif = rec["dif"]
         print(f"   recálculo en la PC: {'OK' if rec['ok'] else 'con diferencias o incompleto'} ({rec['pasos']} pasos; obs "
               f"{dif['obs']:.1e}, pose {dif['pose_est']:.1e}, logits {dif['logits']:.1e})"
@@ -383,12 +433,12 @@ class Servidor:
                 "  ATENCIÓN: con el robot quieto deberían coincidir; ¿poses atrasadas? Revisar antes de contarlo."
                 if salto > SALTO_MAX_M else ""))
 
-    def armar_gif(self, carpeta, cuadros, eventos, objetivo, titulo, caja=None):
+    def armar_gif(self, carpeta, cuadros, eventos, objetivo, titulo, cajas=()):
         """En segundo plano: guarda el video del episodio y arma episodio.gif en su carpeta (ignorada por git)."""
         try:
             import video
             obj = list(objetivo) if objetivo else None
-            cajas = [caja] if caja else []
+            cajas = list(cajas)
             video.guardar_crudo(carpeta, cuadros, eventos, obj, self.a.d_exito, titulo, self.loc.geo, cajas)
             ruta = video.armar_gif(cuadros, carpeta / "episodio.gif", self.loc.geo, obj, self.a.d_exito, eventos, titulo,
                                    cajas=cajas)
@@ -399,16 +449,34 @@ class Servidor:
             print(f"   GIF: no se pudo armar ({ex})")
 
     def medir_obstaculo(self):
-        if self.alto_caja_blanca is not None and self.cam:
-            self.obstaculo = self.loc.medir_caja_blanca(self.alto_caja_blanca)
+        """Mide las cajas y deja la lista en self.obstaculo. Devuelve la lista, o None si falta alguna."""
+        if (self.alto_caja_blanca is not None or self.cajas_marcador) and self.cam:
+            # una caja fija (ob fija) se suma a las que se miden: sirve cuando la cámara no ve bien una de ellas
+            v = [self.caja_fija] if self.caja_fija is not None else []
+            if self.alto_caja_blanca is not None:
+                b = self.loc.medir_cajas_blancas(self.alto_caja_blanca, self.n_cajas_blancas)
+                if len(b) < self.n_cajas_blancas:
+                    print(f"  veo {len(b)} de {self.n_cajas_blancas} cajas blancas")
+                    self.obstaculo = None
+                    return None
+                v = b + v
+            for i, (largo, ancho, alto) in sorted(self.cajas_marcador.items()):
+                c = self.loc.medir_obstaculo(largo, ancho, alto, i)
+                if c is None:
+                    print(f"  no veo el ID {i} de la caja")
+                    self.obstaculo = None
+                    return None
+                v.append(c)
+            self.obstaculo = v
             return self.obstaculo
         if self.caja_fija is not None:
-            self.obstaculo = self.caja_fija
+            self.obstaculo = [self.caja_fija]
             return self.obstaculo
         if not self.a.obstaculo or not self.cam:
             return None
         largo, ancho, alto = self.a.obstaculo
-        self.obstaculo = self.loc.medir_obstaculo(largo, ancho, alto, self.a.id_obstaculo)
+        c = self.loc.medir_obstaculo(largo, ancho, alto, self.a.id_obstaculo)
+        self.obstaculo = [c] if c else None
         return self.obstaculo
 
     def revisar(self):
@@ -483,9 +551,22 @@ class Servidor:
         if cmd == "ob":
             if arg == "no":
                 self.a.obstaculo, self.obstaculo, self.caja_fija, self.alto_caja_blanca = None, None, None, None
+                self.cajas_marcador = {}
                 return print("  sin caja")
-            if arg.startswith("blanca"):
-                self.alto_caja_blanca = float(arg[6:].strip() or 0.09)
+            if arg.startswith("marcador"):
+                v = arg[8:].split()
+                if len(v) != 2:
+                    return print("  ob marcador ID largo,ancho,alto (metros)")
+                medidas = [float(t) for t in v[1].replace(";", ",").split(",")]
+                if len(medidas) != 3:
+                    return print("  ob marcador ID largo,ancho,alto (metros)")
+                self.cajas_marcador[int(v[0])] = tuple(medidas)
+                if not self.a.obstaculo:
+                    self.a.obstaculo = [None, None, medidas[2]]
+            elif arg.startswith("blanca"):
+                v = arg[6:].split()
+                self.alto_caja_blanca = float(v[0]) if v else 0.09
+                self.n_cajas_blancas = int(v[1]) if len(v) > 1 else 1
                 self.caja_fija = None
                 self.a.obstaculo = [None, None, self.alto_caja_blanca]
             elif arg.startswith("fija"):
@@ -501,13 +582,30 @@ class Servidor:
                 if len(v) != 3:
                     return print("  ob largo,ancho,alto (metros)")
                 self.a.obstaculo = v
-            caja = self.medir_obstaculo()
-            if caja is None:
+            cajas = self.medir_obstaculo()
+            if cajas is None:
                 return print("  sin --obstaculo" if not self.a.obstaculo else "  no veo la caja")
-            return print(f"  caja: centro ({caja['centro'][0]:.3f}; {caja['centro'][1]:.3f}), giro "
-                         f"{grados(caja['giro_rad']):+.1f}°, {100 * caja['largo']:.1f} × {100 * caja['ancho']:.1f} cm")
+            for caja in cajas:
+                print(f"  caja: centro ({caja['centro'][0]:.3f}; {caja['centro'][1]:.3f}), giro "
+                      f"{grados(caja['giro_rad']):+.1f}°, {100 * caja['largo']:.1f} × {100 * caja['ancho']:.1f} cm")
+            return
         if cmd == "revisar":
             return self.revisar()
+        if cmd == "foto":
+            # Un cuadro en gris, 1920 × 1080, en pc/ensayos/fotos/ (ignorada por git): para diagnosticar sin parar
+            # el servidor. No se sube a ningún lado.
+            if not self.cam:
+                return print("  sin cámara")
+            import cv2
+            with self.loc._lock:
+                c = [c for _, _, c in self.loc._cuadros(1)]
+            if not c:
+                return print("  no llegó ningún cuadro")
+            d = AQUI / "ensayos" / "fotos"
+            d.mkdir(parents=True, exist_ok=True)
+            ruta = d / time.strftime("%Y%m%d_%H%M%S.png")
+            cv2.imwrite(str(ruta), c[0])
+            return print(f"  foto: {ruta}")
         if cmd == "pose":
             r = self.loc.pedir_pose()
             cola = f", cola {r['cola_ms']:.0f} ms" if r.get("cola_ms") is not None else ""

@@ -62,5 +62,5 @@ Detalle por par en `resumen.json`; un episodio por fila en `episodios.csv`.
 ## Límites
 
 - La configuración es `v0-borrador`. Los avances, los giros, el radio del robot y la posición del sonar son supuestos, no mediciones. La condición `aleat_x2` da una idea de cuánto se pierde si el robot real se aparta del modelo.
-- El paragolpes simulado detecta los contactos de costado y de frente, salvo una zona muerta frontal de 0 a 20°. Ante un contacto, el robot simulado se frena. Falta comprobar que los dos finales de carrera del robot real detecten lo mismo.
+- El paragolpes simulado detecta los contactos de costado y de frente, salvo una zona muerta frontal de 0 a 20°. Ante un contacto, el robot simulado se frena. Falta comprobar que los dos finales de carrera del robot real detecten lo mismo. El 8/12, en la serie de dos cajas, no detectaron roces de costado (`reales/LEEME.md`).
 - Las cajas reales tienen que ser lo bastante pesadas para que el robot no las empuje.
