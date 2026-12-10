@@ -113,7 +113,7 @@ pre code{font-size:13.5px;overflow-wrap:normal}
  <div class="wrap">
   <h1>Un robot diferencial que navega con PPO y máscara de acciones, del simulador a la arena</h1>
   <p class="lede">La política entrenada solo en simulación llegó al objetivo en las 23 corridas sin obstáculos o con una caja, sin tocar nada y sin reentrenar. Con dos cajas llegó en 7 de 10, contra el 99,5&nbsp;% de la simulación. El simulador supone un sonar que ve las esquinas, un chasis redondo y un paragolpes que detecta de costado, y el robot real no cumple ninguno de los tres supuestos.</p>
-  <p class="meta">Informe final del desafío de Aprendizaje por Refuerzo II, Maestría en Inteligencia Artificial. 10 de diciembre de 2026. Entrenamiento: corrida <code>FULL_c9d1c8d2</code> (15/11). Ensayos reales: 8/12; red en la PC contra red en el ESP32: 10/12. Código: <a href="https://github.com/FIUBA-MIA-3Co2026/RL2-TP">github.com/FIUBA-MIA-3Co2026/RL2-TP</a>.</p>
+  <p class="meta">Informe final del desafío de Aprendizaje por Refuerzo II, Maestría en Inteligencia Artificial. 10 de diciembre de 2026. Entrenamiento: 15/11. Ensayos en la arena: 8/12; red en la PC contra red en el ESP32: 10/12. Código: <a href="https://github.com/FIUBA-MIA-3Co2026/RL2-TP">github.com/FIUBA-MIA-3Co2026/RL2-TP</a>.</p>
  </div>
 </header>
 
@@ -124,7 +124,7 @@ pre code{font-size:13.5px;overflow-wrap:normal}
    <div class="legend"><span><i class="k-pt"></i>Robot real</span><span><i class="k-ci"></i>Intervalo de Wilson al 95&nbsp;%</span><span><i class="k-sm"></i>Simulación</span></div>
   </div>
   <div class="drow">
-   <div class="lab"><b>Sin obstáculos</b><span>Arena vacía (8) y objetivo con el ID 5 (5)</span></div>
+   <div class="lab"><b>Sin obstáculos</b><span>Arena vacía (8) y objetivo marcado en el piso (5)</span></div>
    <div class="trk"><i class="ci" style="left:77%;width:23%"></i><i class="sm" style="left:99.7%"></i><i class="pt" style="left:100%"></i></div>
    <div class="val"><b>13 de 13</b><span>[77; 100]. Simulación: 99,7&nbsp;%</span></div>
   </div>
@@ -144,7 +144,7 @@ pre code{font-size:13.5px;overflow-wrap:normal}
    <div class="val"><b>3 de 10</b><span>[11; 60]. Simulación: 78,5&nbsp;%</span></div>
   </div>
   <div class="axis"><span></span><div><i style="left:0">0&nbsp;%</i><i style="left:25%">25&nbsp;%</i><i style="left:50%">50&nbsp;%</i><i style="left:75%">75&nbsp;%</i><i style="left:100%">100&nbsp;%</i></div><span></span></div>
-  <p class="note" style="margin-top:14px">Política E3/H1, semilla 0, sin reentrenar. La simulación de las dos cajas es la disposición B, con tres cajas y 3 semillas. No es la misma disposición: en la B todos los pasos miden 27 cm o más, y en la arena las dos cajas formaban casi siempre una pared.</p>
+  <p class="note" style="margin-top:14px">La política es la del robot con paragolpes, tal como salió de la simulación. La cifra simulada de dos cajas viene de otra disposición, con tres cajas y 3 semillas: ahí todos los huecos entre cajas miden 27 cm o más, y en la arena las dos cajas formaban casi siempre una pared.</p>
   <div class="kpis">
    <div class="kpi"><b>23 de 23</b><span>Llegadas sin ningún contacto, sin obstáculos o con una caja. Intervalo [86; 100]</span></div>
    <div class="kpi"><b>30 de 33</b><span>Llegadas en todos los episodios reales que cuentan; 26 sin contacto</span></div>
@@ -179,7 +179,7 @@ pre code{font-size:13.5px;overflow-wrap:normal}
    <tr><td>Acciones</td><td>5 discretas que acumulan velocidad</td><td>Las 5 del paper, como 0,5 s de motor a velocidad fija y una parada</td><td>5 primitivas de desplazamiento fijo</td></tr>
    <tr><td>Observación</td><td>24 valores × 2 instantes</td><td>La del paper, con la velocidad de los motores fija</td><td>36 valores, con una memoria de 12 sectores</td></tr>
    <tr><td>Red del actor</td><td>1024-512-256</td><td>La del paper, en un servidor Flask en la PC</td><td>64-64 (6.853 parámetros)</td></tr>
-   <tr><td>Entrenamiento</td><td>3,4 millones de pasos, 6 semillas</td><td>No está en el repositorio: usa los pesos de <code>policy.pth</code></td><td>10 millones de pasos de decisión, 5 semillas</td></tr>
+   <tr><td>Entrenamiento</td><td>3,4 millones de pasos, 6 semillas</td><td>No está en el repositorio: usa pesos ya entrenados</td><td>10 millones de pasos de decisión, 5 semillas</td></tr>
    <tr><td>Evaluación</td><td>600 mapas no vistos</td><td>Dos videos, de éxitos y de fallas, sin tasas</td><td>600 mapas fijos con hash, más 33 episodios en la arena real</td></tr>
   </tbody>
  </table></div>
@@ -217,13 +217,13 @@ pre code{font-size:13.5px;overflow-wrap:normal}
   <div>
    <h3>Acciones: 5 primitivas</h3>
    <div class="tw"><table>
-    <thead><tr><th>Código</th><th>Acción</th><th class="n">Desplazamiento</th></tr></thead>
+    <thead><tr><th>N.º</th><th>Acción</th><th class="n">Desplazamiento</th></tr></thead>
     <tbody>
-     <tr><td>0 · AV</td><td>Avance corto</td><td class="n">8 cm</td></tr>
-     <tr><td>1 · AL</td><td>Avance largo</td><td class="n">24 cm</td></tr>
-     <tr><td>2 · GI</td><td>Giro a la izquierda</td><td class="n">+30°</td></tr>
-     <tr><td>3 · GD</td><td>Giro a la derecha</td><td class="n">−30°</td></tr>
-     <tr><td>4 · RE</td><td>Retroceso</td><td class="n">−6 cm</td></tr>
+     <tr><td>0</td><td>Avance corto</td><td class="n">8 cm</td></tr>
+     <tr><td>1</td><td>Avance largo</td><td class="n">24 cm</td></tr>
+     <tr><td>2</td><td>Giro a la izquierda</td><td class="n">+30°</td></tr>
+     <tr><td>3</td><td>Giro a la derecha</td><td class="n">−30°</td></tr>
+     <tr><td>4</td><td>Retroceso</td><td class="n">−6 cm</td></tr>
     </tbody>
    </table></div>
    <p>Los giros apuntan al rumbo vecino de una grilla de 30°, que es el ancho del cono del sonar. Así el error de un giro no pasa al siguiente.</p>
@@ -248,7 +248,7 @@ pre code{font-size:13.5px;overflow-wrap:normal}
   <li><b>Llegada:</b> R<sub>obj</sub> = 20, que baja hasta la mitad según los pasos usados.</li>
   <li><b>Colisión:</b> R<sub>col</sub> = 10.</li>
  </ul>
- <p>El robot declara la llegada cuando la distancia que mide es de 0,12 m o menos. Es un éxito si la distancia verdadera es de 0,15 m o menos. En H0 un choque termina el episodio. En H1, con paragolpes, un contacto penaliza, y el episodio termina solo si dura más de 5 pasos. A los 150 pasos el episodio se trunca. El curriculum tiene cinco niveles, que cambian en pasos fijos: N0 y N1, arena vacía; N2, 1 o 2 obstáculos; N3, 3 o 4; N4, 5 o 6 con pared con hueco. Duran 0,5, 1, 2, 3 y 3,5 millones de pasos.</p>
+ <p>El robot declara la llegada cuando la distancia que mide es de 0,12 m o menos. Es un éxito si la distancia verdadera es de 0,15 m o menos. Sin paragolpes, un choque termina el episodio. Con paragolpes, un contacto penaliza, y el episodio termina solo si dura más de 5 pasos. A los 150 pasos el episodio se trunca. El curriculum tiene cinco niveles, que cambian en pasos fijos: los dos primeros con la arena vacía, después 1 o 2 obstáculos, luego 3 o 4, y al final 5 o 6, con la pared con hueco. Duran 0,5, 1, 2, 3 y 3,5 millones de pasos.</p>
  <p>La aleatorización de dominio sortea por episodio o por paso:</p>
  <ul>
   <li><b>Movimiento:</b> las ganancias de avance y de giro (±20&nbsp;%), la asimetría entre lados (±10&nbsp;%), el ruido de cada paso (10&nbsp;%), el desvío de rumbo de cada avance (0 a 3°), la rueda loca y la caída de batería.</li>
@@ -262,11 +262,11 @@ pre code{font-size:13.5px;overflow-wrap:normal}
    <tr><td>Algoritmo</td><td>MaskablePPO de sb3-contrib 2.9.0; actor y crítico separados de 64-64, tanh</td></tr>
    <tr><td>Datos por actualización</td><td>1.024 entornos × 64 pasos = 65.536; lote de 8.192, 4 pasadas</td></tr>
    <tr><td>Hiperparámetros</td><td>Tasa 3e-4 con caída lineal; γ = 0,99; λ = 0,95; recorte 0,2; entropía 0,005; crítico 0,5; norma del gradiente 0,5</td></tr>
-   <tr><td>Presupuesto</td><td>10 millones de pasos por corrida; 5 semillas en E1 y 3 en el resto</td></tr>
-   <tr><td>Corrida <code>FULL_c9d1c8d2</code></td><td>27 entrenamientos en 1,72 h de GPU (RTX 5080). Pasan las 31 pruebas automáticas y no se ejecutó ninguna acción prohibida</td></tr>
+   <tr><td>Presupuesto</td><td>10 millones de pasos por corrida; 5 semillas en la comparación de las tres máscaras y 3 en el resto</td></tr>
+   <tr><td>Corrida completa</td><td>27 entrenamientos en 1,72 h de GPU (RTX 5080). Pasan las 31 pruebas automáticas y no se ejecutó ninguna acción prohibida</td></tr>
   </tbody>
  </table></div>
- <p>Todo el entrenamiento está en una notebook (<code>entrenamiento_auditable.ipynb</code>, 16 secciones), que tiene tres modos:</p>
+ <p>Todo el entrenamiento está en una notebook de 16 secciones, que tiene tres modos:</p>
  <ul>
   <li><code>SMOKE</code>: recorre todo en minutos, en CPU o en Colab;</li>
   <li><code>FULL</code>: entrena y evalúa todo;</li>
@@ -278,12 +278,12 @@ pre code{font-size:13.5px;overflow-wrap:normal}
 <section class="band" id="simulacion"><div class="wrap">
  <h2>3. En simulación, la máscara avanzada gana por poco porque el entorno resultó fácil</h2>
  <div class="grid2">
-  <figure><div class="shot"><img src="../runs/FULL_c9d1c8d2/figuras/F1_convergencia_entrenamiento.svg" alt="F1: retorno medio por episodio en entrenamiento contra pasos, para las tres variantes" loading="lazy"></div>
-  <figcaption><b>Convergencia en entrenamiento.</b> El retorno baja en cada cambio de nivel del curriculum, porque los mapas se vuelven más difíciles. En N4 la máscara avanzada queda arriba.</figcaption></figure>
-  <figure><div class="shot"><img src="../runs/FULL_c9d1c8d2/figuras/F2_convergencia_validacion.svg" alt="F2: retorno en los 120 mapas de validación con política determinista" loading="lazy"></div>
+  <figure><div class="shot"><img src="../runs/FULL_c9d1c8d2/figuras/F1_convergencia_entrenamiento.svg" alt="Retorno medio por episodio en entrenamiento contra pasos, para las tres variantes" loading="lazy"></div>
+  <figcaption><b>Convergencia en entrenamiento.</b> El retorno baja en cada cambio de nivel del curriculum, porque los mapas se vuelven más difíciles. En el último nivel, la máscara avanzada queda arriba.</figcaption></figure>
+  <figure><div class="shot"><img src="../runs/FULL_c9d1c8d2/figuras/F2_convergencia_validacion.svg" alt="Retorno en los 120 mapas de validación con política determinista" loading="lazy"></div>
   <figcaption><b>Convergencia en validación</b>, con la política determinista sobre 120 mapas fijos. Las tres variantes superan a la heurística desde el primer punto, a 0,5 millones de pasos, y después la curva queda plana.</figcaption></figure>
  </div>
- <h3>E1: las tres variantes, contra el paper</h3>
+ <h3>Las tres variantes, contra el paper</h3>
  <div class="tw"><table>
   <thead><tr><th>Agente</th><th class="n">Éxito %</th><th class="n">Choque %</th><th class="n">Tiempo agotado %</th><th class="n">Pasos por éxito</th><th class="n">Giros %</th><th class="n">Paper: éxito %</th></tr></thead>
   <tbody>
@@ -301,14 +301,14 @@ pre code{font-size:13.5px;overflow-wrap:normal}
   <li>heurística con máscara avanzada: 80,5&nbsp;%.</li>
  </ul>
  <div class="grid2">
-  <figure><div class="shot"><img src="../runs/FULL_c9d1c8d2/figuras/F5_exito_por_dificultad.svg" alt="F5: éxito por dificultad para las tres variantes" loading="lazy"></div>
+  <figure><div class="shot"><img src="../runs/FULL_c9d1c8d2/figuras/F5_exito_por_dificultad.svg" alt="Éxito por dificultad para las tres variantes" loading="lazy"></div>
   <figcaption><b>Éxito por dificultad.</b> Con hasta 4 obstáculos casi nunca hay uno en el camino, y las tres variantes llegan al 92&nbsp;% o más. En la pared con hueco ninguna pasa del 47&nbsp;%, y ahí se concentran los choques.</figcaption></figure>
-  <figure><div class="shot"><img src="../runs/FULL_c9d1c8d2/figuras/F7_trayectorias.svg" alt="F7: trayectorias de las tres variantes sobre tres mapas fijos" loading="lazy"></div>
+  <figure><div class="shot"><img src="../runs/FULL_c9d1c8d2/figuras/F7_trayectorias.svg" alt="Trayectorias de las tres variantes sobre tres mapas fijos" loading="lazy"></div>
   <figcaption><b>Trayectorias sobre tres mapas fijos.</b> Sin máscara y con la simple, en dos de los tres mapas el robot avanza enseguida y choca. Con la avanzada mira antes de avanzar (los puntos son paradas para girar). En la pared con hueco se queda sin salida hasta agotar el tiempo.</figcaption></figure>
  </div>
  <div class="cols">
   <div>
-   <h3>E2: ablaciones de la máscara avanzada</h3>
+   <h3>Qué aporta cada parte de la máscara avanzada</h3>
    <div class="tw"><table>
     <thead><tr><th>Variante</th><th class="n">Éxito %</th><th class="n">Paper %</th></tr></thead>
     <tbody>
@@ -322,27 +322,27 @@ pre code{font-size:13.5px;overflow-wrap:normal}
    <p>El rumbo que da la cámara es lo que más pesa: sin él, la memoria por sectores se corre con cada giro.</p>
   </div>
   <div>
-   <h3>E3: niveles de hardware</h3>
-   <p>H0 y H1 son el robot real, sin y con paragolpes. HS es un robot hipotético con el sonar en un servo que mide a −30°, 0° y +30° en cada parada, sin girar el chasis. Existe solo en simulación: se entrenó para decidir si convenía comprar el servo.</p>
+   <h3>¿Paragolpes o servo?</h3>
+   <p>La máscara avanzada se entrenó con tres robots: el real sin paragolpes, el real con paragolpes y uno hipotético con el sonar en un servo, que mide a −30°, 0° y +30° en cada parada sin girar el chasis. Este último existe solo en simulación: se entrenó para decidir si convenía comprar el servo.</p>
    <div class="tw"><table>
-    <thead><tr><th>Nivel</th><th class="n">Éxito %</th><th class="n">Limpio %</th><th class="n">Pasos</th></tr></thead>
+    <thead><tr><th>Robot</th><th class="n">Éxito %</th><th class="n">Limpio %</th><th class="n">Pasos</th></tr></thead>
     <tbody>
-     <tr><td>H0: sonar fijo</td><td class="n">87,9</td><td class="n">87,9</td><td class="n">13,8</td></tr>
-     <tr class="hi"><td>H1: + paragolpes</td><td class="n">96,8</td><td class="n">88,1</td><td class="n">16,3</td></tr>
-     <tr><td>HS: + servo, solo simulado</td><td class="n">87,6</td><td class="n">87,6</td><td class="n">7,6</td></tr>
+     <tr><td>Sonar fijo</td><td class="n">87,9</td><td class="n">87,9</td><td class="n">13,8</td></tr>
+     <tr class="hi"><td>Con paragolpes</td><td class="n">96,8</td><td class="n">88,1</td><td class="n">16,3</td></tr>
+     <tr><td>Con servo, solo simulado</td><td class="n">87,6</td><td class="n">87,6</td><td class="n">7,6</td></tr>
     </tbody>
    </table></div>
-   <p>El paragolpes sube el éxito 9 puntos, pero el éxito limpio queda igual: no evita choques, permite salir de ellos. El servo da el mismo éxito con poco más de la mitad de los pasos. La regla fijada antes de entrenar pedía 3 puntos de éxito o más para justificarlo, así que no se compró. El robot real usa H1.</p>
+   <p>El paragolpes sube el éxito 9 puntos, pero el éxito limpio queda igual: no evita choques, permite salir de ellos. El servo da el mismo éxito con poco más de la mitad de los pasos. La regla fijada antes de entrenar pedía 3 puntos de éxito o más para justificarlo, así que no se compró. El robot real lleva paragolpes.</p>
   </div>
  </div>
  <div class="cols">
   <div>
-   <h3>E0: hiperparámetros del paper</h3>
-   <figure><div class="shot"><img src="../runs/FULL_c9d1c8d2/figuras/F4_convergencia_hiperparametros.svg" alt="F4: convergencia con los hiperparámetros de este trabajo y los del paper" loading="lazy"></div>
+   <h3>Hiperparámetros del paper</h3>
+   <figure><div class="shot"><img src="../runs/FULL_c9d1c8d2/figuras/F4_convergencia_hiperparametros.svg" alt="Convergencia con los hiperparámetros de este trabajo y los del paper" loading="lazy"></div>
    <figcaption>Con γ = 0,999 y entropía 0,001, los del paper, las curvas son las mismas que con γ = 0,99 y 0,005 (3 semillas).</figcaption></figure>
   </div>
   <div>
-   <h3>E4: aleatorización de dominio</h3>
+   <h3>Aleatorización de dominio</h3>
    <div class="tw"><table>
     <thead><tr><th>Entrenada</th><th class="n">Nominal</th><th class="n">Rangos</th><th class="n">Al doble</th></tr></thead>
     <tbody>
@@ -365,7 +365,7 @@ pre code{font-size:13.5px;overflow-wrap:normal}
   <figure><div class="shot"><img src="../plan_robot_img/12_conexionado.svg" alt="Esquemático del conexionado: pack 2S, LM2596S, ESP32-S3, TB6612FNG, HC-SR04, finales de carrera y la cámara en la PC" loading="lazy"></div>
   <figcaption><b>Conexionado.</b> El pack 2S (6,0 a 8,4 V) alimenta en directo al TB6612FNG; el LM2596S da 5 V a la placa y al sonar. El eco del sonar baja a 3,3 V con un divisor. Los valores de resistencias y capacitores son de diseño; el divisor de batería se calibra contra el multímetro.</figcaption></figure>
  </div>
- <p>La cámara es una Logitech StreamCam por USB, montada inclinada sobre un costado de la arena (setup A), a 1080p en MJPEG y 60 cuadros por segundo. La pose se contesta en 30 ms de mediana. La arena mide 1,58 × 1,26 m.</p>
+ <p>La cámara es una Logitech StreamCam por USB, montada inclinada sobre un costado de la arena, a 1080p en MJPEG y 60 cuadros por segundo. La pose se contesta en 30 ms de mediana. La arena mide 1,58 × 1,26 m.</p>
  <p>Antes de los ensayos, la cámara midió cada primitiva, y las duraciones del firmware se ajustaron para que coincidieran con las del simulador. La política no se tocó.</p>
  <div class="tw"><table class="stack">
   <thead><tr><th>Magnitud</th><th>Simulador</th><th>Medido en el robot</th><th>¿Cubierto?</th></tr></thead>
@@ -385,13 +385,13 @@ pre code{font-size:13.5px;overflow-wrap:normal}
 
 <section class="band" id="sim2real"><div class="wrap">
  <h2>5. Sim2real: la política pasa sin reentrenar y la PC verifica cada paso</h2>
- <figure><div class="shot"><img src="../plan_robot_img/13_sim2real_arena.svg" alt="Sim2real en la práctica: antes de los ensayos, cada paso en la arena en modo REMOTO, y la brecha que vuelve al simulador" loading="lazy"></div>
+ <figure><div class="shot"><img src="../plan_robot_img/13_sim2real_arena.svg" alt="Sim2real en la práctica: antes de los ensayos, cada paso en la arena con la red en la PC, y la brecha que vuelve al simulador" loading="lazy"></div>
  <figcaption>A la izquierda, lo que se hace una vez antes de los ensayos. En el centro, un paso en la arena: la cámara da la pose, el robot arma la observación y la máscara, la PC elige con la política y el robot ejecuta la acción. A la derecha, la brecha medida, que vuelve al simulador en la próxima vuelta.</figcaption></figure>
  <ul>
-  <li><b>Política.</b> E3/H1, semilla 0, de la corrida <code>FULL_c9d1c8d2</code> (paquete <code>f82d285c</code>), sin reentrenar.</li>
-  <li><b>Modo <code>REMOTO</code>.</b> El robot arma en C la observación y la máscara, la PC corre la red y devuelve los logits, y el robot ejecuta la acción permitida de mayor logit. Entre este modo y la red a bordo cambia un solo módulo: la política.</li>
-  <li><b>Dónde corre la red.</b> Los 33 ensayos de la sección 6 se hicieron en modo <code>REMOTO</code>, así que la red de 64-64 corrió en la PC: <code>pc/pc_en_el_lazo.py</code> carga el paquete y calcula los logits en numpy con float32, con la misma cuenta que el firmware. El ESP32 también tiene la red (modo <code>A_BORDO</code>), que ocupa 27 KB, y la corre en la autoprueba al cargar el paquete. El 10/12 se corrieron 3 pares de episodios con la red en cada lado: sección 7.</li>
-  <li><b>Paquete <code>.pol</code>.</b> Trae los pesos, los parámetros del contrato con que se entrenó y los vectores de referencia. Se carga por WiFi, y el robot lo prueba al cargarlo: en 1.000 pasos, los logits difieren 2,4e-6 o menos. El firmware se actualiza por WiFi (OTA).</li>
+  <li><b>Política.</b> La de la máscara avanzada para el robot con paragolpes, una de sus semillas, tal como salió de la simulación.</li>
+  <li><b>La red corre en la PC o en el ESP32.</b> El robot arma en C la observación y la máscara. Con la red en la PC, se las manda, la PC devuelve los logits y el robot ejecuta la acción permitida de mayor logit; la PC hace la cuenta en numpy con float32, igual que el firmware. Entre un modo y el otro cambia un solo módulo del firmware.</li>
+  <li><b>Dónde corrió en cada ensayo.</b> Los 33 ensayos de la sección 6 se corrieron con la red en la PC. El ESP32 también tiene la red, que ocupa 27 KB, y la corre en una autoprueba al cargarla. El 10/12 se corrieron 3 pares de episodios con la red en cada lado (sección 7).</li>
+  <li><b>Paquete de la política.</b> Trae los pesos, los parámetros con que se armó la observación en el entrenamiento y los vectores de referencia. Se carga por WiFi, y el robot lo prueba al cargarlo: en 1.000 pasos, los logits difieren 2,4e-6 o menos. El firmware también se actualiza por WiFi.</li>
   <li><b>Recálculo.</b> La PC rehace cada paso en Python con los datos crudos de la telemetría. En todos los episodios dio lo mismo que el robot: logits con diferencias de 2e-6 o menos.</li>
   <li><b>Árbitro.</b> La cámara decide el resultado:
    <ul>
@@ -408,25 +408,25 @@ pre code{font-size:13.5px;overflow-wrap:normal}
  <div class="tw"><table class="stack">
   <thead><tr><th>Serie</th><th>Qué se probó</th><th class="n">Llegadas</th><th class="n">Sin contacto</th><th class="n">Simulación</th></tr></thead>
   <tbody>
-   <tr><td>A: arena vacía</td><td>Los pares de inicio y objetivo de la disposición A; objetivo por coordenadas</td><td class="n">8 de 8</td><td class="n">8 de 8</td><td class="n">99,7&nbsp;%</td></tr>
-   <tr><td>ID 5, sin obstáculos</td><td>Objetivo marcado en el piso: a la espalda, de costado, de frente y en diagonal larga</td><td class="n">5 de 5</td><td class="n">5 de 5</td><td class="n">—</td></tr>
+   <tr><td>Arena vacía</td><td>Los pares de inicio y objetivo de una de las disposiciones simuladas; objetivo dado por coordenadas</td><td class="n">8 de 8</td><td class="n">8 de 8</td><td class="n">99,7&nbsp;%</td></tr>
+   <tr><td>Objetivo marcado, sin obstáculos</td><td>Un marcador en el piso como objetivo: a la espalda, de costado, de frente y en diagonal larga</td><td class="n">5 de 5</td><td class="n">5 de 5</td><td class="n">—</td></tr>
    <tr><td>Una caja</td><td>Caja de 22 × 12,5 × 10,5 cm en el camino, en otra posición en casi cada corrida</td><td class="n">10 de 10</td><td class="n">10 de 10</td><td class="n">—</td></tr>
    <tr><td>Dos cajas</td><td>La caja blanca y una azul de 32 × 14 × 18 cm; en 7 de 10, a 6 cm o menos una de otra</td><td class="n">7 de 10</td><td class="n">3 de 10</td><td class="n">99,5 y 78,5&nbsp;%</td></tr>
   </tbody>
-  <caption>Las tres primeras series terminaban el episodio con el primer contacto. En la de dos cajas se usó la regla del entrenamiento de H1, en la que un contacto suelto no termina el episodio; por eso se cuentan aparte las llegadas y las llegadas sin contacto. La simulación de las dos cajas es la disposición B (tres cajas, 3 semillas). Los intentos anulados y las corridas fuera de serie, con sus motivos, están en <code>sim2real/reales/LEEME.md</code>.</caption>
+  <caption>Las tres primeras series terminaban el episodio con el primer contacto. En la de dos cajas se usó la regla del entrenamiento con paragolpes, en la que un contacto suelto no termina el episodio; por eso se cuentan aparte las llegadas y las llegadas sin contacto. La cifra simulada de dos cajas viene de una disposición con tres cajas (3 semillas). Los intentos anulados y las corridas fuera de serie, con sus motivos, están en el registro de los ensayos.</caption>
  </table></div>
 
  <h3>Cuatro episodios, vistos desde la cámara</h3>
  <p>Cada GIF es el video de la cámara con lo que dibujó el servidor: el círculo de llegada en verde, el recorrido del robot en celeste y las cajas medidas en rojo. Abajo se leen el tiempo, el paso, la acción y la distancia al objetivo.</p>
  <div class="gal">
   <figure class="gif"><img src="../gifs_0_obstaculos/episodio5.gif" alt="Episodio sin obstáculos: el robot gira, avanza en diagonal y llega al objetivo" loading="lazy">
-  <figcaption><span class="tag ok">Llegó, sin contacto</span><b>Sin obstáculos, objetivo a la espalda.</b> El objetivo estaba a 1,09 m y a −169° del frente. El robot gira para mirar, avanza en dos tramos y termina a 10,0 cm, en 22 pasos. Serie con el ID 5, episodio 1.</figcaption></figure>
+  <figcaption><span class="tag ok">Llegó, sin contacto</span><b>Sin obstáculos, objetivo a la espalda.</b> El objetivo estaba a 1,09 m y a −169° del frente. El robot gira para mirar, avanza en dos tramos y termina a 10,0 cm, en 22 pasos.</figcaption></figure>
   <figure class="gif"><img src="../gifs_1_obstaculos/episodio10.gif" alt="Episodio con una caja atravesada: el robot la rodea por un costado y llega" loading="lazy">
-  <figcaption><span class="tag ok">Llegó, sin contacto</span><b>Una caja atravesada en la recta.</b> La recta entre el inicio y el objetivo cruza la caja. El robot la rodea sin tocarla y termina a 7,4 cm, en 19 pasos. Serie de una caja, corrida 1.</figcaption></figure>
+  <figcaption><span class="tag ok">Llegó, sin contacto</span><b>Una caja atravesada en la recta.</b> La recta entre el inicio y el objetivo cruza la caja. El robot la rodea sin tocarla y termina a 7,4 cm, en 19 pasos.</figcaption></figure>
   <figure class="gif"><img src="../gifs_2_obstaculos/episodio5.gif" alt="Episodio con dos cajas: el robot las rodea y llega a 2 cm del objetivo" loading="lazy">
-  <figcaption><span class="tag ok">Llegó, sin contacto</span><b>Dos cajas separadas.</b> Las cajas quedan a 14 cm una de otra. El robot las rodea y termina a 2,0 cm, en 25 pasos. Serie de dos cajas, corrida 11.</figcaption></figure>
+  <figcaption><span class="tag ok">Llegó, sin contacto</span><b>Dos cajas separadas.</b> Las cajas quedan a 14 cm una de otra. El robot las rodea y termina a 2,0 cm, en 25 pasos.</figcaption></figure>
   <figure class="gif"><img src="../gifs_2_obstaculos/episodio3_fallo.gif" alt="Episodio con dos cajas en línea: el robot avanza contra una esquina y queda trabado" loading="lazy">
-  <figcaption><span class="tag ko">Choque, atascado</span><b>Dos cajas en línea, a 2 cm.</b> En el paso 11 avanza hacia la esquina de la caja azul, que el sonar no ve. Queda trabado de costado y repite el giro, hasta que la PC lo para en el paso 34. Serie de dos cajas, corrida 8.</figcaption></figure>
+  <figcaption><span class="tag ko">Choque, atascado</span><b>Dos cajas en línea, a 2 cm.</b> En el paso 11 avanza hacia la esquina de la caja azul, que el sonar no ve. Queda trabado de costado y repite el giro, hasta que la PC lo para en el paso 34.</figcaption></figure>
  </div>
 
  <h3>Lo que se vio</h3>
@@ -434,37 +434,37 @@ pre code{font-size:13.5px;overflow-wrap:normal}
   <li><b>Primero mira alrededor.</b> Aun con el objetivo de frente, la política gira hacia los costados antes de avanzar. La máscara obliga a mirar los hombros.</li>
   <li><b>Giros alternados frente a una caja.</b> Muy cerca de la caja, la máscara no deja avanzar; al girar 30° el sonar ve libre y la política vuelve a girar hacia el objetivo. Pasaron hasta 45 pasos así con una caja, y de 100 a 110 frente a dos cajas en línea. Casi siempre terminó saliendo con un avance largo hacia un costado.</li>
   <li><b>Pasarse del objetivo.</b> Si queda a 13–16 cm, el avance largo siguiente lo lleva al otro lado, con 5 a 14 pasos de más.</li>
-  <li><b>Sin cámara durante 4 pasos.</b> En la corrida 13 se dobló el papel del marcador y la cámara perdió al robot. El robot siguió con su propia estimación y llegó a 8,4 cm.</li>
-  <li><b>Pausa por WiFi.</b> En la corrida 9 no llegó una decisión y el robot se pausó 134 s; se reanudó sin perder el episodio.</li>
+  <li><b>Sin cámara durante 4 pasos.</b> En un episodio se dobló el papel del marcador y la cámara perdió al robot. El robot siguió con su propia estimación y llegó a 8,4 cm.</li>
+  <li><b>Pausa por WiFi.</b> En otro no llegó una decisión y el robot se pausó 134 s; se reanudó sin perder el episodio.</li>
  </ul>
 </div></section>
 
 <section class="band" id="pc_vs_esp32"><div class="wrap">
  <h2>7. La red en el ESP32 decide 12 veces más rápido, pero el paso casi no cambia</h2>
- <p>El 10/12 se corrió por primera vez la red de 64-64 a bordo en episodios. Se hicieron 3 pares con las dos cajas. En cada par, el robot salió del mismo inicio hacia el mismo objetivo, una vez con la red en la PC (<code>REMOTO</code>) y otra en el ESP32 (<code>A_BORDO</code>). Se usaron el mismo paquete <code>f82d285c</code>, el mismo firmware y la misma cámara.</p>
+ <p>El 10/12 se corrió por primera vez la red de 64-64 a bordo en episodios. Se hicieron 3 pares con las dos cajas. En cada par, el robot salió del mismo inicio hacia el mismo objetivo, una vez con la red en la PC y otra en el ESP32. Se usaron la misma política, el mismo firmware y la misma cámara.</p>
  <ul>
   <li><b>El mismo inicio.</b> Después del primer episodio de cada par, el operador volvió a poner el robot a mano. El segundo se arrancaba con el robot a 2 cm o menos y a 3° o menos del primero, medido con la cámara, y con las cajas a 1 cm o menos de donde estaban. Quedó a 0,7 cm y 3,1°, a 0,9 cm y 2,4°, y a 1,1 cm y 0,8°.</li>
-  <li><b>Orden alternado.</b> En los pares 1 y 3 corrió primero <code>REMOTO</code>, y en el 2, <code>A_BORDO</code>. Así la descarga del pack no favorece a un modo; de todos modos, el pack midió entre 7,74 y 7,71&nbsp;V al empezar cada episodio.</li>
-  <li><b>Qué se mide.</b> El robot registra en cada paso <code>t_inferencia_us</code>: el tiempo desde que empieza a armar la observación hasta que tiene los logits. En <code>REMOTO</code> incluye la ida y vuelta por WiFi. Para separar la red del viaje, el servidor anota además cuánto tarda la red en la PC (<code>decisiones.jsonl</code>).</li>
+  <li><b>Orden alternado.</b> En los pares 1 y 3 corrió primero la red en la PC, y en el 2, la red en el ESP32. Así la descarga del pack no favorece a un modo; de todos modos, el pack midió entre 7,74 y 7,71&nbsp;V al empezar cada episodio.</li>
+  <li><b>Qué se mide.</b> El robot registra en cada paso el tiempo de decisión: desde que empieza a armar la observación hasta que tiene los logits. Con la red en la PC incluye la ida y vuelta por WiFi. Para separar la red del viaje, el servidor anota además cuánto tarda la red en la PC.</li>
  </ul>
  <div class="kpis">
   <div class="kpi"><b>0,80&nbsp;ms</b><span>Decisión en el ESP32, mediana; máximo 1,23&nbsp;ms en 113 decisiones</span></div>
-  <div class="kpi"><b>9,9&nbsp;ms</b><span>Decisión en <code>REMOTO</code>, mediana; p95 42&nbsp;ms y máximo 111&nbsp;ms. La red sola tarda 46&nbsp;µs</span></div>
+  <div class="kpi"><b>9,9&nbsp;ms</b><span>Decisión con la red en la PC, mediana; p95 42&nbsp;ms y máximo 111&nbsp;ms. La red sola tarda 46&nbsp;µs</span></div>
   <div class="kpi"><b>738 / 747&nbsp;ms</b><span>Paso completo, mediana, a bordo y en la PC: decidir es el 0,1 y el 2,1&nbsp;% del episodio</span></div>
  </div>
  <div class="tw"><table class="stack">
-  <thead><tr><th>Par</th><th>Modo</th><th>Resultado</th><th class="n">Pasos</th><th class="n">Duración</th><th class="n">Distancia final</th><th class="n">Decisión: mediana / p95 / máx.</th><th class="n">Paso (mediana)</th></tr></thead>
+  <thead><tr><th>Par</th><th>Red</th><th>Resultado</th><th class="n">Pasos</th><th class="n">Duración</th><th class="n">Distancia final</th><th class="n">Decisión: mediana / p95 / máx.</th><th class="n">Paso (mediana)</th></tr></thead>
   <tbody>
-   <tr><td>1</td><td class="nw"><code>REMOTO</code></td><td><span class="tag ok">Llegó, sin contacto</span></td><td class="n">19</td><td class="n">15,7 s</td><td class="n">6,4 cm</td><td class="n">13,3 / 51 / 53 ms</td><td class="n">758 ms</td></tr>
-   <tr><td>1</td><td class="nw"><code>A_BORDO</code></td><td><span class="tag ok">Llegó, sin contacto</span></td><td class="n">20</td><td class="n">16,7 s</td><td class="n">7,8 cm</td><td class="n">0,80 / 1,03 / 1,10 ms</td><td class="n">739 ms</td></tr>
-   <tr><td>2</td><td class="nw"><code>A_BORDO</code></td><td><span class="tag ok">Llegó, sin contacto</span></td><td class="n">25</td><td class="n">20,4 s</td><td class="n">5,3 cm</td><td class="n">0,80 / 0,90 / 1,17 ms</td><td class="n">740 ms</td></tr>
-   <tr><td>2</td><td class="nw"><code>REMOTO</code></td><td><span class="tag ok">Llegó, sin contacto</span></td><td class="n">22</td><td class="n">19,0 s</td><td class="n">8,2 cm</td><td class="n">9,0 / 36 / 107 ms</td><td class="n">758 ms</td></tr>
-   <tr><td>3</td><td class="nw"><code>REMOTO</code></td><td><span class="tag ko">Tiempo agotado</span></td><td class="n">150</td><td class="n">114,7 s</td><td class="n">76,4 cm</td><td class="n">9,7 / 36 / 111 ms</td><td class="n">746 ms</td></tr>
-   <tr><td>3</td><td class="nw"><code>A_BORDO</code></td><td><span class="tag ko">Parado en el paso 62</span> <span class="tag ok">Siguió y llegó en el 67</span></td><td class="n">62 + 5</td><td class="n">47,4 + 4,7 s</td><td class="n">6,2 cm</td><td class="n">0,80 / 0,84 / 1,23 ms</td><td class="n">734 ms</td></tr>
-   <tr class="hi"><td>Total</td><td class="nw"><code>REMOTO</code></td><td>2 de 3</td><td class="n">191</td><td class="n">149 s</td><td class="n"></td><td class="n">9,9 / 42 / 111 ms</td><td class="n">747 ms</td></tr>
-   <tr class="hi"><td>Total</td><td class="nw"><code>A_BORDO</code></td><td>3 de 3, una con continuación</td><td class="n">113</td><td class="n">89 s</td><td class="n"></td><td class="n">0,80 / 0,90 / 1,23 ms</td><td class="n">738 ms</td></tr>
+   <tr><td>1</td><td class="nw">PC</td><td><span class="tag ok">Llegó, sin contacto</span></td><td class="n">19</td><td class="n">15,7 s</td><td class="n">6,4 cm</td><td class="n">13,3 / 51 / 53 ms</td><td class="n">758 ms</td></tr>
+   <tr><td>1</td><td class="nw">ESP32</td><td><span class="tag ok">Llegó, sin contacto</span></td><td class="n">20</td><td class="n">16,7 s</td><td class="n">7,8 cm</td><td class="n">0,80 / 1,03 / 1,10 ms</td><td class="n">739 ms</td></tr>
+   <tr><td>2</td><td class="nw">ESP32</td><td><span class="tag ok">Llegó, sin contacto</span></td><td class="n">25</td><td class="n">20,4 s</td><td class="n">5,3 cm</td><td class="n">0,80 / 0,90 / 1,17 ms</td><td class="n">740 ms</td></tr>
+   <tr><td>2</td><td class="nw">PC</td><td><span class="tag ok">Llegó, sin contacto</span></td><td class="n">22</td><td class="n">19,0 s</td><td class="n">8,2 cm</td><td class="n">9,0 / 36 / 107 ms</td><td class="n">758 ms</td></tr>
+   <tr><td>3</td><td class="nw">PC</td><td><span class="tag ko">Tiempo agotado</span></td><td class="n">150</td><td class="n">114,7 s</td><td class="n">76,4 cm</td><td class="n">9,7 / 36 / 111 ms</td><td class="n">746 ms</td></tr>
+   <tr><td>3</td><td class="nw">ESP32</td><td><span class="tag ko">Parado en el paso 62</span> <span class="tag ok">Siguió y llegó en el 67</span></td><td class="n">62 + 5</td><td class="n">47,4 + 4,7 s</td><td class="n">6,2 cm</td><td class="n">0,80 / 0,84 / 1,23 ms</td><td class="n">734 ms</td></tr>
+   <tr class="hi"><td>Total</td><td class="nw">PC</td><td>2 de 3</td><td class="n">191</td><td class="n">149 s</td><td class="n"></td><td class="n">9,9 / 42 / 111 ms</td><td class="n">747 ms</td></tr>
+   <tr class="hi"><td>Total</td><td class="nw">ESP32</td><td>3 de 3, una con continuación</td><td class="n">113</td><td class="n">89 s</td><td class="n"></td><td class="n">0,80 / 0,90 / 1,23 ms</td><td class="n">738 ms</td></tr>
   </tbody>
-  <caption>Dos cajas, con la regla de contacto del entrenamiento de H1 y la regla de atascado. En las filas de total, «Pasos» cuenta las decisiones. En el par 3, en <code>A_BORDO</code>, la PC paró al robot por «giro bloqueado»: en los pasos 57 a 62 la cámara midió giros de 0° a 10°, de 16° a 39° pedidos, sin paragolpes. El operador vio que no estaba trabado, y el episodio siguió desde la misma posición en un tramo nuevo (abajo). Con las reglas de la sección 6, cuenta como choque. Detalle: <code>sim2real/reales/2026-12-10_remoto_vs_a_bordo.csv</code>.</caption>
+  <caption>Dos cajas, con la regla de contacto del entrenamiento con paragolpes y la regla de atascado. En las filas de total, «Pasos» cuenta las decisiones. En el par 3, con la red en el ESP32, la PC paró al robot por «giro bloqueado»: en los pasos 57 a 62 la cámara midió giros de 0° a 10°, de 16° a 39° pedidos, sin paragolpes. El operador vio que no estaba trabado, y el episodio siguió desde la misma posición en un tramo nuevo (abajo). Con las reglas de la sección 6, cuenta como choque. El detalle está en el registro de los ensayos.</caption>
  </table></div>
 
  <h3>Un paso del robot, en el código</h3>
@@ -500,19 +500,19 @@ pre code{font-size:13.5px;overflow-wrap:normal}
    <tr><td>Qué viaja</td><td>Un datagrama <code>PEDIDO_DECISION</code> con el episodio, el paso, los 36 valores y la máscara; vuelve <code>DECISION</code> con los 5 logits</td><td>Nada: la decisión no sale del robot</td></tr>
    <tr><td>Cómo espera el robot</td><td><code>PoliticaRemota::decidir</code> revisa el buzón cada 1&nbsp;ms, reenvía el pedido cada 300&nbsp;ms y espera hasta 2&nbsp;s (<code>remota.espera_ms</code>); si no llega, se pausa (<code>SIN_PC</code>)</td><td>No espera: la cuenta se hace en el mismo lazo</td></tr>
    <tr><td>Tiempo medido</td><td>9,9&nbsp;ms de mediana, 111&nbsp;ms de máximo; la red sola, 46&nbsp;µs</td><td>0,80&nbsp;ms de mediana y 1,23&nbsp;ms de máximo, con la observación incluida</td></tr>
-   <tr><td>Si se corta el WiFi</td><td>Se pausa a los 2&nbsp;s sin respuesta (pasó el 8/12, en la corrida 9: 134&nbsp;s de pausa)</td><td>Decide igual. Sin la pose de la cámara sigue hasta 5 pasos con su estimación, y se pausa si pasa 1&nbsp;s sin latido</td></tr>
+   <tr><td>Si se corta el WiFi</td><td>Se pausa a los 2&nbsp;s sin respuesta (pasó una vez el 8/12: 134&nbsp;s de pausa)</td><td>Decide igual. Sin la pose de la cámara sigue hasta 5 pasos con su estimación, y se pausa si pasa 1&nbsp;s sin latido</td></tr>
   </tbody>
  </table></div>
 
  <h3>La demora del WiFi</h3>
- <p>De los 9,9&nbsp;ms de mediana en <code>REMOTO</code>, la red tarda 46&nbsp;µs y el contrato del robot, menos de 0,8&nbsp;ms. El resto, unos 9&nbsp;ms, es el camino de ida y vuelta:</p>
+ <p>De los 9,9&nbsp;ms de mediana con la red en la PC, la red tarda 46&nbsp;µs, y armar la observación y la máscara en el robot, menos de 0,8&nbsp;ms. El resto, unos 9&nbsp;ms, es el camino de ida y vuelta:</p>
  <ol>
   <li>El datagrama sale del robot, pasa por el punto de acceso y llega a la PC.</li>
   <li>El hilo de recepción lo pone en la cola, y el hilo de decisión despierta, calcula y responde.</li>
   <li>La respuesta hace el mismo camino de vuelta.</li>
   <li>En el robot hay dos esperas de hasta 1&nbsp;ms cada una: la tarea de red lee el socket una vez por milisegundo, y el control revisa el buzón cada milisegundo.</li>
  </ol>
- <p>Lo que más cambia entre los modos es la variación. En <code>REMOTO</code>, el 23&nbsp;% de las decisiones pasó de 20&nbsp;ms, con picos de 107 y 111&nbsp;ms; a bordo, el desvío es de 0,07&nbsp;ms. Los picos vienen del WiFi y de la PC, por varias causas posibles:</p>
+ <p>Lo que más cambia entre los modos es la variación. Con la red en la PC, el 23&nbsp;% de las decisiones pasó de 20&nbsp;ms, con picos de 107 y 111&nbsp;ms; a bordo, el desvío es de 0,07&nbsp;ms. Los picos vienen del WiFi y de la PC, por varias causas posibles:</p>
  <ul>
   <li>retransmisiones con una señal de −65 a −78&nbsp;dBm;</li>
   <li>el mismo enlace lleva además las poses, la telemetría y el latido;</li>
@@ -520,7 +520,7 @@ pre code{font-size:13.5px;overflow-wrap:normal}
  </ul>
  <p>No se midió cuánto aporta cada una.</p>
  <div class="tw"><table>
-  <thead><tr><th>En qué se va un paso (media)</th><th class="n"><code>REMOTO</code></th><th class="n"><code>A_BORDO</code></th></tr></thead>
+  <thead><tr><th>En qué se va un paso (media)</th><th class="n">Red en la PC</th><th class="n">Red en el ESP32</th></tr></thead>
   <tbody>
    <tr><td>Mover (depende de la mezcla de acciones)</td><td class="n">322 ms</td><td class="n">350 ms</td></tr>
    <tr><td>Frenar y asentar</td><td class="n">250 ms</td><td class="n">250 ms</td></tr>
@@ -544,9 +544,9 @@ pre code{font-size:13.5px;overflow-wrap:normal}
  <ul>
   <li><b>Decidir no es el cuello de botella.</b> Llevar la red al ESP32 le saca al paso unos 15&nbsp;ms de media (2&nbsp;%). El paso se va en mover, frenar, asentar y medir.</li>
   <li><b>La red da lo mismo en los dos lados.</b> En los 7 tramos, el recálculo en la PC coincide con el robot, con logits a 1,9e-6 o menos.</li>
-  <li><b>Por qué se separan los recorridos.</b> En el par 1, los dos inicios quedan a 3°, pero de los dos lados de −135°. Ese es el límite de redondeo de la grilla de rumbos de 30°: los giros van hasta el rumbo vecino de la grilla (<code>contrato::giroPedido</code>). Por eso el primer giro pidió 17° en un modo y 44° en el otro, y desde ahí el sonar vio cosas distintas. En los pares 2 y 3, las acciones fueron iguales hasta los pasos 4 y 8.</li>
-  <li><b>El par 3 falló en <code>REMOTO</code> como las fallas de la sección 6.</b> Las dos cajas, a 1&nbsp;cm una de otra y en diagonal sobre la recta, forman una pared. El robot no la cruzó: pasó los 150 pasos del lado del inicio, alternando giros y avances cortos. En <code>A_BORDO</code> la rodeó por la punta de la caja blanca, y ahí lo paró la regla de atascado. Como los recorridos se separan desde el paso 8, esa diferencia no se le puede atribuir al modo.</li>
-  <li><b>La continuación.</b> El firmware no puede retomar un episodio. Por eso el servidor tiene ahora <code>continuar EPISODIO</code>: arranca un episodio nuevo desde donde está el robot, con los pasos que faltaban hasta 150, y anota de cuál sigue. El tramo nuevo empieza con la memoria del contrato vacía. Se corrió con <code>bloqueos no</code>, que anota los pasos bloqueados pero no los cuenta para parar al robot; el paragolpes sí cuenta. El primer giro anduvo, y en 5 pasos llegó a 6,2&nbsp;cm. El GIF de los dos tramos está en <code>gifs_remoto_vs_a_bordo/</code>.</li>
+  <li><b>Por qué se separan los recorridos.</b> En el par 1, los dos inicios quedan a 3°, pero de los dos lados de −135°. Ese es el límite de redondeo de la grilla de rumbos de 30°: los giros van hasta el rumbo vecino de la grilla. Por eso el primer giro pidió 17° en un modo y 44° en el otro, y desde ahí el sonar vio cosas distintas. En los pares 2 y 3, las acciones fueron iguales hasta los pasos 4 y 8.</li>
+  <li><b>El par 3 falló con la red en la PC como las fallas de la sección 6.</b> Las dos cajas, a 1&nbsp;cm una de otra y en diagonal sobre la recta, forman una pared. El robot no la cruzó: pasó los 150 pasos del lado del inicio, alternando giros y avances cortos. Con la red en el ESP32 la rodeó por la punta de la caja blanca, y ahí lo paró la regla de atascado. Como los recorridos se separan desde el paso 8, esa diferencia no se le puede atribuir al modo.</li>
+  <li><b>La continuación.</b> El firmware no puede retomar un episodio. Por eso el servidor tiene ahora un comando que arranca un episodio nuevo desde donde está el robot, con los pasos que faltaban hasta 150, y anota de cuál sigue. El tramo nuevo empieza con la memoria de sectores vacía. Se corrió con una opción que anota los pasos bloqueados pero no los cuenta para parar al robot; el paragolpes sí cuenta. El primer giro anduvo, y en 5 pasos llegó a 6,2&nbsp;cm. En el repositorio hay un GIF con los dos tramos.</li>
   <li><b>A bordo, el robot sigue necesitando a la PC,</b> pero solo para la pose de la cámara y para el latido.</li>
  </ul>
 </div></section>
@@ -558,7 +558,7 @@ pre code{font-size:13.5px;overflow-wrap:normal}
   <tbody>
    <tr><td>MaskablePPO se cortaba en la primera actualización</td><td>El entorno guardaba la acción previa como una vista del arreglo de SB3; al reiniciar escribía −1 y SB3 guardaba esa acción</td><td>El entorno copia las acciones antes de usarlas</td></tr>
    <tr><td>En paralelo, pesos distintos que en serie</td><td>La cantidad de hilos de CPU cambia el orden de las sumas</td><td>Con los mismos hilos coinciden bit a bit; cada corrida guarda los hilos</td></tr>
-   <tr><td>Las curvas quedan planas a los 0,5 M pasos</td><td>Con 1 a 4 obstáculos casi nunca hay uno en el camino</td><td>Se informa así. Pendiente: mapas más difíciles antes de una configuración <code>v1</code></td></tr>
+   <tr><td>Las curvas quedan planas a los 0,5 M pasos</td><td>Con 1 a 4 obstáculos casi nunca hay uno en el camino</td><td>Se informa así. Pendiente: mapas más difíciles en la próxima configuración</td></tr>
    <tr><td>El primer disparo del sonar casi nunca respondía</td><td>Con el primero mudo y los otros dos sin eco, mirando en diagonal a un rincón, el firmware lo tomaba como falla del módulo</td><td>Un disparo descartado antes de los tres que cuentan</td></tr>
    <tr><td>Poses atrasadas medio segundo</td><td>Cuadros que esperaban en la cola de la cámara; la causa de la cola no se encontró, y las marcas de la cámara se adelantan 2,8 ms por segundo</td><td>Marcas con el reloj de la PC; se descartan los cuadros anteriores al pedido</td></tr>
    <tr><td>Choques contra esquinas</td><td>El sonar real no ve una esquina en diagonal; el simulado sí</td><td>Sin arreglo todavía: es el primer cambio del simulador</td></tr>
@@ -566,7 +566,7 @@ pre code{font-size:13.5px;overflow-wrap:normal}
    <tr><td>Roces que el paragolpes no registra</td><td>Los finales de carrera están solo adelante</td><td>Los anota quien opera, con el video como respaldo</td></tr>
   </tbody>
  </table></div>
- <p class="note">Detalle, con evidencia y efecto de cada cambio: <code>informe/bitacora.md</code> y <code>sim2real/reales/LEEME.md</code>.</p>
+ <p class="note">El detalle de cada caso, con la evidencia y el efecto de cada cambio, está en la bitácora y en el registro de los ensayos.</p>
 </div></section>
 
 <section class="band" id="conclusiones"><div class="wrap">
@@ -578,14 +578,14 @@ pre code{font-size:13.5px;overflow-wrap:normal}
   <li><b>Con dos cajas aparece la brecha.</b> 7 de 10 llegadas [40; 89] y 3 de 10 limpias [11; 60], contra 99,5&nbsp;% y 78,5&nbsp;% en simulación. Las cifras simuladas quedan fuera de los intervalos aun con 10 corridas.</li>
   <li><b>Tres supuestos del simulador no se cumplen:</b>
    <ul>
-    <li><b>El sonar ve las esquinas.</b> Una cara lisa refleja como un espejo: desde la diagonal de una esquina ninguna cara devuelve el eco, y la arista devuelve muy poco. Pasó en el 5,2&nbsp;% de los pasos con dos cajas, contra el 0,7&nbsp;% con una, y así empezaron los choques de las corridas 5, 8 y 10.</li>
+    <li><b>El sonar ve las esquinas.</b> Una cara lisa refleja como un espejo: desde la diagonal de una esquina ninguna cara devuelve el eco, y la arista devuelve muy poco. Pasó en el 5,2&nbsp;% de los pasos con dos cajas, contra el 0,7&nbsp;% con una, y así empezaron tres de los choques.</li>
     <li><b>El robot es un círculo y los giros no chocan.</b> El chasis real se traba de costado contra una caja. Las tres fallas terminaron así.</li>
     <li><b>El paragolpes detecta de costado.</b> Los finales de carrera reales solo detectan adelante.</li>
    </ul>
    El primero inicia la mayoría de los choques, y el segundo los convierte en fallas.</li>
   <li><b>Dos diferencias más, menores.</b> El sonar está a 11 cm del eje y no a 8: la política ve los obstáculos 3 cm más cerca de lo que están. Además, los avances se desvían a los dos lados, y el simulador los desvía solo a la izquierda.</li>
   <li><b>La política hace lo que aprendió con lo que el simulador le mostraba.</b> El arreglo va en el simulador, que es lo que prevé el lazo de sim2real: medir la brecha, corregir el modelo, reentrenar y repetir.</li>
-  <li><b>Cuidado con la comparación.</b> Las disposiciones reales de dos cajas son más difíciles que la B simulada. Para separar cuánto pesa la disposición y cuánto el modelo, falta correr en simulación las mismas 10 disposiciones.</li>
+  <li><b>Cuidado con la comparación.</b> Las disposiciones reales de dos cajas son más difíciles que la simulada. Para separar cuánto pesa la disposición y cuánto el modelo, falta correr en simulación las mismas 10 disposiciones.</li>
  </ul>
  <h3>Contra el paper de referencia</h3>
  <ul>
@@ -615,7 +615,7 @@ pre code{font-size:13.5px;overflow-wrap:normal}
   <li>Hacer especular el sonar del simulador: una cara solo devuelve el eco si el pie de la perpendicular desde el sonar cae sobre ella, a 50° o menos del eje.</li>
   <li>Poner el chasis real en el simulador, con choques durante los giros y paragolpes solo adelante.</li>
   <li>Corregir la posición del sonar (11 cm) y el desvío de los avances.</li>
-  <li>Reentrenar E3/H1 y repetir la serie de dos cajas con el mismo protocolo.</li>
+  <li>Reentrenar la política del robot con paragolpes y repetir la serie de dos cajas con el mismo protocolo.</li>
  </ol>
 </div></section>
 
