@@ -556,13 +556,11 @@ pre code{font-size:13.5px;overflow-wrap:normal}
  <div class="tw"><table class="stack">
   <thead><tr><th>Problema</th><th>Causa</th><th>Qué se hizo</th></tr></thead>
   <tbody>
-   <tr><td><code>pip</code> no podía bajar paquetes</td><td>El DNS del proveedor bloquea el servidor de archivos de PyPI</td><td>Se usó un venv que ya tenía las versiones, fijadas igual en Colab</td></tr>
    <tr><td>MaskablePPO se cortaba en la primera actualización</td><td>El entorno guardaba la acción previa como una vista del arreglo de SB3; al reiniciar escribía −1 y SB3 guardaba esa acción</td><td>El entorno copia las acciones antes de usarlas</td></tr>
    <tr><td>En paralelo, pesos distintos que en serie</td><td>La cantidad de hilos de CPU cambia el orden de las sumas</td><td>Con los mismos hilos coinciden bit a bit; cada corrida guarda los hilos</td></tr>
    <tr><td>Las curvas quedan planas a los 0,5 M pasos</td><td>Con 1 a 4 obstáculos casi nunca hay uno en el camino</td><td>Se informa así. Pendiente: mapas más difíciles antes de una configuración <code>v1</code></td></tr>
    <tr><td>El primer disparo del sonar casi nunca respondía</td><td>Con el primero mudo y los otros dos sin eco, mirando en diagonal a un rincón, el firmware lo tomaba como falla del módulo</td><td>Un disparo descartado antes de los tres que cuentan</td></tr>
    <tr><td>Poses atrasadas medio segundo</td><td>Cuadros que esperaban en la cola de la cámara; la causa de la cola no se encontró, y las marcas de la cámara se adelantan 2,8 ms por segundo</td><td>Marcas con el reloj de la PC; se descartan los cuadros anteriores al pedido</td></tr>
-   <tr><td>Marcadores mal leídos por la tarde</td><td>Foco blando: nitidez de 30 a 38, contra unos 200 a la mañana</td><td>Detector que corrige más bits, e imagen al doble para el marcador de la caja</td></tr>
    <tr><td>Choques contra esquinas</td><td>El sonar real no ve una esquina en diagonal; el simulado sí</td><td>Sin arreglo todavía: es el primer cambio del simulador</td></tr>
    <tr><td>Robot trabado de costado</td><td>El chasis no es un círculo, y la política determinista repite el giro</td><td>Regla de atascado en el árbitro</td></tr>
    <tr><td>Roces que el paragolpes no registra</td><td>Los finales de carrera están solo adelante</td><td>Los anota quien opera, con el video como respaldo</td></tr>
