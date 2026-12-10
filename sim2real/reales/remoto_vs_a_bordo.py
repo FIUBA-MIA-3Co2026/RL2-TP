@@ -29,8 +29,8 @@ TRAMOS = [
     (2, "A_BORDO", "172050_ep1796944850", "gifs_remoto_vs_a_bordo/par2_a_bordo.gif"),
     (2, "REMOTO", "172152_ep1796944912", "gifs_remoto_vs_a_bordo/par2_remoto.gif"),
     (3, "REMOTO", "172334_ep1796945014", "gifs_remoto_vs_a_bordo/par3_remoto.gif"),
-    (3, "A_BORDO", "172637_ep1796945197", "gifs_remoto_vs_a_bordo/par3_a_bordo_dos_tramos.gif"),
-    (3, "A_BORDO", "173321_ep1796945601", "gifs_remoto_vs_a_bordo/par3_a_bordo_dos_tramos.gif"),
+    (3, "A_BORDO", "172637_ep1796945197", "gifs_remoto_vs_a_bordo/par3_a_bordo.gif"),
+    (3, "A_BORDO", "173321_ep1796945601", "gifs_remoto_vs_a_bordo/par3_a_bordo.gif"),
 ]
 
 
