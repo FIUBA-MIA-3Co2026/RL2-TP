@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informe final del robot</title>
+<meta name="claude:search" content="Informe final de un trabajo práctico de aprendizaje por refuerzo: un robot diferencial entrenado con PPO y máscara de acciones en un simulador propio y probado en una arena real. Reúne curvas de convergencia, tablas de resultados, la foto y el esquemático del robot, y GIF de los ensayos con cero, una y dos cajas. Es un informe técnico de proyecto que compara simulación, robot real, el paper de referencia y el robot de 13 sonares del repositorio de Sapienza.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: el informe final de un TP, leído por el docente; sobrio, denso y exacto
+   IDEA un informe de laboratorio: cada afirmación junto a su figura; simulación en azul y robot real en naranja, como en los diagramas del proyecto
+   PICTURE filas de llegadas: el robot real con su intervalo de Wilson contra la simulación, de cero a dos cajas
+   COLOUR blanco, tinta #121212, azul simulación #2563eb, naranja real #ea580c, paneles #eef2f6
+   TYPE Source Serif 4 600 para títulos + Inter para el texto
+   LAYOUT título y conclusión arriba; el gráfico a todo el ancho con cuatro cifras debajo; secciones en una columna de 1080 px, figuras de a dos desde 900 px; en el teléfono, todo apilado */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1318);--ink:light-dark(#121212,#e6e8eb);--mute:light-dark(#4a5260,#a3acb8);--rule:light-dark(#d6dce4,#2a333d);--panel:light-dark(#eef2f6,#151c24);--sim:light-dark(#2563eb,#6ea8fe);--real:light-dark(#ea580c,#fb923c);--ok:light-dark(#047857,#34d399);--bad:light-dark(#b91c1c,#f87171)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1080px;margin:0 auto}
+.panel{background:var(--panel)}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);max-width:22ch}
+h2{font-size:clamp(24px,2.8vw,32px);margin-bottom:14px}
+h3{font-size:18px;margin:30px 0 8px}
+p,li{max-width:72ch}
+p{margin:0 0 12px}
+ul,ol{padding-left:1.2em;margin:0 0 14px}
+li{margin-bottom:6px}
+a{color:var(--sim)}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.lede{font-size:clamp(17px,1.6vw,19.5px);line-height:1.55;max-width:66ch;margin-top:18px}
+.meta{color:var(--mute);font-size:14.5px;margin-top:14px}
+.note{color:var(--mute);font-size:14px}
+.toc{display:flex;gap:6px 22px;flex-wrap:wrap;padding:12px max(5vw,16px);border-block:1px solid var(--rule);background:var(--bg);font-size:14.5px}
+.toc a{color:var(--ink);text-decoration:none;white-space:nowrap}
+.toc a:hover{color:var(--sim);text-decoration:underline}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:5}}
+section{border-top:1px solid var(--rule)}
+.chart-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;align-items:baseline;margin-bottom:14px}
+.chart-h strong{font-size:18px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.k-pt{width:13px;height:13px;border-radius:50%;background:var(--real)}
+.k-ci{width:26px;height:10px;border-radius:5px;background:color-mix(in srgb,var(--real) 30%,transparent)}
+.k-sm{width:3px;height:16px;background:var(--sim)}
+.drow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) minmax(0,10.5em);gap:6px 18px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.drow .lab b{display:block;font-weight:600;line-height:1.3}
+.drow .lab span,.drow .val span{display:block;font-size:13.5px;color:var(--mute);line-height:1.35}
+.drow .val b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.trk{position:relative;height:32px;margin-inline:9px;background-image:linear-gradient(to right,var(--rule) 1px,transparent 1px);background-size:25% 100%;border-right:1px solid var(--rule)}
+.trk::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--rule)}
+.ci{position:absolute;top:50%;height:12px;transform:translateY(-50%);border-radius:6px;background:color-mix(in srgb,var(--real) 30%,transparent)}
+.pt{position:absolute;top:50%;width:17px;height:17px;margin:-8.5px 0 0 -8.5px;border-radius:50%;background:var(--real);border:2px solid var(--panel)}
+.sm{position:absolute;top:2px;bottom:2px;width:3px;margin-left:-1.5px;background:var(--sim);border-radius:2px}
+.axis{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) minmax(0,10.5em);gap:18px;padding-top:6px}
+.axis div{position:relative;height:18px;margin-inline:9px;font-size:13px;color:var(--mute)}
+.axis i{position:absolute;transform:translateX(-50%);font-style:normal;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:18px 28px;margin-top:26px}
+.kpi{border-top:1px solid var(--ink);padding-top:10px}
+.kpi b{display:block;font:600 clamp(28px,3vw,36px)/1.1 "Source Serif 4",Georgia,serif;white-space:nowrap}
+.kpi span{display:block;font-size:14.5px;color:var(--mute);margin-top:4px}
+.tw{overflow-x:auto;margin:14px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+caption{caption-side:bottom;text-align:left;color:var(--mute);font-size:13.5px;padding-top:8px}
+th{text-align:left;font-weight:600;border-bottom:1.5px solid var(--ink);padding:7px 10px;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:7px 10px;vertical-align:top}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.hi td{font-weight:600}
+.si{color:var(--ok);font-weight:600}
+.no{color:var(--bad);font-weight:600}
+.grid2{display:grid;gap:22px;margin:18px 0}
+@media(min-width:900px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2.robot{grid-template-columns:minmax(0,.78fr) minmax(0,1.16fr)}}
+figure{margin:18px 0}
+.grid2 figure{margin:0}
+.shot{background:#fff;border:1px solid var(--rule);border-radius:8px;padding:8px}
+.shot img,.gif img{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.5}
+figcaption b{color:var(--ink)}
+.gal{display:grid;gap:26px 22px;margin:20px 0}
+@media(min-width:720px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gif img{aspect-ratio:16/9;border-radius:6px;background:#222}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:10px;margin-right:6px}
+.tag.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.tag.ko{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.eq{font-family:"Source Serif 4",Georgia,serif;font-size:18px;background:var(--panel);padding:12px 16px;border-radius:6px;overflow-x:auto;white-space:nowrap;max-width:none}
+.cols{display:grid;gap:8px 34px}
+@media(min-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.codeh{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+button{font:600 14px Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:8px 14px;min-height:40px;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--sim);outline-offset:2px}
+pre{overflow-x:auto;background:var(--panel);padding:14px 16px;border-radius:6px;margin:8px 0 16px}
+pre code{font-size:13.5px;overflow-wrap:normal}
+.refs li{font-size:15px}
+@media(max-width:600px){
+ table{font-size:13px}th,td{padding:6px 5px}
+ .drow{grid-template-columns:minmax(0,1fr)}
+ .axis{grid-template-columns:minmax(0,1fr)}.axis>span{display:none}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute);font-weight:600}.stack td:empty{display:none}
+}
+@media print{.toc,.codeh button{display:none}body{font-size:11pt}.band{padding:10px 0}section{break-before:auto}figure,tr,.drow,.kpi{break-inside:avoid}a{color:inherit;text-decoration:none}.panel{background:#fff}}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap">
+  <h1>Un robot diferencial que navega con PPO y máscara de acciones, del simulador a la arena</h1>
+  <p class="lede">La política entrenada solo en simulación llegó al objetivo en las 23 corridas sin obstáculos o con una caja, sin tocar nada y sin reentrenar. Con dos cajas llegó en 7 de 10, contra el 99,5&nbsp;% de la simulación. El simulador supone un sonar que ve las esquinas, un chasis redondo y un paragolpes que detecta de costado, y el robot real no cumple ninguno de los tres supuestos.</p>
+  <p class="meta">Informe final del desafío de Aprendizaje por Refuerzo II, Maestría en Inteligencia Artificial. 10 de diciembre de 2026. Entrenamiento: corrida <code>FULL_c9d1c8d2</code> (15/11). Ensayos reales: 8/12. Código: <a href="https://github.com/FIUBA-MIA-3Co2026/RL2-TP">github.com/FIUBA-MIA-3Co2026/RL2-TP</a>.</p>
+ </div>
+</header>
+
+<div class="band panel" id="resumen">
+ <div class="wrap">
+  <div class="chart-h">
+   <strong>Llegadas al objetivo: robot real y simulación</strong>
+   <div class="legend"><span><i class="k-pt"></i>Robot real</span><span><i class="k-ci"></i>Intervalo de Wilson al 95&nbsp;%</span><span><i class="k-sm"></i>Simulación</span></div>
+  </div>
+  <div class="drow">
+   <div class="lab"><b>Sin obstáculos</b><span>Arena vacía (8) y objetivo con el ID 5 (5)</span></div>
+   <div class="trk"><i class="ci" style="left:77%;width:23%"></i><i class="sm" style="left:99.7%"></i><i class="pt" style="left:100%"></i></div>
+   <div class="val"><b>13 de 13</b><span>[77; 100]. Simulación: 99,7&nbsp;%</span></div>
+  </div>
+  <div class="drow">
+   <div class="lab"><b>Una caja en el camino</b><span>22 × 12,5 cm, atravesada</span></div>
+   <div class="trk"><i class="ci" style="left:72%;width:28%"></i><i class="pt" style="left:100%"></i></div>
+   <div class="val"><b>10 de 10</b><span>[72; 100]. Sin corrida en simulación</span></div>
+  </div>
+  <div class="drow">
+   <div class="lab"><b>Dos cajas: llegó</b><span>Casi siempre formaban una pared</span></div>
+   <div class="trk"><i class="ci" style="left:40%;width:49%"></i><i class="sm" style="left:99.5%"></i><i class="pt" style="left:70%"></i></div>
+   <div class="val"><b>7 de 10</b><span>[40; 89]. Simulación: 99,5&nbsp;%</span></div>
+  </div>
+  <div class="drow">
+   <div class="lab"><b>Dos cajas: sin ningún contacto</b><span>Éxito limpio</span></div>
+   <div class="trk"><i class="ci" style="left:11%;width:49%"></i><i class="sm" style="left:78.5%"></i><i class="pt" style="left:30%"></i></div>
+   <div class="val"><b>3 de 10</b><span>[11; 60]. Simulación: 78,5&nbsp;%</span></div>
+  </div>
+  <div class="axis"><span></span><div><i style="left:0">0&nbsp;%</i><i style="left:25%">25&nbsp;%</i><i style="left:50%">50&nbsp;%</i><i style="left:75%">75&nbsp;%</i><i style="left:100%">100&nbsp;%</i></div><span></span></div>
+  <p class="note" style="margin-top:14px">Política E3/H1, semilla 0, sin reentrenar. La simulación de las dos cajas es la disposición B, con tres cajas y 3 semillas. No es la misma disposición: en la B todos los pasos miden 27 cm o más, y en la arena las dos cajas formaban casi siempre una pared.</p>
+  <div class="kpis">
+   <div class="kpi"><b>23 de 23</b><span>Llegadas sin ningún contacto, sin obstáculos o con una caja. Intervalo [86; 100]</span></div>
+   <div class="kpi"><b>30 de 33</b><span>Llegadas en todos los episodios reales que cuentan; 26 sin contacto</span></div>
+   <div class="kpi"><b>87,9&nbsp;%</b><span>Éxito en simulación de la máscara avanzada, contra 85,6&nbsp;% sin máscara (600 mapas, 5 semillas)</span></div>
+   <div class="kpi"><b>≤ 1e-6</b><span>Diferencia de logits entre el robot y el recálculo en la PC, en todos los episodios reales</span></div>
+  </div>
+ </div>
+</div>
+
+<nav class="toc" aria-label="Secciones">
+ <a href="#problema">1. Problema</a><a href="#solucion">2. Solución</a><a href="#simulacion">3. Simulación</a><a href="#robot">4. Robot</a><a href="#sim2real">5. Sim2real</a><a href="#arena">6. Arena real</a><a href="#inconvenientes">7. Inconvenientes</a><a href="#conclusiones">8. Conclusiones</a><a href="#reproducir">9. Reproducir</a>
+</nav>
+
+<main>
+<section class="band" id="problema"><div class="wrap">
+ <h2>1. El problema: llegar a un objetivo con un solo sonar y una cámara en el techo</h2>
+ <p>La consigna pide resolver un problema real con una técnica de la materia, sobre un entorno propio o de biblioteca, con al menos dos gráficos de convergencia y la comparación de al menos dos agentes. Este trabajo toma el paper de Tsampazis et al. (2023), que entrena con PPO y máscara de acciones inválidas a un robot diferencial con sensores baratos, y lo adapta a un robot propio. Ese robot tiene un ESP32-S3, dos motores sin encoders, un solo sonar HC-SR04 fijo al frente y dos finales de carrera como paragolpes. No lleva cámara ni servo: para mirar a los costados gira sobre su eje. Una cámara fija sobre la arena, conectada a la PC, le da su pose y la posición del objetivo.</p>
+ <p>El trabajo tiene tres objetivos:</p>
+ <ul>
+  <li>entrenar en simulación una política que llegue al objetivo sin chocar;</li>
+  <li>mostrar con evidencia auditable si la máscara mejora el aprendizaje;</li>
+  <li>llevar esa política al robot real y medir la brecha con episodios contados.</li>
+ </ul>
+ <p>El paper trabaja solo en simulación. Comito y Rucci (2024), en un proyecto de examen de la Sapienza de Roma, sí llevaron una política con la red del paper a un robot real: 13 sonares HC-SR04 en arco y 2 sensores de contacto, como en Webots, y una cámara sobre la arena con marcadores AprilTag. Publicaron dos videos, uno de éxitos y otro de fallas, sin contar episodios. La tabla compara los tres trabajos.</p>
+ <div class="tw"><table class="stack">
+  <thead><tr><th>Aspecto</th><th>Paper</th><th>Sapienza</th><th>Este trabajo</th></tr></thead>
+  <tbody>
+   <tr><td>Alcance</td><td>Solo simulación</td><td>Robot real con la red del paper</td><td>Simulación propia y robot real</td></tr>
+   <tr><td>Simulador</td><td>Webots + deepbots</td><td>El del paper, según su presentación; el repositorio no lo incluye</td><td>2D propio en PyTorch: 1.024 arenas a la vez en la GPU</td></tr>
+   <tr><td>Sensores</td><td>13 sonares de 1 m y 2 sensores de contacto</td><td>13 HC-SR04 y 2 finales de carrera, con Raspberry Pi 3, Arduino UNO y L298N</td><td>1 sonar fijo y 2 finales de carrera adelante</td></tr>
+   <tr><td>Distancia y ángulo al objetivo</td><td>Los da el simulador</td><td>Cámara de un celular sobre la arena, con AprilTag</td><td>Cámara cenital con marcadores AprilTag</td></tr>
+   <tr><td>Acciones</td><td>5 discretas que acumulan velocidad</td><td>Las 5 del paper, como 0,5 s de motor a velocidad fija y una parada</td><td>5 primitivas de desplazamiento fijo</td></tr>
+   <tr><td>Observación</td><td>24 valores × 2 instantes</td><td>La del paper, con la velocidad de los motores fija</td><td>36 valores, con una memoria de 12 sectores</td></tr>
+   <tr><td>Red del actor</td><td>1024-512-256</td><td>La del paper, en un servidor Flask en la PC</td><td>64-64 (6.853 parámetros)</td></tr>
+   <tr><td>Entrenamiento</td><td>3,4 millones de pasos, 6 semillas</td><td>No está en el repositorio: usa los pesos de <code>policy.pth</code></td><td>10 millones de pasos de decisión, 5 semillas</td></tr>
+   <tr><td>Evaluación</td><td>600 mapas no vistos</td><td>Dos videos, de éxitos y de fallas, sin tasas</td><td>600 mapas fijos con hash, más 33 episodios en la arena real</td></tr>
+  </tbody>
+ </table></div>
+ <figure><div class="shot"><img src="../plan_robot_img/01_vision_general.svg" alt="Del simulador al robot: simulador, entrenamiento, exportación y robot real, con un lazo de calibración" loading="lazy"></div>
+ <figcaption>Del simulador al robot. La identificación del sistema cierra el lazo: lo que se mide en el robot real vuelve a los rangos de aleatorización del simulador.</figcaption></figure>
+</div></section>
+
+<section class="band" id="solucion"><div class="wrap">
+ <h2>2. La solución: un simulador propio, una máscara de seis reglas y una notebook auditable</h2>
+ <h3>El paso de decisión y el simulador</h3>
+ <p>Cada paso tiene cuatro tramos: el robot ejecuta una primitiva, frena, mide y decide. Para medir hace tres disparos del sonar y pide su pose a la cámara. El simulador reproduce ese mismo paso, con el robot quieto al medir. Es 2D, está escrito en PyTorch y corre 1.024 arenas a la vez en la GPU, a unos 45.000 pasos por segundo por corrida.</p>
+ <p>El simulador modela:</p>
+ <ul>
+  <li>el movimiento, por primitivas con ruido;</li>
+  <li>el sonar, por rayos, con un cono y un ángulo máximo de incidencia;</li>
+  <li>la cámara, con ruido de posición y de rumbo;</li>
+  <li>mapas al azar de 1,6 × 1,2 m, con hasta 6 obstáculos o una pared con hueco.</li>
+ </ul>
+ <p>Una versión escalar de referencia y la versión en lote dan las mismas trayectorias y lecturas, con una diferencia máxima de 1,7e-15.</p>
+
+ <div class="cols">
+  <div>
+   <h3>Observación: 36 valores en [−1, 1]</h3>
+   <div class="tw"><table>
+    <thead><tr><th>Grupo</th><th class="n">Valores</th><th>Qué tiene</th></tr></thead>
+    <tbody>
+     <tr><td>Objetivo</td><td class="n">5</td><td>Distancia, sen θ y cos θ, si la pose es de este paso, y la antigüedad de la pose</td></tr>
+     <tr><td>Sonar</td><td class="n">24</td><td>12 sectores de 30°: distancia y antigüedad de cada lectura</td></tr>
+     <tr><td>Paragolpes</td><td class="n">2</td><td>Izquierdo y derecho</td></tr>
+     <tr><td>Acción previa</td><td class="n">5</td><td>One-hot</td></tr>
+    </tbody>
+   </table></div>
+   <p>La memoria por sectores reemplaza a los dos instantes del paper. Está fija a la arena: la lectura nueva entra en el sector del rumbo que mide la cámara, y una lectura vence a los 8 pasos.</p>
+  </div>
+  <div>
+   <h3>Acciones: 5 primitivas</h3>
+   <div class="tw"><table>
+    <thead><tr><th>Código</th><th>Acción</th><th class="n">Desplazamiento</th></tr></thead>
+    <tbody>
+     <tr><td>0 · AV</td><td>Avance corto</td><td class="n">8 cm</td></tr>
+     <tr><td>1 · AL</td><td>Avance largo</td><td class="n">24 cm</td></tr>
+     <tr><td>2 · GI</td><td>Giro a la izquierda</td><td class="n">+30°</td></tr>
+     <tr><td>3 · GD</td><td>Giro a la derecha</td><td class="n">−30°</td></tr>
+     <tr><td>4 · RE</td><td>Retroceso</td><td class="n">−6 cm</td></tr>
+    </tbody>
+   </table></div>
+   <p>Los giros apuntan al rumbo vecino de una grilla de 30°, que es el ancho del cono del sonar. Así el error de un giro no pasa al siguiente.</p>
+  </div>
+ </div>
+
+ <h3>Máscara de acciones: tres variantes, como en el paper</h3>
+ <ul>
+  <li><b>Sin máscara.</b> Todas las acciones están siempre habilitadas.</li>
+  <li><b>Máscara simple.</b> No avanza con algo a menos de 15 cm al frente, y no retrocede con el frente libre.</li>
+  <li><b>Máscara avanzada.</b> Una cascada de seis reglas. Las cuatro primeras son de seguridad: paragolpes, freno a 15 cm, mirar los hombros antes de avanzar y avance largo solo con 45 cm libres. La quinta poda los giros que alejan del objetivo. La sexta garantiza que siempre quede una acción.</li>
+ </ul>
+ <figure><div class="shot"><img src="../plan_robot_img/06_mascara.svg" alt="Las seis reglas de la máscara avanzada, en orden" loading="lazy"></div>
+ <figcaption>Las seis reglas de la máscara avanzada se evalúan en orden. Un test de propiedad comprueba que la máscara nunca queda vacía en 100.000 estados al azar.</figcaption></figure>
+
+ <h3>Recompensa, fin de episodio y curriculum</h3>
+ <p class="eq"><i>r<sub>t</sub></i> = <i>w<sub>p</sub></i> (<i>d</i><sub><i>t</i>−1</sub> − <i>d<sub>t</sub></i>) / Δ<i>s</i><sub>máx</sub> − <i>w<sub>s</sub></i> máx(0, 1 − <i>s</i><sub>frente</sub> / <i>d</i><sub>seg</sub>) − <i>c</i> τ(<i>a<sub>t</sub></i>) + <i>R</i><sub>obj</sub> − <i>R</i><sub>col</sub></p>
+ <ul>
+  <li><b>Progreso:</b> w<sub>p</sub> = 1 y Δs<sub>máx</sub> = 0,24 m. Es una diferencia de potencial, que no cambia la política óptima (Ng et al., 1999). Usa la distancia verdadera del simulador, que la red nunca ve.</li>
+  <li><b>Proximidad:</b> w<sub>s</sub> = 0,1 cuando el frente está a menos de d<sub>seg</sub> = 0,25 m.</li>
+  <li><b>Tiempo:</b> c = 0,02 por paso; el avance largo cuenta doble.</li>
+  <li><b>Llegada:</b> R<sub>obj</sub> = 20, que baja hasta la mitad según los pasos usados.</li>
+  <li><b>Colisión:</b> R<sub>col</sub> = 10.</li>
+ </ul>
+ <p>El robot declara la llegada cuando la distancia que mide es de 0,12 m o menos. Es un éxito si la distancia verdadera es de 0,15 m o menos. En H0 un choque termina el episodio. En H1, con paragolpes, un contacto penaliza, y el episodio termina solo si dura más de 5 pasos. A los 150 pasos el episodio se trunca. El curriculum tiene cinco niveles, que cambian en pasos fijos: N0 y N1, arena vacía; N2, 1 o 2 obstáculos; N3, 3 o 4; N4, 5 o 6 con pared con hueco. Duran 0,5, 1, 2, 3 y 3,5 millones de pasos.</p>
+ <p>La aleatorización de dominio sortea por episodio o por paso:</p>
+ <ul>
+  <li><b>Movimiento:</b> las ganancias de avance y de giro (±20&nbsp;%), la asimetría entre lados (±10&nbsp;%), el ruido de cada paso (10&nbsp;%), el desvío de rumbo de cada avance (0 a 3°), la rueda loca y la caída de batería.</li>
+  <li><b>Sonar:</b> el ruido, las lecturas perdidas (2 a 10&nbsp;%), el semiángulo del cono (10 a 20°) y el ángulo máximo de incidencia (25 a 45°).</li>
+  <li><b>Cámara:</b> el ruido de posición (0,5 a 1,5 cm) y de rumbo (1 a 3°), el error de escala y entre 0 y 5&nbsp;% de pasos sin pose.</li>
+ </ul>
+
+ <h3>Modelo, entrenamiento y notebook</h3>
+ <div class="tw"><table>
+  <tbody>
+   <tr><td>Algoritmo</td><td>MaskablePPO de sb3-contrib 2.9.0; actor y crítico separados de 64-64, tanh</td></tr>
+   <tr><td>Datos por actualización</td><td>1.024 entornos × 64 pasos = 65.536; lote de 8.192, 4 pasadas</td></tr>
+   <tr><td>Hiperparámetros</td><td>Tasa 3e-4 con caída lineal; γ = 0,99; λ = 0,95; recorte 0,2; entropía 0,005; crítico 0,5; norma del gradiente 0,5</td></tr>
+   <tr><td>Presupuesto</td><td>10 millones de pasos por corrida; 5 semillas en E1 y 3 en el resto</td></tr>
+   <tr><td>Corrida <code>FULL_c9d1c8d2</code></td><td>27 entrenamientos en 1,72 h de GPU (RTX 5080). Pasan las 31 pruebas automáticas y no se ejecutó ninguna acción prohibida</td></tr>
+  </tbody>
+ </table></div>
+ <p>Todo el entrenamiento está en una notebook (<code>entrenamiento_auditable.ipynb</code>, 16 secciones), que tiene tres modos:</p>
+ <ul>
+  <li><code>SMOKE</code>: recorre todo en minutos, en CPU o en Colab;</li>
+  <li><code>FULL</code>: entrena y evalúa todo;</li>
+  <li><code>INFORME</code>: rehace las tablas y figuras desde los registros, sin entrenar.</li>
+ </ul>
+ <p>Cada corrida guarda la configuración y su hash, las versiones, los hashes de los bancos de mapas, un CSV por entrenamiento y un manifiesto sha256. Las pruebas comparan, entre otras cosas, la referencia con el lote, la máscara escalar con la vectorizada y los logits de SB3 con los de numpy en float32. La copia ejecutada es <a href="../runs/FULL_c9d1c8d2/notebook_ejecutada.html">notebook_ejecutada.html</a>.</p>
+</div></section>
+
+<section class="band" id="simulacion"><div class="wrap">
+ <h2>3. En simulación, la máscara avanzada gana por poco porque el entorno resultó fácil</h2>
+ <div class="grid2">
+  <figure><div class="shot"><img src="../runs/FULL_c9d1c8d2/figuras/F1_convergencia_entrenamiento.svg" alt="F1: retorno medio por episodio en entrenamiento contra pasos, para las tres variantes" loading="lazy"></div>
+  <figcaption><b>Convergencia en entrenamiento.</b> El retorno baja en cada cambio de nivel del curriculum, porque los mapas se vuelven más difíciles. En N4 la máscara avanzada queda arriba.</figcaption></figure>
+  <figure><div class="shot"><img src="../runs/FULL_c9d1c8d2/figuras/F2_convergencia_validacion.svg" alt="F2: retorno en los 120 mapas de validación con política determinista" loading="lazy"></div>
+  <figcaption><b>Convergencia en validación</b>, con la política determinista sobre 120 mapas fijos. Las tres variantes superan a la heurística desde el primer punto, a 0,5 millones de pasos, y después la curva queda plana.</figcaption></figure>
+ </div>
+ <h3>E1: las tres variantes, contra el paper</h3>
+ <div class="tw"><table>
+  <thead><tr><th>Agente</th><th class="n">Éxito %</th><th class="n">Choque %</th><th class="n">Tiempo agotado %</th><th class="n">Pasos por éxito</th><th class="n">Giros %</th><th class="n">Paper: éxito %</th></tr></thead>
+  <tbody>
+   <tr><td>Sin máscara</td><td class="n">85,6 ± 0,2</td><td class="n">14,2</td><td class="n">0,0</td><td class="n">6,7</td><td class="n">57</td><td class="n">43,7 ± 20,9</td></tr>
+   <tr><td>Máscara simple</td><td class="n">85,3 ± 0,2</td><td class="n">14,4</td><td class="n">0,0</td><td class="n">7,4</td><td class="n">64</td><td class="n">64,1 ± 23,1</td></tr>
+   <tr class="hi"><td>Máscara avanzada</td><td class="n">87,9 ± 0,6</td><td class="n">9,0</td><td class="n">2,7</td><td class="n">13,6</td><td class="n">84</td><td class="n">98,8 ± 0,2</td></tr>
+  </tbody>
+  <caption>Media ± desvío entre 5 semillas, 600 mapas de evaluación. Con el criterio fijado antes de entrenar (una diferencia mayor que la suma de los desvíos), la avanzada supera a las otras dos; sin máscara y simple no se separan. El paper usa otro robot, otros sensores y otros mapas: sus cifras son una referencia, no una comparación uno a uno.</caption>
+ </table></div>
+ <p>Líneas de base sin aprendizaje, sobre los mismos 600 mapas:</p>
+ <ul>
+  <li>política aleatoria: 8,2&nbsp;%;</li>
+  <li>aleatoria con máscara simple: 8,3&nbsp;%;</li>
+  <li>aleatoria con máscara avanzada: 65,3&nbsp;%;</li>
+  <li>heurística con máscara avanzada: 80,5&nbsp;%.</li>
+ </ul>
+ <div class="grid2">
+  <figure><div class="shot"><img src="../runs/FULL_c9d1c8d2/figuras/F5_exito_por_dificultad.svg" alt="F5: éxito por dificultad para las tres variantes" loading="lazy"></div>
+  <figcaption><b>Éxito por dificultad.</b> Con hasta 4 obstáculos casi nunca hay uno en el camino, y las tres variantes llegan al 92&nbsp;% o más. En la pared con hueco ninguna pasa del 47&nbsp;%, y ahí se concentran los choques.</figcaption></figure>
+  <figure><div class="shot"><img src="../runs/FULL_c9d1c8d2/figuras/F7_trayectorias.svg" alt="F7: trayectorias de las tres variantes sobre tres mapas fijos" loading="lazy"></div>
+  <figcaption><b>Trayectorias sobre tres mapas fijos.</b> Sin máscara y con la simple, en dos de los tres mapas el robot avanza enseguida y choca. Con la avanzada mira antes de avanzar (los puntos son paradas para girar). En la pared con hueco se queda sin salida hasta agotar el tiempo.</figcaption></figure>
+ </div>
+ <div class="cols">
+  <div>
+   <h3>E2: ablaciones de la máscara avanzada</h3>
+   <div class="tw"><table>
+    <thead><tr><th>Variante</th><th class="n">Éxito %</th><th class="n">Paper %</th></tr></thead>
+    <tbody>
+     <tr><td>Política completa</td><td class="n">87,9</td><td class="n">98,6</td></tr>
+     <tr><td>Sin la regla de los hombros</td><td class="n">84,2</td><td class="n">—</td></tr>
+     <tr><td>Sin sonar</td><td class="n">82,4</td><td class="n">93,8</td></tr>
+     <tr><td>Sin el rumbo de la cámara</td><td class="n">73,0</td><td class="n">—</td></tr>
+     <tr><td>Máscara sola, política aleatoria</td><td class="n">65,3</td><td class="n">69,3</td></tr>
+    </tbody>
+   </table></div>
+   <p>El rumbo que da la cámara es lo que más pesa: sin él, la memoria por sectores se corre con cada giro.</p>
+  </div>
+  <div>
+   <h3>E3: niveles de hardware</h3>
+   <p>H0 y H1 son el robot real, sin y con paragolpes. HS es un robot hipotético con el sonar en un servo que mide a −30°, 0° y +30° en cada parada, sin girar el chasis. Existe solo en simulación: se entrenó para decidir si convenía comprar el servo.</p>
+   <div class="tw"><table>
+    <thead><tr><th>Nivel</th><th class="n">Éxito %</th><th class="n">Limpio %</th><th class="n">Pasos</th></tr></thead>
+    <tbody>
+     <tr><td>H0: sonar fijo</td><td class="n">87,9</td><td class="n">87,9</td><td class="n">13,8</td></tr>
+     <tr class="hi"><td>H1: + paragolpes</td><td class="n">96,8</td><td class="n">88,1</td><td class="n">16,3</td></tr>
+     <tr><td>HS: + servo, solo simulado</td><td class="n">87,6</td><td class="n">87,6</td><td class="n">7,6</td></tr>
+    </tbody>
+   </table></div>
+   <p>El paragolpes sube el éxito 9 puntos, pero el éxito limpio queda igual: no evita choques, permite salir de ellos. El servo da el mismo éxito con poco más de la mitad de los pasos. La regla fijada antes de entrenar pedía 3 puntos de éxito o más para justificarlo, así que no se compró. El robot real usa H1.</p>
+  </div>
+ </div>
+ <div class="cols">
+  <div>
+   <h3>E0: hiperparámetros del paper</h3>
+   <figure><div class="shot"><img src="../runs/FULL_c9d1c8d2/figuras/F4_convergencia_hiperparametros.svg" alt="F4: convergencia con los hiperparámetros de este trabajo y los del paper" loading="lazy"></div>
+   <figcaption>Con γ = 0,999 y entropía 0,001, los del paper, las curvas son las mismas que con γ = 0,99 y 0,005 (3 semillas).</figcaption></figure>
+  </div>
+  <div>
+   <h3>E4: aleatorización de dominio</h3>
+   <div class="tw"><table>
+    <thead><tr><th>Entrenada</th><th class="n">Nominal</th><th class="n">Rangos</th><th class="n">Al doble</th></tr></thead>
+    <tbody>
+     <tr><td>Con aleatorización</td><td class="n">85,1</td><td class="n">87,9</td><td class="n">82,3</td></tr>
+     <tr><td>Sin aleatorización</td><td class="n">84,9</td><td class="n">84,9</td><td class="n">79,8</td></tr>
+    </tbody>
+   </table></div>
+   <p>Éxito % según con qué se evalúa. Con los rangos al doble, que representan un robot más alejado del modelo, la política entrenada con aleatorización pierde menos.</p>
+   <h3>Exportación</h3>
+   <p>El actor tiene 6.853 parámetros: 27 KB en float32. Para comprobar la exportación se guardan 1.015 vectores de referencia: observaciones y máscaras tomadas del simulador, cada una con los logits que les calcula SB3. Cualquier otra implementación de la red recibe esas mismas entradas y tiene que reproducir esos logits con una diferencia de 1e-4 o menos. En numpy con float32, la diferencia máxima es 2,9e-6.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="robot"><div class="wrap">
+ <h2>4. El robot: un ESP32-S3, un sonar y dos paragolpes, medido contra el simulador</h2>
+ <div class="grid2 robot">
+  <figure><div class="shot"><img src="../plan_robot_img/Robot_HW.jpeg" alt="Foto del robot armado: chasis azul, dos ruedas, sonar al frente y placas en el medio" loading="lazy"></div>
+  <figcaption><b>El robot armado.</b> Adelante, el sonar HC-SR04 y los dos finales de carrera del paragolpes. En el medio, el LM2596S (la placa azul) y el driver. Atrás, la ESP32-S3 y el pack 2S.</figcaption></figure>
+  <figure><div class="shot"><img src="../plan_robot_img/12_conexionado.svg" alt="Esquemático del conexionado: pack 2S, LM2596S, ESP32-S3, TB6612FNG, HC-SR04, finales de carrera y la cámara en la PC" loading="lazy"></div>
+  <figcaption><b>Conexionado.</b> El pack 2S (6,0 a 8,4 V) alimenta en directo al TB6612FNG; el LM2596S da 5 V a la placa y al sonar. El eco del sonar baja a 3,3 V con un divisor. Los valores de resistencias y capacitores son de diseño; el divisor de batería se calibra contra el multímetro.</figcaption></figure>
+ </div>
+ <p>La cámara es una Logitech StreamCam por USB, montada inclinada sobre un costado de la arena (setup A), a 1080p en MJPEG y 60 cuadros por segundo. La pose se contesta en 30 ms de mediana. La arena mide 1,58 × 1,26 m.</p>
+ <p>Antes de los ensayos, la cámara midió cada primitiva, y las duraciones del firmware se ajustaron para que coincidieran con las del simulador. La política no se tocó.</p>
+ <div class="tw"><table class="stack">
+  <thead><tr><th>Magnitud</th><th>Simulador</th><th>Medido en el robot</th><th>¿Cubierto?</th></tr></thead>
+  <tbody>
+   <tr><td>Avance corto</td><td>8 cm, ganancia ±20&nbsp;%</td><td>8,01 ± 0,09 cm (n = 10)</td><td class="si">Sí</td></tr>
+   <tr><td>Avance largo</td><td>24 cm</td><td>23,92 ± 0,19 cm (n = 4)</td><td class="si">Sí</td></tr>
+   <tr><td>Retroceso</td><td>−6 cm</td><td>−6,06 ± 0,19 cm (n = 8)</td><td class="si">Sí</td></tr>
+   <tr><td>Ganancia del giro</td><td>±20&nbsp;%</td><td>4,7&nbsp;% de diferencia máxima de un ensayo con el ajuste de todos (41 giros)</td><td class="si">Sí</td></tr>
+   <tr><td>Asimetría entre lados</td><td>±10&nbsp;%</td><td>2,1&nbsp;%</td><td class="si">Sí</td></tr>
+   <tr><td>Ruido del giro</td><td>10&nbsp;%</td><td>7,7&nbsp;%</td><td class="si">Sí</td></tr>
+   <tr><td>Desvío de rumbo al avanzar</td><td>0 a +3°, siempre a la izquierda</td><td>−2,4 a +3,4°, a los dos lados</td><td class="no">No</td></tr>
+   <tr><td>Escala del sonar</td><td>Sin error de escala</td><td>Mide 2,5&nbsp;% de menos; el firmware multiplica por 1,025</td><td class="si">Corregido</td></tr>
+   <tr><td>Sonar al eje de giro</td><td>8 ± 1 cm</td><td>11 cm</td><td class="no">No</td></tr>
+  </tbody>
+ </table></div>
+</div></section>
+
+<section class="band" id="sim2real"><div class="wrap">
+ <h2>5. Sim2real: la política pasa sin reentrenar y la PC verifica cada paso</h2>
+ <figure><div class="shot"><img src="../plan_robot_img/13_sim2real_arena.svg" alt="Sim2real en la práctica: antes de los ensayos, cada paso en la arena en modo REMOTO, y la brecha que vuelve al simulador" loading="lazy"></div>
+ <figcaption>A la izquierda, lo que se hace una vez antes de los ensayos. En el centro, un paso en la arena: la cámara da la pose, el robot arma la observación y la máscara, la PC elige con la política y el robot ejecuta la acción. A la derecha, la brecha medida, que vuelve al simulador en la próxima vuelta.</figcaption></figure>
+ <ul>
+  <li><b>Política.</b> E3/H1, semilla 0, de la corrida <code>FULL_c9d1c8d2</code> (paquete <code>f82d285c</code>), sin reentrenar.</li>
+  <li><b>Modo <code>REMOTO</code>.</b> El robot arma en C la observación y la máscara, la PC corre la red y devuelve los logits, y el robot ejecuta la acción permitida de mayor logit. Entre este modo y la red a bordo cambia un solo módulo: la política.</li>
+  <li><b>Dónde corre la red.</b> Los 33 ensayos se hicieron en modo <code>REMOTO</code>, así que la red de 64-64 corrió en la PC: <code>pc/pc_en_el_lazo.py</code> carga el paquete y calcula los logits en numpy con float32, con la misma cuenta que el firmware. El ESP32 también tiene la red (modo <code>A_BORDO</code>) y la corre en la autoprueba al cargar el paquete, pero todavía no se corrió ningún episodio con la red a bordo. Ocupa 27 KB, así que entra sin problema en el ESP32-S3.</li>
+  <li><b>Paquete <code>.pol</code>.</b> Trae los pesos, los parámetros del contrato con que se entrenó y los vectores de referencia. Se carga por WiFi, y el robot lo prueba al cargarlo: en 1.000 pasos, los logits difieren 2,4e-6 o menos. El firmware se actualiza por WiFi (OTA).</li>
+  <li><b>Recálculo.</b> La PC rehace cada paso en Python con los datos crudos de la telemetría. En todos los episodios dio lo mismo que el robot: logits con diferencias de 1e-6 o menos.</li>
+  <li><b>Árbitro.</b> La cámara decide el resultado:
+   <ul>
+    <li>éxito si el robot termina a 0,15 m o menos, el mismo umbral que en la simulación;</li>
+    <li>contacto por el paragolpes, o por un paso bloqueado: el avance o el giro movió menos del 30&nbsp;% de lo pedido;</li>
+    <li>con más de 5 pasos seguidos con contacto, la PC para al robot y cuenta un choque.</li>
+   </ul>
+  </li>
+ </ul>
+</div></section>
+
+<section class="band" id="arena"><div class="wrap">
+ <h2>6. En la arena: 30 llegadas en 33 episodios, y las fallas con dos cajas</h2>
+ <div class="tw"><table class="stack">
+  <thead><tr><th>Serie</th><th>Qué se probó</th><th class="n">Llegadas</th><th class="n">Sin contacto</th><th class="n">Simulación</th></tr></thead>
+  <tbody>
+   <tr><td>A: arena vacía</td><td>Los pares de inicio y objetivo de la disposición A; objetivo por coordenadas</td><td class="n">8 de 8</td><td class="n">8 de 8</td><td class="n">99,7&nbsp;%</td></tr>
+   <tr><td>ID 5, sin obstáculos</td><td>Objetivo marcado en el piso: a la espalda, de costado, de frente y en diagonal larga</td><td class="n">5 de 5</td><td class="n">5 de 5</td><td class="n">—</td></tr>
+   <tr><td>Una caja</td><td>Caja de 22 × 12,5 × 10,5 cm en el camino, en otra posición en casi cada corrida</td><td class="n">10 de 10</td><td class="n">10 de 10</td><td class="n">—</td></tr>
+   <tr><td>Dos cajas</td><td>La caja blanca y una azul de 32 × 14 × 18 cm; en 7 de 10, a 6 cm o menos una de otra</td><td class="n">7 de 10</td><td class="n">3 de 10</td><td class="n">99,5 y 78,5&nbsp;%</td></tr>
+  </tbody>
+  <caption>Las tres primeras series terminaban el episodio con el primer contacto. En la de dos cajas se usó la regla del entrenamiento de H1, en la que un contacto suelto no termina el episodio; por eso se cuentan aparte las llegadas y las llegadas sin contacto. La simulación de las dos cajas es la disposición B (tres cajas, 3 semillas). Los intentos anulados y las corridas fuera de serie, con sus motivos, están en <code>sim2real/reales/LEEME.md</code>.</caption>
+ </table></div>
+
+ <h3>Cuatro episodios, vistos desde la cámara</h3>
+ <p>Cada GIF es el video de la cámara con lo que dibujó el servidor: el círculo de llegada en verde, el recorrido del robot en celeste y las cajas medidas en rojo. Abajo se leen el tiempo, el paso, la acción y la distancia al objetivo.</p>
+ <div class="gal">
+  <figure class="gif"><img src="../gifs_0_obstaculos/episodio5.gif" alt="Episodio sin obstáculos: el robot gira, avanza en diagonal y llega al objetivo" loading="lazy">
+  <figcaption><span class="tag ok">Llegó, sin contacto</span><b>Sin obstáculos, objetivo a la espalda.</b> El objetivo estaba a 1,09 m y a −169° del frente. El robot gira para mirar, avanza en dos tramos y termina a 10,0 cm, en 22 pasos. Serie con el ID 5, episodio 1.</figcaption></figure>
+  <figure class="gif"><img src="../gifs_1_obstaculos/episodio10.gif" alt="Episodio con una caja atravesada: el robot la rodea por un costado y llega" loading="lazy">
+  <figcaption><span class="tag ok">Llegó, sin contacto</span><b>Una caja atravesada en la recta.</b> La recta entre el inicio y el objetivo cruza la caja. El robot la rodea sin tocarla y termina a 7,4 cm, en 19 pasos. Serie de una caja, corrida 1.</figcaption></figure>
+  <figure class="gif"><img src="../gifs_2_obstaculos/episodio5.gif" alt="Episodio con dos cajas: el robot las rodea y llega a 2 cm del objetivo" loading="lazy">
+  <figcaption><span class="tag ok">Llegó, sin contacto</span><b>Dos cajas separadas.</b> Las cajas quedan a 14 cm una de otra. El robot las rodea y termina a 2,0 cm, en 25 pasos. Serie de dos cajas, corrida 11.</figcaption></figure>
+  <figure class="gif"><img src="../gifs_2_obstaculos/episodio3_fallo.gif" alt="Episodio con dos cajas en línea: el robot avanza contra una esquina y queda trabado" loading="lazy">
+  <figcaption><span class="tag ko">Choque, atascado</span><b>Dos cajas en línea, a 2 cm.</b> En el paso 11 avanza hacia la esquina de la caja azul, que el sonar no ve. Queda trabado de costado y repite el giro, hasta que la PC lo para en el paso 34. Serie de dos cajas, corrida 8.</figcaption></figure>
+ </div>
+
+ <h3>Lo que se vio</h3>
+ <ul>
+  <li><b>Primero mira alrededor.</b> Aun con el objetivo de frente, la política gira hacia los costados antes de avanzar. La máscara obliga a mirar los hombros.</li>
+  <li><b>Giros alternados frente a una caja.</b> Muy cerca de la caja, la máscara no deja avanzar; al girar 30° el sonar ve libre y la política vuelve a girar hacia el objetivo. Pasaron hasta 45 pasos así con una caja, y de 100 a 110 frente a dos cajas en línea. Casi siempre terminó saliendo con un avance largo hacia un costado.</li>
+  <li><b>Pasarse del objetivo.</b> Si queda a 13–16 cm, el avance largo siguiente lo lleva al otro lado, con 5 a 14 pasos de más.</li>
+  <li><b>Sin cámara durante 4 pasos.</b> En la corrida 13 se dobló el papel del marcador y la cámara perdió al robot. El robot siguió con su propia estimación y llegó a 8,4 cm.</li>
+  <li><b>Pausa por WiFi.</b> En la corrida 9 no llegó una decisión y el robot se pausó 134 s; se reanudó sin perder el episodio.</li>
+ </ul>
+</div></section>
+
+<section class="band" id="inconvenientes"><div class="wrap">
+ <h2>7. Inconvenientes y cómo se resolvieron</h2>
+ <div class="tw"><table class="stack">
+  <thead><tr><th>Problema</th><th>Causa</th><th>Qué se hizo</th></tr></thead>
+  <tbody>
+   <tr><td><code>pip</code> no podía bajar paquetes</td><td>El DNS del proveedor bloquea el servidor de archivos de PyPI</td><td>Se usó un venv que ya tenía las versiones, fijadas igual en Colab</td></tr>
+   <tr><td>MaskablePPO se cortaba en la primera actualización</td><td>El entorno guardaba la acción previa como una vista del arreglo de SB3; al reiniciar escribía −1 y SB3 guardaba esa acción</td><td>El entorno copia las acciones antes de usarlas</td></tr>
+   <tr><td>En paralelo, pesos distintos que en serie</td><td>La cantidad de hilos de CPU cambia el orden de las sumas</td><td>Con los mismos hilos coinciden bit a bit; cada corrida guarda los hilos</td></tr>
+   <tr><td>Las curvas quedan planas a los 0,5 M pasos</td><td>Con 1 a 4 obstáculos casi nunca hay uno en el camino</td><td>Se informa así. Pendiente: mapas más difíciles antes de una configuración <code>v1</code></td></tr>
+   <tr><td>El primer disparo del sonar casi nunca respondía</td><td>Con el primero mudo y los otros dos sin eco, mirando en diagonal a un rincón, el firmware lo tomaba como falla del módulo</td><td>Un disparo descartado antes de los tres que cuentan</td></tr>
+   <tr><td>Poses atrasadas medio segundo</td><td>Cuadros que esperaban en la cola de la cámara; la causa de la cola no se encontró, y las marcas de la cámara se adelantan 2,8 ms por segundo</td><td>Marcas con el reloj de la PC; se descartan los cuadros anteriores al pedido</td></tr>
+   <tr><td>Marcadores mal leídos por la tarde</td><td>Foco blando: nitidez de 30 a 38, contra unos 200 a la mañana</td><td>Detector que corrige más bits, e imagen al doble para el marcador de la caja</td></tr>
+   <tr><td>Choques contra esquinas</td><td>El sonar real no ve una esquina en diagonal; el simulado sí</td><td>Sin arreglo todavía: es el primer cambio del simulador</td></tr>
+   <tr><td>Robot trabado de costado</td><td>El chasis no es un círculo, y la política determinista repite el giro</td><td>Regla de atascado en el árbitro</td></tr>
+   <tr><td>Roces que el paragolpes no registra</td><td>Los finales de carrera están solo adelante</td><td>Los anota quien opera, con el video como respaldo</td></tr>
+  </tbody>
+ </table></div>
+ <p class="note">Detalle, con evidencia y efecto de cada cambio: <code>informe/bitacora.md</code> y <code>sim2real/reales/LEEME.md</code>.</p>
+</div></section>
+
+<section class="band" id="conclusiones"><div class="wrap">
+ <h2>8. Conclusiones: la brecha está en el modelo de los sensores y del chasis, no en el aprendizaje</h2>
+ <h3>Simulador contra robot real</h3>
+ <ul>
+  <li><b>La cadena completa funciona.</b> El firmware, la PC en el lazo, la cámara como localizador y árbitro, el registro y el recálculo andan, y cada episodio queda auditado.</li>
+  <li><b>Donde los supuestos del simulador se cumplen, la política transfiere sin reentrenar.</b> Sin obstáculos y con una caja atravesada llegó en 23 de 23, sin ningún contacto (intervalo [86; 100]). Las primitivas medidas quedaron a 1&nbsp;% del nominal y el ruido medido, dentro de la aleatorización.</li>
+  <li><b>Con dos cajas aparece la brecha.</b> 7 de 10 llegadas [40; 89] y 3 de 10 limpias [11; 60], contra 99,5&nbsp;% y 78,5&nbsp;% en simulación. Las cifras simuladas quedan fuera de los intervalos aun con 10 corridas.</li>
+  <li><b>Tres supuestos del simulador no se cumplen:</b>
+   <ul>
+    <li><b>El sonar ve las esquinas.</b> Una cara lisa refleja como un espejo: desde la diagonal de una esquina ninguna cara devuelve el eco, y la arista devuelve muy poco. Pasó en el 5,2&nbsp;% de los pasos con dos cajas, contra el 0,7&nbsp;% con una, y así empezaron los choques de las corridas 5, 8 y 10.</li>
+    <li><b>El robot es un círculo y los giros no chocan.</b> El chasis real se traba de costado contra una caja. Las tres fallas terminaron así.</li>
+    <li><b>El paragolpes detecta de costado.</b> Los finales de carrera reales solo detectan adelante.</li>
+   </ul>
+   El primero inicia la mayoría de los choques, y el segundo los convierte en fallas.</li>
+  <li><b>Dos diferencias más, menores.</b> El sonar está a 11 cm del eje y no a 8: la política ve los obstáculos 3 cm más cerca de lo que están. Además, los avances se desvían a los dos lados, y el simulador los desvía solo a la izquierda.</li>
+  <li><b>La política hace lo que aprendió con lo que el simulador le mostraba.</b> El arreglo va en el simulador, que es lo que prevé el lazo de sim2real: medir la brecha, corregir el modelo, reentrenar y repetir.</li>
+  <li><b>Cuidado con la comparación.</b> Las disposiciones reales de dos cajas son más difíciles que la B simulada. Para separar cuánto pesa la disposición y cuánto el modelo, falta correr en simulación las mismas 10 disposiciones.</li>
+ </ul>
+ <h3>Contra el paper de referencia</h3>
+ <ul>
+  <li><b>La máscara avanzada gana en los dos trabajos, pero acá por 2,3 puntos y no por 55.</b> Además, la dispersión entre semillas es chica en las tres variantes (0,2 a 0,6 puntos), mientras que en el paper sin máscara llega a 21. La causa principal es que el entorno resultó fácil: las tres variantes pasan el 80&nbsp;% antes de ver un obstáculo, y donde el problema es difícil (la pared con hueco) ninguna pasa del 47&nbsp;%. Una segunda causa posible, sin verificar: con primitivas de desplazamiento fijo y una parada para medir en cada paso, explorar sin máscara es más fácil que con las acciones del paper, que acumulan velocidad.</li>
+  <li><b>La máscara sola resuelve mucho en los dos.</b> Con una política aleatoria llega al 65,3&nbsp;% acá y al 69,3&nbsp;% en el paper: buena parte del resultado es conocimiento experto escrito en la máscara.</li>
+  <li><b>El peso de los sensores es parecido.</b> Sacar el sonar cuesta 5,5 puntos acá y 4,8 en el paper. El contacto pesa distinto: en el paper, sacar los sensores de contacto cuesta 14 puntos; acá el paragolpes sube el éxito 9 puntos, pero no el éxito limpio.</li>
+  <li><b>Los hiperparámetros del paper dan las mismas curvas,</b> y una red de 64-64 (27 KB) alcanza donde el paper usa 1024-512-256 (2,8 MB).</li>
+  <li><b>El paper no pasa al robot real; el repositorio de Sapienza sí, pero sin cifras.</b> Comito y Rucci armaron el robot con los 13 HC-SR04 y los 2 sensores de contacto del paper, y tomaron la distancia y el ángulo al objetivo de una cámara con AprilTag, como acá. Publicaron dos videos, de éxitos y de fallas, sin contar episodios. Su propia conclusión es que hay que mejorar «básicamente todo»: el hardware, la electrónica, la cadena de sim2real y el protocolo de comunicación. No hay una tasa con la que comparar los 30 de 33 de este trabajo.</li>
+  <li><b>En el código de Sapienza, la red no recibe la observación del simulador.</b> En los dos servidores del repositorio, el ángulo llega en grados y se normaliza como si fueran radianes, así que satura en ±1 apenas pasa de 3°. La velocidad de los motores entra como una constante. En la versión con máscara, los umbrales están en centímetros y las lecturas en metros, así que todos los sonares quedan siempre por debajo del umbral. Además, los logits de las acciones prohibidas se multiplican por 0 en vez de descartarse. Sus videos mezclan la brecha física con estas diferencias. Acá el paquete de la política lleva vectores de referencia, cada paso de los ensayos se recalcula desde lo registrado y los logits coinciden con un error de 1e-6. La brecha medida acá es la del modelo del simulador, no la del software.</li>
+  <li><b>Más sonares tampoco resuelven las esquinas.</b> Con 13, como en el paper y en el robot de Sapienza, desde la diagonal de una esquina ninguno recibe el eco de las caras: solo habrían ayudado en 5 de los 23 pasos en que el sonar real no vio la caja. La cámara, en cambio, no es el límite: la política siguió sola 4 pasos sin pose y llegó.</li>
+ </ul>
+ <h3>Criterios fijados antes de entrenar</h3>
+ <div class="tw"><table class="stack">
+  <thead><tr><th>Criterio</th><th>Umbral</th><th>Resultado</th><th>¿Se cumple?</th></tr></thead>
+  <tbody>
+   <tr><td>Éxito de la máscara avanzada en simulación</td><td>≥ 90&nbsp;%</td><td>87,9&nbsp;%</td><td class="no">No</td></tr>
+   <tr><td>Desvío entre semillas</td><td>≤ 3 puntos</td><td>0,6 puntos</td><td class="si">Sí</td></tr>
+   <tr><td>La avanzada supera a la línea de base sin máscara</td><td>Diferencia mayor que la suma de los desvíos</td><td>2,3 contra 0,8 puntos</td><td class="si">Sí</td></tr>
+   <tr><td>Paridad de logits, PC contra robot</td><td>&lt; 1e-4</td><td>2,9e-6 en la PC, 2,4e-6 en el robot y 1e-6 en los ensayos</td><td class="si">Sí</td></tr>
+   <tr><td>Éxito del robot real</td><td>≥ 70&nbsp;% en 30 ensayos</td><td>30 de 33 (91&nbsp;%, [76; 97]), con otras disposiciones que las del plan</td><td class="si">Sí, con esa reserva</td></tr>
+   <tr><td>Brecha entre simulación y realidad</td><td>Reportada con su intervalo</td><td>Sección 6 y esta sección</td><td class="si">Sí</td></tr>
+  </tbody>
+ </table></div>
+ <h3>Próximos pasos</h3>
+ <ol>
+  <li>Correr en simulación las 10 disposiciones reales de dos cajas con la política actual.</li>
+  <li>Hacer especular el sonar del simulador: una cara solo devuelve el eco si el pie de la perpendicular desde el sonar cae sobre ella, a 50° o menos del eje.</li>
+  <li>Poner el chasis real en el simulador, con choques durante los giros y paragolpes solo adelante.</li>
+  <li>Corregir la posición del sonar (11 cm) y el desvío de los avances.</li>
+  <li>Reentrenar E3/H1 y repetir la serie de dos cajas con el mismo protocolo.</li>
+  <li>Correr la serie con la red a bordo del ESP32 (modo <code>A_BORDO</code>, que el firmware ya tiene) y comparar con <code>REMOTO</code>.</li>
+ </ol>
+</div></section>
+
+<section class="band" id="reproducir"><div class="wrap">
+ <h2>9. Cómo reproducirlo</h2>
+ <p>Todo está en <a href="https://github.com/FIUBA-MIA-3Co2026/RL2-TP">github.com/FIUBA-MIA-3Co2026/RL2-TP</a>. La corrida <code>FULL_c9d1c8d2</code> se hizo con la configuración <code>v0-borrador</code> y con cambios sin confirmar sobre el commit <code>f6151bb</code>, así que quedó marcada como no limpia. Para comparar dos corridas bit a bit, tienen que usar la misma cantidad de hilos de CPU; en GPU no hay reproducibilidad bit a bit.</p>
+ <div class="codeh"><strong>Comandos</strong><button type="button" id="copiar">Copiar</button></div>
+ <pre><code id="cmds">python tools/ejecutar_notebook.py --ejecutar                         # SMOKE: minutos, CPU o Colab
+python tools/ejecutar_notebook.py --ejecutar -p MODO=FULL --procesos 3
+python tools/ejecutar_notebook.py --ejecutar -p MODO=INFORME -p RUN_ID=FULL_c9d1c8d2
+python tools/evaluar_disposiciones.py                               # disposiciones A, B y C, unos 60 s</code></pre>
+ <div class="tw"><table>
+  <thead><tr><th>Dónde</th><th>Qué hay</th></tr></thead>
+  <tbody>
+   <tr><td><code>entrenamiento_auditable.py</code> y <code>.ipynb</code></td><td>La notebook: simulador, entorno, pruebas, entrenamiento, evaluación y exportación</td></tr>
+   <tr><td><code>runs/FULL_c9d1c8d2/</code></td><td>Notebook ejecutada (HTML), tablas, figuras, configuración, pesos exportados y <code>MANIFEST.sha256</code></td></tr>
+   <tr><td><code>sim2real/</code></td><td>Evaluación de las disposiciones en simulación, y los CSV y el registro de los ensayos reales</td></tr>
+   <tr><td><code>firmware/robot/</code> y <code>pc/</code></td><td>Firmware del ESP32-S3, servidor de la PC, localizador, árbitro e identificación del sistema</td></tr>
+   <tr><td><code>gifs_0_obstaculos/</code>, <code>gifs_1_obstaculos/</code>, <code>gifs_2_obstaculos/</code></td><td>Un GIF por episodio; la columna <code>gif</code> de cada CSV dice cuál es cuál</td></tr>
+   <tr><td><code>informe/</code></td><td>Reportes intermedios, bitácora de inconvenientes y este informe</td></tr>
+  </tbody>
+ </table></div>
+ <h3>Referencias</h3>
+ <ul class="refs">
+  <li>Tsampazis, K., Kirtas, M., Tosidis, P., Passalis, N. y Tefas, A. (2023). <i>Deep Reinforcement Learning With Action Masking for Differential-Drive Robot Navigation Using Low-Cost Sensors</i>. IEEE MLSP 2023.</li>
+  <li>Comito, L. y Rucci, E. (2024). <i>RL_2024_Sapienza</i>, proyecto de examen de aprendizaje por refuerzo, Sapienza Università di Roma: la política del paper en un robot real con 13 sonares. <a href="https://github.com/ludocomito/RL_2024_Sapienza">github.com/ludocomito/RL_2024_Sapienza</a>, commit <code>e4266db</code> del 31/01/2024 (copia en <code>manu-kick/RL_2024_Sapienza</code>).</li>
+  <li>Schulman, J. et al. (2017). <i>Proximal Policy Optimization Algorithms</i>.</li>
+  <li>Huang, S. y Ontañón, S. (2022). <i>A Closer Look at Invalid Action Masking in Policy Gradient Algorithms</i>. FLAIRS.</li>
+  <li>Ng, A., Harada, D. y Russell, S. (1999). <i>Policy Invariance Under Reward Transformations</i>.</li>
+ </ul>
+</div></section>
+</main>
+
+<script>
+{
+ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+ for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}
+ const b=document.getElementById('copiar');
+ b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('cmds').textContent);b.textContent='Copiado'}catch(e){b.textContent='No se pudo copiar'}setTimeout(()=>{b.textContent='Copiar'},1800)});
+}
+</script>
+</body>
+</html>

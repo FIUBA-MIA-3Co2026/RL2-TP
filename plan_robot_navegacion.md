@@ -305,6 +305,10 @@ El ESP32-S3 mueve el robot, mide con el sonar y decide. La cámara cenital va co
 - **Otros montajes de la cámara.** El setup A (la StreamCam, inclinada) y los que vengan están en la [sección 5.4](#54-montajes-de-la-cámara).
 - **Altura de los obstáculos.** Paredes y cajas tienen que ser más altas que el sonar y rígidas. La tela y la goma espuma absorben el ultrasonido. No conviene que sean mucho más altas que el marcador del robot: un obstáculo alto lo tapa cuando el robot queda justo detrás, visto desde la cámara.
 
+![Conexionado: un pack 2S, dos ramas de alimentación y el ESP32-S3 en el medio](plan_robot_img/12_conexionado.svg)
+
+*Los dos rótulos violetas 3V3 son el mismo cable. El símbolo de tierra es una conexión a GND junto al componente. Los valores de resistencias y capacitores son de diseño; el divisor de batería se calibra contra el multímetro.*
+
 ### 5.3 Arena
 
 ![Arena vista desde arriba: lo que simula el entorno](plan_robot_img/05_arena_y_sensores.svg)

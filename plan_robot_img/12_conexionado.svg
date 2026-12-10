@@ -1,0 +1,204 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 860' width='1000' height='860' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' role='img' aria-label='Conexionado del robot: pack 2S, LM2596S, ESP32-S3, TB6612FNG, HC-SR04, finales de carrera y webcam en la PC'>
+<defs><marker id='mcx059669' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='#059669'/></marker></defs>
+<defs><marker id='mcx6b7280' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='#6b7280'/></marker></defs>
+<rect x='0.75' y='0.75' width='998.5' height='858.5' rx='10' fill='#ffffff' stroke='#e5e7eb' stroke-width='1.5'/>
+<text x='28' y='40' font-size='19' font-weight='600' fill='#111827' text-anchor='start'>Conexionado: un pack 2S, dos ramas de alimentación y el ESP32-S3 en el medio</text>
+<text x='28' y='62' font-size='13' fill='#4b5563' text-anchor='start'>Pines del TB6612FNG en el orden de tu módulo: lado 1 a la izquierda, lado 2 a la derecha. GPIO para una DevKitC-1 N16R8</text>
+<path d='M28 84 H52' fill='none' stroke='#dc2626' stroke-width='2.4'/>
+<text x='58' y='88' font-size='12' fill='#4b5563' text-anchor='start'>VBAT 6,0–8,4 V</text>
+<path d='M170 84 H194' fill='none' stroke='#ea580c' stroke-width='2.4'/>
+<text x='200' y='88' font-size='12' fill='#4b5563' text-anchor='start'>5 V</text>
+<path d='M234 84 H258' fill='none' stroke='#7c3aed' stroke-width='2.4'/>
+<text x='264' y='88' font-size='12' fill='#4b5563' text-anchor='start'>3,3 V</text>
+<path d='M310 84 H334' fill='none' stroke='#111827' stroke-width='2.4'/>
+<text x='340' y='88' font-size='12' fill='#4b5563' text-anchor='start'>GND</text>
+<path d='M386 84 H410' fill='none' stroke='#2563eb' stroke-width='1.8'/>
+<text x='416' y='88' font-size='12' fill='#4b5563' text-anchor='start'>Señal ESP32 → módulo</text>
+<path d='M566 84 H590' fill='none' stroke='#059669' stroke-width='1.8'/>
+<text x='596' y='88' font-size='12' fill='#4b5563' text-anchor='start'>Señal módulo → ESP32</text>
+<path d='M748 84 H772' fill='none' stroke='#57534e' stroke-width='2.2'/>
+<text x='778' y='88' font-size='12' fill='#4b5563' text-anchor='start'>Motor</text>
+<path d='M830 84 H854' fill='none' stroke='#059669' stroke-width='1.8' stroke-dasharray='5 4'/>
+<text x='860' y='88' font-size='12' fill='#4b5563' text-anchor='start'>Opcional (H1)</text>
+<path d='M196 176 V132 H212' fill='none' stroke='#dc2626' stroke-width='2.4'/>
+<circle cx='215' cy='132' r='3' fill='#ffffff' stroke='#dc2626' stroke-width='1.6'/>
+<circle cx='247' cy='132' r='3' fill='#ffffff' stroke='#dc2626' stroke-width='1.6'/>
+<path d='M217 130 L244 117' fill='none' stroke='#dc2626' stroke-width='2'/>
+<path d='M250 132 H276' fill='none' stroke='#dc2626' stroke-width='2.4'/>
+<rect x='276' y='126' width='44' height='12' rx='3' fill='#ffffff' stroke='#dc2626' stroke-width='1.5'/>
+<path d='M280 132 H316' fill='none' stroke='#dc2626' stroke-width='1'/>
+<path d='M320 132 H930 V244 H912' fill='none' stroke='#dc2626' stroke-width='2.4'/>
+<circle cx='860' cy='132' r='3.5' fill='#dc2626'/>
+<path d='M860 132 V146' fill='none' stroke='#dc2626' stroke-width='2'/>
+<path d='M850 146 H870 M850 152 H870' fill='none' stroke='#111827' stroke-width='2'/>
+<path d='M860 152 V160 M852 160 H868 M855 164 H865 M858 168 H862' fill='none' stroke='#111827' stroke-width='1.6'/>
+<text x='846' y='158' font-size='12' fill='#4b5563' text-anchor='end'>100 µF</text>
+<text x='231' y='110' font-size='12' fill='#4b5563' text-anchor='middle'>S1 · llave</text>
+<text x='298' y='110' font-size='12' fill='#4b5563' text-anchor='middle'>F1 · 3 A</text>
+<text x='560' y='124' font-size='12' font-weight='600' fill='#dc2626' text-anchor='middle'>VBAT</text>
+<text x='202' y='168' font-size='14' font-weight='600' fill='#dc2626' text-anchor='start'>+</text>
+<rect x='28' y='176' width='190' height='92' rx='8' fill='#ffffff' stroke='#dc2626' stroke-width='1.5'/>
+<text x='40' y='199' font-size='14' font-weight='600' fill='#111827' text-anchor='start'>Pack 2 × 18650</text>
+<text x='40' y='218' font-size='12' fill='#4b5563' text-anchor='start'>2S en serie · 7,4 V nom.</text>
+<text x='40' y='235' font-size='12' fill='#4b5563' text-anchor='start'>Llena 8,4 V · corte 6,6 V</text>
+<text x='40' y='252' font-size='12' fill='#4b5563' text-anchor='start'>Celdas protegidas o BMS 2S</text>
+<text x='40' y='283' font-size='14' font-weight='600' fill='#111827' text-anchor='end'>−</text>
+<rect x='236' y='176' width='180' height='92' rx='8' fill='#ffffff' stroke='#ea580c' stroke-width='1.5'/>
+<text x='248' y='199' font-size='14' font-weight='600' fill='#111827' text-anchor='start'>LM2596S</text>
+<text x='248' y='218' font-size='12' fill='#4b5563' text-anchor='start'>Ajustar a 5,3 V sin carga</text>
+<text x='248' y='235' font-size='12' fill='#4b5563' text-anchor='start'>antes de conectar nada</text>
+<text x='248' y='252' font-size='12' fill='#4b5563' text-anchor='start'>Rama de la lógica</text>
+<path d='M390 132 V176' fill='none' stroke='#dc2626' stroke-width='2.4'/>
+<circle cx='390' cy='132' r='3.5' fill='#dc2626'/>
+<text x='396' y='162' font-size='11.5' fill='#4b5563' text-anchor='start'>IN+</text>
+<path d='M416 200 H450' fill='none' stroke='#ea580c' stroke-width='2.2'/>
+<text x='420' y='193' font-size='11.5' fill='#4b5563' text-anchor='start'>OUT+</text>
+<path d='M450 193 L466 200 L450 207 Z' fill='#ea580c'/>
+<path d='M467 193 V207' fill='none' stroke='#ea580c' stroke-width='2'/>
+<path d='M467 200 H560' fill='none' stroke='#ea580c' stroke-width='2.2'/>
+<text x='460' y='225' font-size='12' fill='#4b5563' text-anchor='middle'>D1 1N5819</text>
+<text x='502' y='192' font-size='12' font-weight='600' fill='#ea580c' text-anchor='start'>5 V</text>
+<path d='M496 200 V350 H274' fill='none' stroke='#ea580c' stroke-width='2.2'/>
+<circle cx='496' cy='200' r='3.5' fill='#ea580c'/>
+<path d='M528 200 V212' fill='none' stroke='#ea580c' stroke-width='2'/>
+<circle cx='528' cy='200' r='3.5' fill='#ea580c'/>
+<path d='M518 212 H538 M518 218 H538' fill='none' stroke='#111827' stroke-width='2'/>
+<path d='M528 218 V228 M520 228 H536 M523 232 H533 M526 236 H530' fill='none' stroke='#111827' stroke-width='1.6'/>
+<text x='528' y='256' font-size='12' fill='#4b5563' text-anchor='middle'>C1</text>
+<text x='528' y='271' font-size='12' fill='#4b5563' text-anchor='middle'>470 µF</text>
+<path d='M250 268 V284 H46' fill='none' stroke='#111827' stroke-width='2.2'/>
+<text x='258' y='282' font-size='11.5' fill='#4b5563' text-anchor='start'>IN− / OUT−</text>
+<path d='M912 440 H960 V720 H46 V268' fill='none' stroke='#111827' stroke-width='2.8'/>
+<path d='M560 620 H532 V692 H64 V284' fill='none' stroke='#111827' stroke-width='1.8'/>
+<circle cx='46' cy='284' r='5' fill='#111827'/>
+<circle cx='64' cy='284' r='3.5' fill='#111827'/>
+<text x='72' y='306' font-size='12' fill='#4b5563' text-anchor='start'>Punto único de masa</text>
+<text x='84' y='686' font-size='12' fill='#4b5563' text-anchor='start'>GND de lógica: placa y sonar, al GND del LM2596S</text>
+<text x='84' y='714' font-size='12' fill='#4b5563' text-anchor='start'>GND de potencia: el TB6612FNG vuelve al borne − del pack con su propio cable</text>
+<rect x='84' y='320' width='190' height='124' rx='8' fill='#ffffff' stroke='#6b7280' stroke-width='1.5'/>
+<text x='96' y='343' font-size='14' font-weight='600' fill='#111827' text-anchor='start'>HC-SR04</text>
+<text x='96' y='362' font-size='12' fill='#4b5563' text-anchor='start'>Sonar fijo al frente</text>
+<text x='96' y='379' font-size='12' fill='#4b5563' text-anchor='start'>Se alimenta con 5 V</text>
+<text x='96' y='396' font-size='12' fill='#4b5563' text-anchor='start'>y su eco es de 5 V</text>
+<text x='266' y='354' font-size='12' fill='#111827' text-anchor='end'>VCC</text>
+<text x='266' y='378' font-size='12' fill='#111827' text-anchor='end'>TRIG</text>
+<text x='266' y='402' font-size='12' fill='#111827' text-anchor='end'>ECHO</text>
+<text x='266' y='426' font-size='12' fill='#111827' text-anchor='end'>GND</text>
+<path d='M560 374 H274' fill='none' stroke='#2563eb' stroke-width='1.8'/>
+<path d='M274 398 H296 M332 398 H560' fill='none' stroke='#059669' stroke-width='1.8'/>
+<rect x='296' y='393' width='36' height='10' rx='2' fill='#ffffff' stroke='#111827' stroke-width='1.4'/>
+<text x='314' y='388' font-size='12' fill='#4b5563' text-anchor='middle'>R1 1 kΩ</text>
+<circle cx='380' cy='398' r='3.5' fill='#059669'/>
+<path d='M380 398 V410' fill='none' stroke='#059669' stroke-width='1.8'/>
+<rect x='375' y='410' width='10' height='28' rx='2' fill='#ffffff' stroke='#111827' stroke-width='1.4'/>
+<path d='M380 438 V446 M372 446 H388 M375 450 H385 M378 454 H382' fill='none' stroke='#111827' stroke-width='1.6'/>
+<text x='392' y='430' font-size='12' fill='#4b5563' text-anchor='start'>R2 2 kΩ</text>
+<text x='470' y='392' font-size='12' font-weight='600' fill='#059669' text-anchor='middle'>≤ 3,3 V</text>
+<path d='M274 422 H288 V430 M280 430 H296 M283 434 H293 M286 438 H290' fill='none' stroke='#111827' stroke-width='1.6'/>
+<text x='150' y='478' font-size='12' font-weight='600' fill='#dc2626' text-anchor='middle'>VBAT</text>
+<path d='M150 484 V492' fill='none' stroke='#dc2626' stroke-width='2'/>
+<rect x='145' y='492' width='10' height='30' rx='2' fill='#ffffff' stroke='#111827' stroke-width='1.4'/>
+<path d='M150 522 V574' fill='none' stroke='#059669' stroke-width='1.8'/>
+<rect x='145' y='574' width='10' height='30' rx='2' fill='#ffffff' stroke='#111827' stroke-width='1.4'/>
+<path d='M150 604 V612 M142 612 H158 M145 616 H155 M148 620 H152' fill='none' stroke='#111827' stroke-width='1.6'/>
+<text x='138' y='511' font-size='12' fill='#4b5563' text-anchor='end'>100 kΩ</text>
+<text x='138' y='593' font-size='12' fill='#4b5563' text-anchor='end'>33 kΩ</text>
+<path d='M150 560 H560' fill='none' stroke='#059669' stroke-width='1.8'/>
+<circle cx='150' cy='560' r='3.5' fill='#059669'/>
+<circle cx='210' cy='560' r='3.5' fill='#059669'/>
+<path d='M210 560 V570' fill='none' stroke='#059669' stroke-width='1.8'/>
+<path d='M200 570 H220 M200 576 H220' fill='none' stroke='#111827' stroke-width='2'/>
+<path d='M210 576 V584 M202 584 H218 M205 588 H215 M208 592 H212' fill='none' stroke='#111827' stroke-width='1.6'/>
+<text x='226' y='582' font-size='12' fill='#4b5563' text-anchor='start'>100 nF</text>
+<text x='84' y='652' font-size='12' fill='#4b5563' text-anchor='start'>Divisor de batería: 8,4 V → 2,1 V en el ADC</text>
+<text x='645' y='166' font-size='14' font-weight='600' fill='#111827' text-anchor='middle'>ESP32-S3 N16R8</text>
+<rect x='560' y='184' width='170' height='500' rx='8' fill='#ffffff' stroke='#111827' stroke-width='1.8'/>
+<text x='570' y='204' font-size='12' fill='#111827' text-anchor='start'>5V</text>
+<text x='570' y='378' font-size='12' fill='#111827' text-anchor='start'>GPIO18</text>
+<text x='570' y='402' font-size='12' fill='#111827' text-anchor='start'>GPIO8</text>
+<text x='570' y='564' font-size='12' fill='#111827' text-anchor='start'>GPIO10 · ADC1</text>
+<text x='570' y='624' font-size='12' fill='#111827' text-anchor='start'>GND</text>
+<text x='720' y='220' font-size='12' fill='#111827' text-anchor='end'>3V3</text>
+<text x='720' y='244' font-size='12' fill='#111827' text-anchor='end'>GPIO4</text>
+<text x='720' y='268' font-size='12' fill='#111827' text-anchor='end'>GPIO5</text>
+<text x='720' y='292' font-size='12' fill='#111827' text-anchor='end'>GPIO6</text>
+<text x='720' y='316' font-size='12' fill='#111827' text-anchor='end'>GPIO7</text>
+<text x='720' y='376' font-size='12' fill='#111827' text-anchor='end'>GPIO15</text>
+<text x='720' y='400' font-size='12' fill='#111827' text-anchor='end'>GPIO16</text>
+<text x='720' y='424' font-size='12' fill='#111827' text-anchor='end'>GPIO17</text>
+<text x='720' y='448' font-size='12' fill='#111827' text-anchor='end'>GND</text>
+<text x='720' y='544' font-size='12' fill='#111827' text-anchor='end'>GPIO11</text>
+<text x='720' y='574' font-size='12' fill='#111827' text-anchor='end'>GPIO12</text>
+<text x='720' y='616' font-size='12' fill='#111827' text-anchor='end'>GPIO13</text>
+<text x='645' y='646' font-size='12' fill='#4b5563' text-anchor='middle'>DevKitC-1 o clon</text>
+<text x='645' y='664' font-size='12' fill='#4b5563' text-anchor='middle'>Lógica de 3,3 V</text>
+<text x='800' y='212' font-size='13' font-weight='600' fill='#111827' text-anchor='start'>TB6612FNG</text>
+<rect x='800' y='222' width='112' height='238' rx='8' fill='#ffffff' stroke='#2563eb' stroke-width='1.5'/>
+<text x='808' y='244' font-size='12' fill='#111827' text-anchor='start'>PWMA</text>
+<text x='808' y='268' font-size='12' fill='#111827' text-anchor='start'>AIN2</text>
+<text x='808' y='292' font-size='12' fill='#111827' text-anchor='start'>AIN1</text>
+<text x='808' y='316' font-size='12' fill='#111827' text-anchor='start'>STBY</text>
+<text x='808' y='376' font-size='12' fill='#111827' text-anchor='start'>BIN1</text>
+<text x='808' y='400' font-size='12' fill='#111827' text-anchor='start'>BIN2</text>
+<text x='808' y='424' font-size='12' fill='#111827' text-anchor='start'>PWMB</text>
+<text x='808' y='448' font-size='12' fill='#111827' text-anchor='start'>GND</text>
+<text x='904' y='248' font-size='12' fill='#111827' text-anchor='end'>VM</text>
+<text x='904' y='272' font-size='12' fill='#111827' text-anchor='end'>VCC</text>
+<text x='904' y='296' font-size='12' fill='#6b7280' text-anchor='end'>GND</text>
+<text x='904' y='316' font-size='12' fill='#111827' text-anchor='end'>AO1</text>
+<text x='904' y='340' font-size='12' fill='#111827' text-anchor='end'>AO2</text>
+<text x='904' y='380' font-size='12' fill='#111827' text-anchor='end'>BO2</text>
+<text x='904' y='404' font-size='12' fill='#111827' text-anchor='end'>BO1</text>
+<text x='904' y='444' font-size='12' fill='#111827' text-anchor='end'>GND</text>
+<path d='M730 240 H800 M730 264 H800 M730 288 H800 M730 312 H800 M730 372 H800 M730 396 H800 M730 420 H800' fill='none' stroke='#2563eb' stroke-width='1.8'/>
+<path d='M730 444 H800' fill='none' stroke='#111827' stroke-width='1.8'/>
+<path d='M730 216 H752' fill='none' stroke='#7c3aed' stroke-width='2.2'/>
+<text x='756' y='220' font-size='12' font-weight='600' fill='#7c3aed' text-anchor='start'>3V3</text>
+<path d='M912 268 H936' fill='none' stroke='#7c3aed' stroke-width='2.2'/>
+<text x='940' y='272' font-size='12' font-weight='600' fill='#7c3aed' text-anchor='start'>3V3</text>
+<circle cx='780' cy='312' r='3.5' fill='#2563eb'/>
+<path d='M780 312 V320' fill='none' stroke='#2563eb' stroke-width='1.8'/>
+<rect x='775' y='320' width='10' height='24' rx='2' fill='#ffffff' stroke='#111827' stroke-width='1.4'/>
+<path d='M780 344 V350 M772 350 H788 M775 354 H785 M778 358 H782' fill='none' stroke='#111827' stroke-width='1.6'/>
+<text x='770' y='338' font-size='12' fill='#4b5563' text-anchor='end'>10 kΩ</text>
+<path d='M912 312 H934 M912 336 H934 M912 376 H934 M912 400 H934' fill='none' stroke='#57534e' stroke-width='2.2'/>
+<circle cx='950' cy='324' r='20' fill='#ffffff' stroke='#57534e' stroke-width='2'/>
+<text x='950' y='329' font-size='14' font-weight='600' fill='#111827' text-anchor='middle'>M</text>
+<text x='950' y='362' font-size='12' fill='#4b5563' text-anchor='middle'>Motor izq.</text>
+<circle cx='950' cy='388' r='20' fill='#ffffff' stroke='#57534e' stroke-width='2'/>
+<text x='950' y='393' font-size='14' font-weight='600' fill='#111827' text-anchor='middle'>M</text>
+<text x='950' y='426' font-size='12' fill='#4b5563' text-anchor='middle'>Motor der.</text>
+<path d='M730 540 H769 M730 570 H769' fill='none' stroke='#059669' stroke-width='1.8' stroke-dasharray='5 4'/>
+<circle cx='772' cy='540' r='3' fill='#ffffff' stroke='#059669' stroke-width='1.6'/>
+<circle cx='803' cy='540' r='3' fill='#ffffff' stroke='#059669' stroke-width='1.6'/>
+<path d='M775 538 L800 527' fill='none' stroke='#059669' stroke-width='2'/>
+<path d='M806 540 H816 V546 M808 546 H824 M811 550 H821 M814 554 H818' fill='none' stroke='#111827' stroke-width='1.6'/>
+<text x='832' y='544' font-size='12' fill='#4b5563' text-anchor='start'>Paragolpe izq. · H1</text>
+<circle cx='772' cy='570' r='3' fill='#ffffff' stroke='#059669' stroke-width='1.6'/>
+<circle cx='803' cy='570' r='3' fill='#ffffff' stroke='#059669' stroke-width='1.6'/>
+<path d='M775 568 L800 557' fill='none' stroke='#059669' stroke-width='2'/>
+<path d='M806 570 H816 V576 M808 576 H824 M811 580 H821 M814 584 H818' fill='none' stroke='#111827' stroke-width='1.6'/>
+<text x='832' y='574' font-size='12' fill='#4b5563' text-anchor='start'>Paragolpe der. · H1</text>
+<path d='M730 612 H769' fill='none' stroke='#059669' stroke-width='1.8'/>
+<circle cx='772' cy='612' r='3' fill='#ffffff' stroke='#059669' stroke-width='1.6'/>
+<circle cx='803' cy='612' r='3' fill='#ffffff' stroke='#059669' stroke-width='1.6'/>
+<path d='M769 601 H806 M788 601 V593 M782 593 H794' fill='none' stroke='#059669' stroke-width='2'/>
+<path d='M806 612 H816 V618 M808 618 H824 M811 622 H821 M814 626 H818' fill='none' stroke='#111827' stroke-width='1.6'/>
+<text x='832' y='616' font-size='12' fill='#4b5563' text-anchor='start'>Pulsador de parada</text>
+<text x='832' y='640' font-size='12' fill='#4b5563' text-anchor='start'>Pull-up interno</text>
+<rect x='28' y='744' width='944' height='96' rx='10' fill='#ecfdf5' fill-opacity='0.55' stroke='#059669' stroke-width='1.5'/>
+<path d='M600 776 V687' fill='none' stroke='#059669' stroke-width='1.8' stroke-dasharray='5 4' marker-start='url(#mcx059669)' marker-end='url(#mcx059669)'/>
+<text x='610' y='737' font-size='12' fill='#059669' text-anchor='start'>WiFi (UDP): pose y telemetría</text>
+<text x='42' y='766' font-size='13.5' font-weight='600' fill='#059669' text-anchor='start'>Fuera del robot</text>
+<rect x='44' y='776' width='300' height='52' rx='8' fill='#ffffff' stroke='#6b7280' stroke-width='1.5'/>
+<text x='56' y='797' font-size='13.5' font-weight='600' fill='#111827' text-anchor='start'>Webcam Logitech Full HD</text>
+<text x='56' y='815' font-size='12' fill='#4b5563' text-anchor='start'>1080p en MJPEG · foco y exposición fijos</text>
+<path d='M344 802 H398' fill='none' stroke='#6b7280' stroke-width='1.8' marker-end='url(#mcx6b7280)'/>
+<text x='371' y='795' font-size='12' fill='#4b5563' text-anchor='middle'>USB</text>
+<rect x='400' y='776' width='250' height='52' rx='8' fill='#ffffff' stroke='#059669' stroke-width='1.5'/>
+<text x='412' y='797' font-size='13.5' font-weight='600' fill='#111827' text-anchor='start'>PC: localizador y árbitro</text>
+<text x='412' y='815' font-size='12' fill='#4b5563' text-anchor='start'>Contesta la pose (x, y, ψ) por pedido</text>
+<rect x='680' y='776' width='276' height='52' rx='8' fill='#ffffff' stroke='#6b7280' stroke-width='1.5'/>
+<text x='692' y='797' font-size='13.5' font-weight='600' fill='#111827' text-anchor='start'>Setup 0: campo a 2 m de altura</text>
+<text x='692' y='815' font-size='12' fill='#4b5563' text-anchor='start'>C920 (78° diagonal): unos 2,8 × 1,6 m</text>
+</svg>

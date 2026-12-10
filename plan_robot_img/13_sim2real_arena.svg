@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Cómo funcionó el sim2real el 8/12: se mide el robot, se entrena en el simulador y se verifica el paquete; en la arena, en cada paso la cámara da la pose, el robot arma la observación, la PC elige con la política y el robot se mueve; los resultados muestran qué le falta al simulador para la próxima vuelta.">
+<defs>
+<marker id="s2r-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker>
+<marker id="s2r-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="998.5" height="638.5" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="28" y="40" font-size="19" font-weight="600" fill="#111827">Sim2real en la práctica: la política pasa sin reentrenar y lo que falla vuelve al simulador</text>
+<text x="28" y="62" font-size="13" fill="#4b5563">Naranja: robot y arena · Azul: simulación · Violeta: verificación · Verde: PC · Ejemplo: los ensayos del 8/12/2026</text>
+<text x="28" y="112" font-size="13" font-weight="600" fill="#4b5563">Antes de los ensayos</text>
+<rect x="28" y="128" width="200" height="92" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="40" y="151" font-size="14" font-weight="600" fill="#111827">1 · Medir el robot</text>
+<text x="40" y="171" font-size="12" fill="#4b5563">La cámara mide cada</text>
+<text x="40" y="187" font-size="12" fill="#4b5563">avance, cada giro y el</text>
+<text x="40" y="203" font-size="12" fill="#4b5563">sonar (sysid.json)</text>
+<line x1="128" y1="220" x2="128" y2="248" stroke="#6b7280" stroke-width="1.4" marker-end="url(#s2r-g)"/>
+<rect x="28" y="250" width="200" height="108" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="40" y="273" font-size="14" font-weight="600" fill="#111827">2 · Entrenar</text>
+<text x="40" y="293" font-size="12" fill="#4b5563">MaskablePPO E3/H1 en el</text>
+<text x="40" y="309" font-size="12" fill="#4b5563">simulador, con las</text>
+<text x="40" y="325" font-size="12" fill="#4b5563">primitivas medidas y</text>
+<text x="40" y="341" font-size="12" fill="#4b5563">aleatorización de dominio</text>
+<line x1="128" y1="358" x2="128" y2="386" stroke="#6b7280" stroke-width="1.4" marker-end="url(#s2r-g)"/>
+<rect x="28" y="388" width="200" height="92" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="40" y="411" font-size="14" font-weight="600" fill="#111827">3 · Exportar y verificar</text>
+<text x="40" y="431" font-size="12" fill="#4b5563">Paquete .pol: pesos y</text>
+<text x="40" y="447" font-size="12" fill="#4b5563">vectores dorados. El robot</text>
+<text x="40" y="463" font-size="12" fill="#4b5563">los prueba al cargarlo</text>
+<text x="254" y="426" font-size="11.5" fill="#4b5563" text-anchor="middle">paquete</text>
+<line x1="228" y1="434" x2="278" y2="434" stroke="#6b7280" stroke-width="1.4" marker-end="url(#s2r-g)"/>
+<rect x="280" y="94" width="430" height="496" rx="8" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.2"/>
+<text x="296" y="116" font-size="13" font-weight="600" fill="#111827">Cada paso en la arena, en modo REMOTO</text>
+<text x="694" y="116" font-size="12" fill="#4b5563" text-anchor="end">hasta 150 pasos</text>
+<line x1="325" y1="158" x2="325" y2="232" stroke="#9ca3af" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="440" y1="158" x2="440" y2="510" stroke="#9ca3af" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="615" y1="158" x2="615" y2="576" stroke="#9ca3af" stroke-width="1" stroke-dasharray="4 4"/>
+<rect x="287" y="130" width="76" height="28" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
+<text x="325" y="148" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">Cámara</text>
+<rect x="395" y="130" width="90" height="28" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="440" y="148" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">PC</text>
+<rect x="550" y="130" width="130" height="28" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="615" y="148" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">Robot (ESP32)</text>
+<text x="528" y="181" font-size="11.5" fill="#4b5563" text-anchor="middle">pide la pose</text>
+<line x1="615" y1="188" x2="442" y2="188" stroke="#6b7280" stroke-width="1.4" marker-end="url(#s2r-g)"/>
+<text x="382" y="213" font-size="11.5" fill="#4b5563" text-anchor="middle">último cuadro</text>
+<line x1="325" y1="220" x2="438" y2="220" stroke="#6b7280" stroke-width="1.4" marker-end="url(#s2r-g)"/>
+<text x="528" y="245" font-size="11.5" fill="#4b5563" text-anchor="middle">pose (x, y, ψ) y objetivo</text>
+<line x1="440" y1="252" x2="613" y2="252" stroke="#6b7280" stroke-width="1.4" marker-end="url(#s2r-g)"/>
+<rect x="530" y="266" width="170" height="44" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
+<text x="615" y="284" font-size="12" fill="#111827" text-anchor="middle">Lee el sonar y arma la</text>
+<text x="615" y="300" font-size="12" fill="#111827" text-anchor="middle">observación y la máscara</text>
+<text x="528" y="331" font-size="11.5" fill="#4b5563" text-anchor="middle">observación y máscara</text>
+<line x1="615" y1="338" x2="442" y2="338" stroke="#6b7280" stroke-width="1.4" marker-end="url(#s2r-g)"/>
+<rect x="355" y="352" width="170" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="440" y="372" font-size="12" fill="#111827" text-anchor="middle">Política E3/H1 → logits</text>
+<text x="528" y="403" font-size="11.5" fill="#4b5563" text-anchor="middle">logits</text>
+<line x1="440" y1="410" x2="613" y2="410" stroke="#6b7280" stroke-width="1.4" marker-end="url(#s2r-g)"/>
+<rect x="530" y="424" width="170" height="44" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
+<text x="615" y="442" font-size="12" fill="#111827" text-anchor="middle">Avanza o gira: la acción</text>
+<text x="615" y="458" font-size="12" fill="#111827" text-anchor="middle">permitida de mayor logit</text>
+<text x="528" y="489" font-size="11.5" fill="#4b5563" text-anchor="middle">telemetría del paso</text>
+<line x1="615" y1="496" x2="442" y2="496" stroke="#6b7280" stroke-width="1.4" marker-end="url(#s2r-g)"/>
+<rect x="296" y="510" width="229" height="64" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="308" y="528" font-size="12" fill="#111827">Recalcula el paso en Python</text>
+<text x="308" y="545" font-size="12" fill="#111827">Árbitro: llegada a 0,15 m,</text>
+<text x="308" y="562" font-size="12" fill="#111827">contacto o atascado (lo para)</text>
+<text x="736" y="182" font-size="11.5" fill="#4b5563" text-anchor="middle">registro</text>
+<line x1="710" y1="190" x2="760" y2="190" stroke="#6b7280" stroke-width="1.4" marker-end="url(#s2r-g)"/>
+<text x="762" y="112" font-size="13" font-weight="600" fill="#4b5563">Después de cada serie</text>
+<rect x="762" y="128" width="210" height="130" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="774" y="151" font-size="14" font-weight="600" fill="#111827">4 · Medir la brecha</text>
+<text x="774" y="173" font-size="12" fill="#4b5563">Sin cajas y con una caja:</text>
+<text x="774" y="189" font-size="12" font-weight="600" fill="#111827">23 de 23 llegadas</text>
+<text x="774" y="211" font-size="12" fill="#4b5563">Con dos cajas: 7 de 10</text>
+<text x="774" y="227" font-size="12" fill="#4b5563">llegadas y 3 sin contacto</text>
+<text x="774" y="243" font-size="12" fill="#4b5563">(simulación: 99,5 % y 78,5 %)</text>
+<line x1="867" y1="258" x2="867" y2="284" stroke="#6b7280" stroke-width="1.4" marker-end="url(#s2r-g)"/>
+<rect x="762" y="286" width="210" height="150" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="774" y="309" font-size="14" font-weight="600" fill="#111827">Lo que faltaba simular</text>
+<text x="774" y="331" font-size="12" fill="#4b5563">· El sonar no ve las esquinas</text>
+<text x="784" y="347" font-size="12" fill="#4b5563">en diagonal</text>
+<text x="774" y="369" font-size="12" fill="#4b5563">· El chasis se traba de</text>
+<text x="784" y="385" font-size="12" fill="#4b5563">costado al girar</text>
+<text x="774" y="407" font-size="12" fill="#4b5563">· El paragolpes no ve los</text>
+<text x="784" y="423" font-size="12" fill="#4b5563">roces de costado</text>
+<path d="M867 436 V614 H14 V304 H26" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#s2r-b)"/>
+<text x="500" y="606" font-size="12.5" font-weight="600" fill="#2563eb" text-anchor="middle">5 · Próxima vuelta: sumar al simulador lo que faltaba y reentrenar</text>
+</svg>
