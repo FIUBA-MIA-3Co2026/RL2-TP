@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Informe final del robot</title>
-<meta name="claude:search" content="Informe final de un trabajo práctico de aprendizaje por refuerzo: un robot diferencial entrenado con PPO y máscara de acciones en un simulador propio y probado en una arena real. Reúne curvas de convergencia, tablas de resultados, la foto y el esquemático del robot, y GIF de los ensayos con cero, una y dos cajas. Es un informe técnico de proyecto que compara simulación, robot real, el paper de referencia y el robot de 13 sonares del repositorio de Sapienza.">
+<meta name="claude:search" content="Informe final de un trabajo práctico de aprendizaje por refuerzo: un robot diferencial entrenado con PPO y máscara de acciones en un simulador propio y probado en una arena real. Reúne curvas de convergencia, tablas de resultados, la foto y el esquemático del robot, y GIF de los ensayos con cero, una y dos cajas, y la comparación de la red corriendo en la PC y en el ESP32. Es un informe técnico de proyecto que compara simulación, robot real, el paper de referencia y el robot de 13 sonares del repositorio de Sapienza.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
@@ -71,6 +71,7 @@ caption{caption-side:bottom;text-align:left;color:var(--mute);font-size:13.5px;p
 th{text-align:left;font-weight:600;border-bottom:1.5px solid var(--ink);padding:7px 10px;vertical-align:bottom}
 td{border-bottom:1px solid var(--rule);padding:7px 10px;vertical-align:top}
 .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
 tr.hi td{font-weight:600}
 .si{color:var(--ok);font-weight:600}
 .no{color:var(--bad);font-weight:600}
@@ -112,7 +113,7 @@ pre code{font-size:13.5px;overflow-wrap:normal}
  <div class="wrap">
   <h1>Un robot diferencial que navega con PPO y máscara de acciones, del simulador a la arena</h1>
   <p class="lede">La política entrenada solo en simulación llegó al objetivo en las 23 corridas sin obstáculos o con una caja, sin tocar nada y sin reentrenar. Con dos cajas llegó en 7 de 10, contra el 99,5&nbsp;% de la simulación. El simulador supone un sonar que ve las esquinas, un chasis redondo y un paragolpes que detecta de costado, y el robot real no cumple ninguno de los tres supuestos.</p>
-  <p class="meta">Informe final del desafío de Aprendizaje por Refuerzo II, Maestría en Inteligencia Artificial. 10 de diciembre de 2026. Entrenamiento: corrida <code>FULL_c9d1c8d2</code> (15/11). Ensayos reales: 8/12. Código: <a href="https://github.com/FIUBA-MIA-3Co2026/RL2-TP">github.com/FIUBA-MIA-3Co2026/RL2-TP</a>.</p>
+  <p class="meta">Informe final del desafío de Aprendizaje por Refuerzo II, Maestría en Inteligencia Artificial. 10 de diciembre de 2026. Entrenamiento: corrida <code>FULL_c9d1c8d2</code> (15/11). Ensayos reales: 8/12; red en la PC contra red en el ESP32: 10/12. Código: <a href="https://github.com/FIUBA-MIA-3Co2026/RL2-TP">github.com/FIUBA-MIA-3Co2026/RL2-TP</a>.</p>
  </div>
 </header>
 
@@ -148,13 +149,13 @@ pre code{font-size:13.5px;overflow-wrap:normal}
    <div class="kpi"><b>23 de 23</b><span>Llegadas sin ningún contacto, sin obstáculos o con una caja. Intervalo [86; 100]</span></div>
    <div class="kpi"><b>30 de 33</b><span>Llegadas en todos los episodios reales que cuentan; 26 sin contacto</span></div>
    <div class="kpi"><b>87,9&nbsp;%</b><span>Éxito en simulación de la máscara avanzada, contra 85,6&nbsp;% sin máscara (600 mapas, 5 semillas)</span></div>
-   <div class="kpi"><b>≤ 1e-6</b><span>Diferencia de logits entre el robot y el recálculo en la PC, en todos los episodios reales</span></div>
+   <div class="kpi"><b>≤ 2e-6</b><span>Diferencia de logits entre el robot y el recálculo en la PC, en todos los episodios reales</span></div>
   </div>
  </div>
 </div>
 
 <nav class="toc" aria-label="Secciones">
- <a href="#problema">1. Problema</a><a href="#solucion">2. Solución</a><a href="#simulacion">3. Simulación</a><a href="#robot">4. Robot</a><a href="#sim2real">5. Sim2real</a><a href="#arena">6. Arena real</a><a href="#inconvenientes">7. Inconvenientes</a><a href="#conclusiones">8. Conclusiones</a><a href="#reproducir">9. Reproducir</a>
+ <a href="#problema">1. Problema</a><a href="#solucion">2. Solución</a><a href="#simulacion">3. Simulación</a><a href="#robot">4. Robot</a><a href="#sim2real">5. Sim2real</a><a href="#arena">6. Arena real</a><a href="#pc_vs_esp32">7. PC contra ESP32</a><a href="#inconvenientes">8. Inconvenientes</a><a href="#conclusiones">9. Conclusiones</a><a href="#reproducir">10. Reproducir</a>
 </nav>
 
 <main>
@@ -389,9 +390,9 @@ pre code{font-size:13.5px;overflow-wrap:normal}
  <ul>
   <li><b>Política.</b> E3/H1, semilla 0, de la corrida <code>FULL_c9d1c8d2</code> (paquete <code>f82d285c</code>), sin reentrenar.</li>
   <li><b>Modo <code>REMOTO</code>.</b> El robot arma en C la observación y la máscara, la PC corre la red y devuelve los logits, y el robot ejecuta la acción permitida de mayor logit. Entre este modo y la red a bordo cambia un solo módulo: la política.</li>
-  <li><b>Dónde corre la red.</b> Los 33 ensayos se hicieron en modo <code>REMOTO</code>, así que la red de 64-64 corrió en la PC: <code>pc/pc_en_el_lazo.py</code> carga el paquete y calcula los logits en numpy con float32, con la misma cuenta que el firmware. El ESP32 también tiene la red (modo <code>A_BORDO</code>) y la corre en la autoprueba al cargar el paquete, pero todavía no se corrió ningún episodio con la red a bordo. Ocupa 27 KB, así que entra sin problema en el ESP32-S3.</li>
+  <li><b>Dónde corre la red.</b> Los 33 ensayos de la sección 6 se hicieron en modo <code>REMOTO</code>, así que la red de 64-64 corrió en la PC: <code>pc/pc_en_el_lazo.py</code> carga el paquete y calcula los logits en numpy con float32, con la misma cuenta que el firmware. El ESP32 también tiene la red (modo <code>A_BORDO</code>), que ocupa 27 KB, y la corre en la autoprueba al cargar el paquete. El 10/12 se corrieron 3 pares de episodios con la red en cada lado: sección 7.</li>
   <li><b>Paquete <code>.pol</code>.</b> Trae los pesos, los parámetros del contrato con que se entrenó y los vectores de referencia. Se carga por WiFi, y el robot lo prueba al cargarlo: en 1.000 pasos, los logits difieren 2,4e-6 o menos. El firmware se actualiza por WiFi (OTA).</li>
-  <li><b>Recálculo.</b> La PC rehace cada paso en Python con los datos crudos de la telemetría. En todos los episodios dio lo mismo que el robot: logits con diferencias de 1e-6 o menos.</li>
+  <li><b>Recálculo.</b> La PC rehace cada paso en Python con los datos crudos de la telemetría. En todos los episodios dio lo mismo que el robot: logits con diferencias de 2e-6 o menos.</li>
   <li><b>Árbitro.</b> La cámara decide el resultado:
    <ul>
     <li>éxito si el robot termina a 0,15 m o menos, el mismo umbral que en la simulación;</li>
@@ -438,8 +439,120 @@ pre code{font-size:13.5px;overflow-wrap:normal}
  </ul>
 </div></section>
 
+<section class="band" id="pc_vs_esp32"><div class="wrap">
+ <h2>7. La red en el ESP32 decide 12 veces más rápido, pero el paso casi no cambia</h2>
+ <p>El 10/12 se corrió por primera vez la red de 64-64 a bordo en episodios. Se hicieron 3 pares con las dos cajas. En cada par, el robot salió del mismo inicio hacia el mismo objetivo, una vez con la red en la PC (<code>REMOTO</code>) y otra en el ESP32 (<code>A_BORDO</code>). Se usaron el mismo paquete <code>f82d285c</code>, el mismo firmware y la misma cámara.</p>
+ <ul>
+  <li><b>El mismo inicio.</b> Después del primer episodio de cada par, el operador volvió a poner el robot a mano. El segundo se arrancaba con el robot a 2 cm o menos y a 3° o menos del primero, medido con la cámara, y con las cajas a 1 cm o menos de donde estaban. Quedó a 0,7 cm y 3,1°, a 0,9 cm y 2,4°, y a 1,1 cm y 0,8°.</li>
+  <li><b>Orden alternado.</b> En los pares 1 y 3 corrió primero <code>REMOTO</code>, y en el 2, <code>A_BORDO</code>. Así la descarga del pack no favorece a un modo; de todos modos, el pack midió entre 7,74 y 7,71&nbsp;V al empezar cada episodio.</li>
+  <li><b>Qué se mide.</b> El robot registra en cada paso <code>t_inferencia_us</code>: el tiempo desde que empieza a armar la observación hasta que tiene los logits. En <code>REMOTO</code> incluye la ida y vuelta por WiFi. Para separar la red del viaje, el servidor anota además cuánto tarda la red en la PC (<code>decisiones.jsonl</code>).</li>
+ </ul>
+ <div class="kpis">
+  <div class="kpi"><b>0,80&nbsp;ms</b><span>Decisión en el ESP32, mediana; máximo 1,23&nbsp;ms en 113 decisiones</span></div>
+  <div class="kpi"><b>9,9&nbsp;ms</b><span>Decisión en <code>REMOTO</code>, mediana; p95 42&nbsp;ms y máximo 111&nbsp;ms. La red sola tarda 46&nbsp;µs</span></div>
+  <div class="kpi"><b>738 / 747&nbsp;ms</b><span>Paso completo, mediana, a bordo y en la PC: decidir es el 0,1 y el 2,1&nbsp;% del episodio</span></div>
+ </div>
+ <div class="tw"><table class="stack">
+  <thead><tr><th>Par</th><th>Modo</th><th>Resultado</th><th class="n">Pasos</th><th class="n">Duración</th><th class="n">Distancia final</th><th class="n">Decisión: mediana / p95 / máx.</th><th class="n">Paso (mediana)</th></tr></thead>
+  <tbody>
+   <tr><td>1</td><td class="nw"><code>REMOTO</code></td><td><span class="tag ok">Llegó, sin contacto</span></td><td class="n">19</td><td class="n">15,7 s</td><td class="n">6,4 cm</td><td class="n">13,3 / 51 / 53 ms</td><td class="n">758 ms</td></tr>
+   <tr><td>1</td><td class="nw"><code>A_BORDO</code></td><td><span class="tag ok">Llegó, sin contacto</span></td><td class="n">20</td><td class="n">16,7 s</td><td class="n">7,8 cm</td><td class="n">0,80 / 1,03 / 1,10 ms</td><td class="n">739 ms</td></tr>
+   <tr><td>2</td><td class="nw"><code>A_BORDO</code></td><td><span class="tag ok">Llegó, sin contacto</span></td><td class="n">25</td><td class="n">20,4 s</td><td class="n">5,3 cm</td><td class="n">0,80 / 0,90 / 1,17 ms</td><td class="n">740 ms</td></tr>
+   <tr><td>2</td><td class="nw"><code>REMOTO</code></td><td><span class="tag ok">Llegó, sin contacto</span></td><td class="n">22</td><td class="n">19,0 s</td><td class="n">8,2 cm</td><td class="n">9,0 / 36 / 107 ms</td><td class="n">758 ms</td></tr>
+   <tr><td>3</td><td class="nw"><code>REMOTO</code></td><td><span class="tag ko">Tiempo agotado</span></td><td class="n">150</td><td class="n">114,7 s</td><td class="n">76,4 cm</td><td class="n">9,7 / 36 / 111 ms</td><td class="n">746 ms</td></tr>
+   <tr><td>3</td><td class="nw"><code>A_BORDO</code></td><td><span class="tag ko">Parado en el paso 62</span> <span class="tag ok">Siguió y llegó en el 67</span></td><td class="n">62 + 5</td><td class="n">47,4 + 4,7 s</td><td class="n">6,2 cm</td><td class="n">0,80 / 0,84 / 1,23 ms</td><td class="n">734 ms</td></tr>
+   <tr class="hi"><td>Total</td><td class="nw"><code>REMOTO</code></td><td>2 de 3</td><td class="n">191</td><td class="n">149 s</td><td class="n"></td><td class="n">9,9 / 42 / 111 ms</td><td class="n">747 ms</td></tr>
+   <tr class="hi"><td>Total</td><td class="nw"><code>A_BORDO</code></td><td>3 de 3, una con continuación</td><td class="n">113</td><td class="n">89 s</td><td class="n"></td><td class="n">0,80 / 0,90 / 1,23 ms</td><td class="n">738 ms</td></tr>
+  </tbody>
+  <caption>Dos cajas, con la regla de contacto del entrenamiento de H1 y la regla de atascado. En las filas de total, «Pasos» cuenta las decisiones. En el par 3, en <code>A_BORDO</code>, la PC paró al robot por «giro bloqueado»: en los pasos 57 a 62 la cámara midió giros de 0° a 10°, de 16° a 39° pedidos, sin paragolpes. El operador vio que no estaba trabado, y el episodio siguió desde la misma posición en un tramo nuevo (abajo). Con las reglas de la sección 6, cuenta como choque. Detalle: <code>sim2real/reales/2026-12-10_remoto_vs_a_bordo.csv</code>.</caption>
+ </table></div>
+
+ <h3>Un paso del robot, en el código</h3>
+ <p>El firmware reparte el trabajo en dos tareas de FreeRTOS (<code>firmware/robot/src/main.cpp</code>). En el núcleo 1 corre el control, que hace un episodio entero en <code>correrEpisodio</code> (<code>src/sistema/control.cpp</code>). Cada vuelta de ese lazo es un paso:</p>
+ <ol>
+  <li>Revisa la cola de comandos: <code>PARAR</code> corta todo.</li>
+  <li><code>contrato::observar</code> arma los 36 valores y la máscara, y controla el fin del episodio: llegada, tiempo y contacto.</li>
+  <li><b>Decide</b> con <code>pol-&gt;decidir(obs, mascara)</code>. El puntero apunta a <code>PoliticaMLP</code> en <code>A_BORDO</code> y a <code>PoliticaRemota</code> en <code>REMOTO</code>: es lo único que cambia entre los dos modos. Después, <code>contrato::elegir</code> toma la acción permitida de mayor logit.</li>
+  <li>Manda la telemetría del paso por UDP y la guarda en un anillo que la PC puede pedir por HTTP.</li>
+  <li>Controla que la pose no esté vencida y que llegue el latido de la PC.</li>
+  <li>Ejecuta la primitiva: motores, freno y 100&nbsp;ms de asentado (<code>asentado.ms</code>).</li>
+  <li>Mide. Pide la pose a la PC por UDP y, mientras tanto, dispara el sonar tres veces y toma la mediana. Espera la pose hasta 300&nbsp;ms, con hasta 3 pedidos.</li>
+  <li><code>contrato::paso</code> actualiza la pose estimada y la memoria de 12 distancias.</li>
+ </ol>
+ <p>En el núcleo 0 corre la tarea de red (<code>tareaRed</code>, en <code>src/sistema/red.cpp</code>). Una vez por milisegundo:</p>
+ <ul>
+  <li>lee hasta 8 datagramas UDP sin bloquearse;</li>
+  <li>deja las poses y las decisiones que llegan en dos buzones, protegidos con una sección crítica;</li>
+  <li>atiende el HTTP de administración y manda el estado cada 500&nbsp;ms.</li>
+ </ul>
+ <p>El WiFi corre sin ahorro de energía (<code>WiFi.setSleep(false)</code>), así que el robot no espera el próximo beacon para recibir. Las paradas de seguridad no dependen de ninguna de las dos tareas.</p>
+ <p>Del lado de la PC, el lazo es el de <code>pc/enlace.py</code>:</p>
+ <ul>
+  <li>un hilo recibe todos los datagramas (<code>enlace-rx</code>);</li>
+  <li>los pedidos de pose y de decisión van a dos colas, cada una con su hilo de trabajo (<code>enlace-pose</code> y <code>enlace-decision</code>), que contesta el pedido más nuevo y descarta los repetidos;</li>
+  <li>otro hilo manda el latido cada 250&nbsp;ms;</li>
+  <li>la cámara se lee aparte, con ffmpeg a 60 cuadros por segundo, y el hilo de poses busca los AprilTag en los cuadros posteriores a cada pedido.</li>
+ </ul>
+ <div class="tw"><table class="stack">
+  <thead><tr><th></th><th><code>REMOTO</code>: la red en la PC</th><th><code>A_BORDO</code>: la red en el ESP32</th></tr></thead>
+  <tbody>
+   <tr><td>Dónde corre la red</td><td>En el hilo <code>enlace-decision</code>: <code>PoliticaMLP.logits</code> en numpy, en float32, con la misma cuenta que el firmware</td><td>En el núcleo 1, dentro del lazo: <code>PoliticaMLP::logits</code>, tres capas densas 36→64→64→5 (tanh, tanh y lineal) en float32, con los pesos en la PSRAM</td></tr>
+   <tr><td>Qué viaja</td><td>Un datagrama <code>PEDIDO_DECISION</code> con el episodio, el paso, los 36 valores y la máscara; vuelve <code>DECISION</code> con los 5 logits</td><td>Nada: la decisión no sale del robot</td></tr>
+   <tr><td>Cómo espera el robot</td><td><code>PoliticaRemota::decidir</code> revisa el buzón cada 1&nbsp;ms, reenvía el pedido cada 300&nbsp;ms y espera hasta 2&nbsp;s (<code>remota.espera_ms</code>); si no llega, se pausa (<code>SIN_PC</code>)</td><td>No espera: la cuenta se hace en el mismo lazo</td></tr>
+   <tr><td>Tiempo medido</td><td>9,9&nbsp;ms de mediana, 111&nbsp;ms de máximo; la red sola, 46&nbsp;µs</td><td>0,80&nbsp;ms de mediana y 1,23&nbsp;ms de máximo, con la observación incluida</td></tr>
+   <tr><td>Si se corta el WiFi</td><td>Se pausa a los 2&nbsp;s sin respuesta (pasó el 8/12, en la corrida 9: 134&nbsp;s de pausa)</td><td>Decide igual. Sin la pose de la cámara sigue hasta 5 pasos con su estimación, y se pausa si pasa 1&nbsp;s sin latido</td></tr>
+  </tbody>
+ </table></div>
+
+ <h3>La demora del WiFi</h3>
+ <p>De los 9,9&nbsp;ms de mediana en <code>REMOTO</code>, la red tarda 46&nbsp;µs y el contrato del robot, menos de 0,8&nbsp;ms. El resto, unos 9&nbsp;ms, es el camino de ida y vuelta:</p>
+ <ol>
+  <li>El datagrama sale del robot, pasa por el punto de acceso y llega a la PC.</li>
+  <li>El hilo de recepción lo pone en la cola, y el hilo de decisión despierta, calcula y responde.</li>
+  <li>La respuesta hace el mismo camino de vuelta.</li>
+  <li>En el robot hay dos esperas de hasta 1&nbsp;ms cada una: la tarea de red lee el socket una vez por milisegundo, y el control revisa el buzón cada milisegundo.</li>
+ </ol>
+ <p>Lo que más cambia entre los modos es la variación. En <code>REMOTO</code>, el 23&nbsp;% de las decisiones pasó de 20&nbsp;ms, con picos de 107 y 111&nbsp;ms; a bordo, el desvío es de 0,07&nbsp;ms. Los picos vienen del WiFi y de la PC, por varias causas posibles:</p>
+ <ul>
+  <li>retransmisiones con una señal de −65 a −78&nbsp;dBm;</li>
+  <li>el mismo enlace lleva además las poses, la telemetría y el latido;</li>
+  <li>los hilos de Python comparten el intérprete con el de la cámara.</li>
+ </ul>
+ <p>No se midió cuánto aporta cada una.</p>
+ <div class="tw"><table>
+  <thead><tr><th>En qué se va un paso (media)</th><th class="n"><code>REMOTO</code></th><th class="n"><code>A_BORDO</code></th></tr></thead>
+  <tbody>
+   <tr><td>Mover (depende de la mezcla de acciones)</td><td class="n">322 ms</td><td class="n">350 ms</td></tr>
+   <tr><td>Frenar y asentar</td><td class="n">250 ms</td><td class="n">250 ms</td></tr>
+   <tr><td>Medir: tres disparos del sonar, con la pose en paralelo</td><td class="n">190 ms</td><td class="n">190 ms</td></tr>
+   <tr><td>Decidir</td><td class="n">16,5 ms</td><td class="n">0,8 ms</td></tr>
+   <tr><td>Resto: telemetría y controles</td><td class="n">4 ms</td><td class="n">4 ms</td></tr>
+   <tr class="hi"><td>Paso (media / mediana)</td><td class="n">782 / 747 ms</td><td class="n">796 / 738 ms</td></tr>
+  </tbody>
+  <caption>Medias sobre todos los pasos de cada modo. La media del paso es mayor a bordo solo porque hubo más avances largos (765&nbsp;ms de motor); la mediana, que pesa menos esa mezcla, baja 9&nbsp;ms.</caption>
+ </table></div>
+
+ <h3>El par 1, visto desde la cámara</h3>
+ <div class="gal">
+  <figure class="gif"><img src="../gifs_remoto_vs_a_bordo/par1_remoto.gif" alt="Par 1 con la red en la PC: el robot gira, pasa por encima de la caja blanca y llega al objetivo" loading="lazy">
+  <figcaption><span class="tag ok">Llegó, sin contacto</span><b>Red en la PC.</b> Sale mirando a −133°, y el primer giro a la derecha pide 17°, hasta −150°. Pasa entre la caja blanca y la pared del fondo y termina a 6,4&nbsp;cm, en 19 pasos.</figcaption></figure>
+  <figure class="gif"><img src="../gifs_remoto_vs_a_bordo/par1_a_bordo.gif" alt="Par 1 con la red en el ESP32: el robot gira, avanza en tramos largos y llega al objetivo" loading="lazy">
+  <figcaption><span class="tag ok">Llegó, sin contacto</span><b>Red en el ESP32.</b> Sale mirando a −136°, y el primer giro a la derecha pide 44°, hasta −180°. Va por el mismo lado y termina a 7,8&nbsp;cm, en 20 pasos.</figcaption></figure>
+ </div>
+
+ <h3>Lo que se vio</h3>
+ <ul>
+  <li><b>Decidir no es el cuello de botella.</b> Llevar la red al ESP32 le saca al paso unos 15&nbsp;ms de media (2&nbsp;%). El paso se va en mover, frenar, asentar y medir.</li>
+  <li><b>La red da lo mismo en los dos lados.</b> En los 7 tramos, el recálculo en la PC coincide con el robot, con logits a 1,9e-6 o menos.</li>
+  <li><b>Por qué se separan los recorridos.</b> En el par 1, los dos inicios quedan a 3°, pero de los dos lados de −135°. Ese es el límite de redondeo de la grilla de rumbos de 30°: los giros van hasta el rumbo vecino de la grilla (<code>contrato::giroPedido</code>). Por eso el primer giro pidió 17° en un modo y 44° en el otro, y desde ahí el sonar vio cosas distintas. En los pares 2 y 3, las acciones fueron iguales hasta los pasos 4 y 8.</li>
+  <li><b>El par 3 falló en <code>REMOTO</code> como las fallas de la sección 6.</b> Las dos cajas, a 1&nbsp;cm una de otra y en diagonal sobre la recta, forman una pared. El robot no la cruzó: pasó los 150 pasos del lado del inicio, alternando giros y avances cortos. En <code>A_BORDO</code> la rodeó por la punta de la caja blanca, y ahí lo paró la regla de atascado. Como los recorridos se separan desde el paso 8, esa diferencia no se le puede atribuir al modo.</li>
+  <li><b>La continuación.</b> El firmware no puede retomar un episodio. Por eso el servidor tiene ahora <code>continuar EPISODIO</code>: arranca un episodio nuevo desde donde está el robot, con los pasos que faltaban hasta 150, y anota de cuál sigue. El tramo nuevo empieza con la memoria del contrato vacía. Se corrió con <code>bloqueos no</code>, que anota los pasos bloqueados pero no los cuenta para parar al robot; el paragolpes sí cuenta. El primer giro anduvo, y en 5 pasos llegó a 6,2&nbsp;cm. El GIF de los dos tramos está en <code>gifs_remoto_vs_a_bordo/</code>.</li>
+  <li><b>A bordo, el robot sigue necesitando a la PC,</b> pero solo para la pose de la cámara y para el latido.</li>
+ </ul>
+</div></section>
+
 <section class="band" id="inconvenientes"><div class="wrap">
- <h2>7. Inconvenientes y cómo se resolvieron</h2>
+ <h2>8. Inconvenientes y cómo se resolvieron</h2>
  <div class="tw"><table class="stack">
   <thead><tr><th>Problema</th><th>Causa</th><th>Qué se hizo</th></tr></thead>
   <tbody>
@@ -459,7 +572,7 @@ pre code{font-size:13.5px;overflow-wrap:normal}
 </div></section>
 
 <section class="band" id="conclusiones"><div class="wrap">
- <h2>8. Conclusiones: la brecha está en el modelo de los sensores y del chasis, no en el aprendizaje</h2>
+ <h2>9. Conclusiones: la brecha está en el modelo de los sensores y del chasis, no en el aprendizaje</h2>
  <h3>Simulador contra robot real</h3>
  <ul>
   <li><b>La cadena completa funciona.</b> El firmware, la PC en el lazo, la cámara como localizador y árbitro, el registro y el recálculo andan, y cada episodio queda auditado.</li>
@@ -493,7 +606,7 @@ pre code{font-size:13.5px;overflow-wrap:normal}
    <tr><td>Éxito de la máscara avanzada en simulación</td><td>≥ 90&nbsp;%</td><td>87,9&nbsp;%</td><td class="no">No</td></tr>
    <tr><td>Desvío entre semillas</td><td>≤ 3 puntos</td><td>0,6 puntos</td><td class="si">Sí</td></tr>
    <tr><td>La avanzada supera a la línea de base sin máscara</td><td>Diferencia mayor que la suma de los desvíos</td><td>2,3 contra 0,8 puntos</td><td class="si">Sí</td></tr>
-   <tr><td>Paridad de logits, PC contra robot</td><td>&lt; 1e-4</td><td>2,9e-6 en la PC, 2,4e-6 en el robot y 1e-6 en los ensayos</td><td class="si">Sí</td></tr>
+   <tr><td>Paridad de logits, PC contra robot</td><td>&lt; 1e-4</td><td>2,9e-6 en la PC, 2,4e-6 en el robot y 1,9e-6 en los ensayos</td><td class="si">Sí</td></tr>
    <tr><td>Éxito del robot real</td><td>≥ 70&nbsp;% en 30 ensayos</td><td>30 de 33 (91&nbsp;%, [76; 97]), con otras disposiciones que las del plan</td><td class="si">Sí, con esa reserva</td></tr>
    <tr><td>Brecha entre simulación y realidad</td><td>Reportada con su intervalo</td><td>Sección 6 y esta sección</td><td class="si">Sí</td></tr>
   </tbody>
@@ -505,12 +618,11 @@ pre code{font-size:13.5px;overflow-wrap:normal}
   <li>Poner el chasis real en el simulador, con choques durante los giros y paragolpes solo adelante.</li>
   <li>Corregir la posición del sonar (11 cm) y el desvío de los avances.</li>
   <li>Reentrenar E3/H1 y repetir la serie de dos cajas con el mismo protocolo.</li>
-  <li>Correr la serie con la red a bordo del ESP32 (modo <code>A_BORDO</code>, que el firmware ya tiene) y comparar con <code>REMOTO</code>.</li>
  </ol>
 </div></section>
 
 <section class="band" id="reproducir"><div class="wrap">
- <h2>9. Cómo reproducirlo</h2>
+ <h2>10. Cómo reproducirlo</h2>
  <p>Todo está en <a href="https://github.com/FIUBA-MIA-3Co2026/RL2-TP">github.com/FIUBA-MIA-3Co2026/RL2-TP</a>. La corrida <code>FULL_c9d1c8d2</code> se hizo con la configuración <code>v0-borrador</code> y con cambios sin confirmar sobre el commit <code>f6151bb</code>, así que quedó marcada como no limpia. Para comparar dos corridas bit a bit, tienen que usar la misma cantidad de hilos de CPU; en GPU no hay reproducibilidad bit a bit.</p>
  <div class="codeh"><strong>Comandos</strong><button type="button" id="copiar">Copiar</button></div>
  <pre><code id="cmds">python tools/ejecutar_notebook.py --ejecutar                         # SMOKE: minutos, CPU o Colab
@@ -524,7 +636,7 @@ python tools/evaluar_disposiciones.py                               # disposicio
    <tr><td><code>runs/FULL_c9d1c8d2/</code></td><td>Notebook ejecutada (HTML), tablas, figuras, configuración, pesos exportados y <code>MANIFEST.sha256</code></td></tr>
    <tr><td><code>sim2real/</code></td><td>Evaluación de las disposiciones en simulación, y los CSV y el registro de los ensayos reales</td></tr>
    <tr><td><code>firmware/robot/</code> y <code>pc/</code></td><td>Firmware del ESP32-S3, servidor de la PC, localizador, árbitro e identificación del sistema</td></tr>
-   <tr><td><code>gifs_0_obstaculos/</code>, <code>gifs_1_obstaculos/</code>, <code>gifs_2_obstaculos/</code></td><td>Un GIF por episodio; la columna <code>gif</code> de cada CSV dice cuál es cuál</td></tr>
+   <tr><td><code>gifs_0_obstaculos/</code>, <code>gifs_1_obstaculos/</code>, <code>gifs_2_obstaculos/</code>, <code>gifs_remoto_vs_a_bordo/</code></td><td>Un GIF por episodio; la columna <code>gif</code> de cada CSV dice cuál es cuál</td></tr>
    <tr><td><code>informe/</code></td><td>Reportes intermedios, bitácora de inconvenientes y este informe</td></tr>
   </tbody>
  </table></div>

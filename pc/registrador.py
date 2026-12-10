@@ -4,6 +4,7 @@ Por episodio, en pc/ensayos/<fecha>/<hora>_ep<id>/ (ignorado por git):
     meta.json        paquete, política, modo, objetivo, robot, configuración del robot (de la cabecera)
     pasos.jsonl      un registro de telemetría por paso, tal cual llegó
     poses.jsonl      cada pose contestada: pedido, cuadro, si se vio el marcador y cuánto tardó
+    decisiones.jsonl en REMOTO, cada decisión contestada y cuánto tardó la red en la PC
     resultado.json   el árbitro y la comparación del recálculo con lo que calculó el robot
 
 Recálculo: con los datos crudos de la telemetría (sonar, pose recibida, paragolpes y acción previa) se corre el
@@ -101,6 +102,12 @@ class Registrador:
         with self.lock:
             if self.carpeta is not None:
                 self._agregar("poses.jsonl", dict(registro, t_pc=time.time()))
+
+    def decision(self, registro):
+        """Una decisión contestada en REMOTO, con el tiempo de la red en la PC (decisiones.jsonl)."""
+        with self.lock:
+            if self.carpeta is not None and registro["episodio"] == self.ep:
+                self._agregar("decisiones.jsonl", dict(registro, t_pc=time.time()))
 
     def poner_fin(self, c):
         with self.lock:

@@ -53,6 +53,8 @@ AYUDA = """Comandos:
   av | al | re | gi [grados] | gd [grados]   primitiva suelta (con medición después)
   m                    medir sonar y pose sin moverse
   modo a_bordo|remoto|fija
+  continuar EPISODIO   seguir un episodio que se paró, desde donde está el robot (tramo nuevo, mismos pasos totales)
+  bloqueos no|si       si un giro o avance bloqueado (cámara) cuenta para parar al robot por atascado
   latido no|si         cortar el latido (prueba: el robot tiene que quedar en pausa)
   q                    salir"""
 
@@ -166,6 +168,8 @@ class Servidor:
         self.fin = threading.Event()
         self.t_ultimo_paso = 0.0
         self.eventos = []  # (perf_counter, {paso, accion, d} o {paso, x, y}) del episodio, para el GIF
+        self.vigilar_bloqueos = True  # bloqueos no: los pasos bloqueados se anotan pero no paran al robot
+        self.continua = None  # en un tramo de continuar: {episodio, carpeta, paso_offset} del tramo anterior
         self.obstaculo = None  # lista de cajas medidas (medir_obstaculo), o None
         self.caja_fija = None  # o una caja medida aparte (comando ob fija), sin marcador
         self.alto_caja_blanca = None  # o cajas de tapa blanca que se miden solas (comando ob blanca)
@@ -272,14 +276,19 @@ class Servidor:
     def al_pedido_decision(self, ep, paso, obs, mascara):
         if self.politica is None:
             return None
-        return self.politica.logits(np.asarray(obs, np.float32), mascara)
+        # Cuánto tarda la red en la PC: el robot mide la ida y vuelta entera (t_inferencia_us), y así se separa la
+        # cuenta del viaje por WiFi al comparar REMOTO con A_BORDO.
+        t0 = time.perf_counter()
+        logits = self.politica.logits(np.asarray(obs, np.float32), mascara)
+        self.reg.decision({"episodio": ep, "paso": paso, "t_red_pc_us": (time.perf_counter() - t0) * 1e6})
+        return logits
 
     def al_telemetria(self, c):
         if self.reg.telemetria(c):
             self.t_ultimo_paso = time.time()
             self.eventos.append((time.perf_counter(), {"paso": c["paso"], "accion": c["accion"],
                                                        "d": float(c["obj_d"])}))
-            print(self.linea_paso(c))
+            print(self.linea_paso(c, self.continua["paso_offset"] if self.continua else 0))
             if c["episodio"] == self.ep_actual:
                 self.vigilar(c)
         elif c["episodio"] == 0:
@@ -298,22 +307,22 @@ class Servidor:
             return
         b = bloqueo(prev, c, self.params_ep.ds)
         if b:
-            print(f"  [árbitro] {texto_bloqueo(b)}")
-        self.seguidos = self.seguidos + 1 if (c["paragolpes"] or b) else 0
+            print(f"  [árbitro] {texto_bloqueo(b)}" + ("" if self.vigilar_bloqueos else " (no cuenta: bloqueos no)"))
+        self.seguidos = self.seguidos + 1 if (c["paragolpes"] or (b and self.vigilar_bloqueos)) else 0
         if self.seguidos > self.params_ep.contacto_max:
             self.atascado = c["paso"]
             print(f"  [árbitro] {self.seguidos} pasos seguidos con contacto o bloqueado: paro al robot (atascado)")
             self.enl.parar()
 
     @staticmethod
-    def linea_paso(c):
+    def linea_paso(c, offset=0):
         prev = ACCIONES[c["accion_previa"]] if c["accion_previa"] < 5 else "--"
         acc = ACCIONES[c["accion"]] if c["accion"] < 5 else "fin"
         pose = (f"({c['pose_rx'][0]:.2f}; {c['pose_rx'][1]:.2f}; {grados(c['pose_rx'][2]):+4.0f}°)"
                 if c["pose_intentos"] else "     sin pose      ")
         pg = " PARAGOLPES" if c["paragolpes"] else ""
         corte = f" corte {Motivo(c['corte']).name}" if c["corte"] else ""
-        return (f"  {c['paso']:3d} {prev}→{acc:3s} sonar {c['sonar_m']:.2f} {pose} d {c['obj_d']:.2f} "
+        return (f"  {c['paso'] + offset:3d} {prev}→{acc:3s} sonar {c['sonar_m']:.2f} {pose} d {c['obj_d']:.2f} "
                 f"θ {grados(c['obj_theta']):+4.0f}° [{texto_mascara(c['mascara'])}] "
                 f"{c['t_medir_ms']} ms + {c['t_inferencia_us'] / 1000:.1f} ms{pg}{corte}")
 
@@ -339,7 +348,7 @@ class Servidor:
         print(f"  {'robot' if cod == 0 else 'RECHAZADO'}: {txt}")
         return cod == 0
 
-    def iniciar(self):
+    def iniciar(self, pasos_max=None):
         if self.paq_robot is None:
             return print("  No se puede: falta el paquete del robot en pc/paquetes (o el robot no tiene paquete).")
         if self.modo == Modo.REMOTO and self.politica is None:
@@ -364,7 +373,8 @@ class Servidor:
                 "localizador": getattr(self.loc, "informe", None) or getattr(self.loc.geo, "informe", None),
                 "contacto_termina": self.a.contacto_termina, "d_exito": self.a.d_exito,
                 "obstaculo": self.obstaculo[0] if self.a.obstaculo and self.obstaculo else None,
-                "obstaculos": self.obstaculo if self.a.obstaculo else None}
+                "obstaculos": self.obstaculo if self.a.obstaculo else None,
+                "vigilar_bloqueos": self.vigilar_bloqueos, "continua": self.continua}
         carpeta = self.reg.empezar(ep, self.objetivo, meta)
         self.eventos = []
         self.params_ep = C.Params(self.paq_robot.params_texto)
@@ -376,7 +386,8 @@ class Servidor:
         print(f"Episodio {ep} ({self.modo.name}), objetivo ({self.objetivo[0]:.2f}; {self.objetivo[1]:.2f}). "
               f"Registro en {carpeta.relative_to(AQUI.parent)}")
         if not self.responder(self.enl.comando(Cmd.INICIAR, modo=int(self.modo), episodio=ep,
-                                               contacto_termina=self.a.contacto_termina, pasos_max=self.a.pasos_max)):
+                                               contacto_termina=self.a.contacto_termina,
+                                               pasos_max=self.a.pasos_max if pasos_max is None else pasos_max)):
             self.reg.cerrar({"arbitro": {"resultado": "no_iniciado"}})
             self.ep_actual = None
             return
@@ -413,13 +424,19 @@ class Servidor:
             titulo = f"ep {ep}" + (f"  disp. {self.a.disposicion}" if self.a.disposicion else "") + (
                 f"  objetivo ({self.objetivo[0]:.2f}; {self.objetivo[1]:.2f})" if self.objetivo else "")
             cajas = list(self.obstaculo) if self.a.obstaculo and self.obstaculo else []
+            if self.continua:
+                titulo += f"  (sigue el ep {self.continua['episodio']} desde el paso {self.continua['paso_offset']})"
             threading.Thread(target=self.armar_gif, daemon=True, name="gif",
                              args=(carpeta, self.cam.dejar_de_grabar(), list(self.eventos), self.objetivo, titulo,
-                                   cajas)).start()
+                                   cajas, self.continua is not None)).start()
         self.ep_actual = None
         d = f"{arb['d_camara'] * 100:.1f} cm" if arb["d_camara"] is not None else "-"
         print(f"== {arb['resultado'].upper()}: {arb['detalle']} | el robot terminó por {arb['motivo_robot']} en "
               f"{arb['pasos']} pasos | distancia final con la cámara {d}")
+        if self.continua:
+            off = self.continua["paso_offset"]
+            print(f"   tramo que sigue el episodio {self.continua['episodio']}: pasos {off} a {off + arb['pasos']} del "
+                  "episodio (los números de abajo son los del tramo)")
         print("   contactos: " + (f"en los pasos {arb['pasos_con_contacto']}" if arb["pasos_con_contacto"] else
                                    "ninguno") + (" (éxito limpio)" if arb["resultado"] == "exito" and arb["limpio"] else ""))
         dif = rec["dif"]
@@ -433,8 +450,9 @@ class Servidor:
                 "  ATENCIÓN: con el robot quieto deberían coincidir; ¿poses atrasadas? Revisar antes de contarlo."
                 if salto > SALTO_MAX_M else ""))
 
-    def armar_gif(self, carpeta, cuadros, eventos, objetivo, titulo, cajas=()):
-        """En segundo plano: guarda el video del episodio y arma episodio.gif en su carpeta (ignorada por git)."""
+    def armar_gif(self, carpeta, cuadros, eventos, objetivo, titulo, cajas=(), completo=False):
+        """En segundo plano: guarda el video del episodio y arma episodio.gif en su carpeta (ignorada por git). En un
+        tramo de continuar arma además episodio_completo.gif, con todos los tramos uno detrás del otro."""
         try:
             import video
             obj = list(objetivo) if objetivo else None
@@ -445,6 +463,10 @@ class Servidor:
             if ruta is None:
                 return print("   GIF: no hubo cuadros de video")
             print(f"   GIF: {ruta.relative_to(AQUI.parent)} ({len(cuadros)} cuadros, {ruta.stat().st_size / 1e6:.1f} MB)")
+            if completo:
+                ruta, n = video.armar_gif_completo(carpeta, self.loc.geo)
+                print(f"   GIF de todos los tramos: {ruta.relative_to(AQUI.parent)} ({n} cuadros, "
+                      f"{ruta.stat().st_size / 1e6:.1f} MB)")
         except Exception as ex:
             print(f"   GIF: no se pudo armar ({ex})")
 
@@ -496,6 +518,35 @@ class Servidor:
         for l in lineas:
             print("  " + l)
         print("  -> " + ("FUERA: " + "; ".join(mal) if mal else "OK"))
+
+    def continuar(self, arg):
+        """Sigue un episodio que se cortó (10/12/2026: la PC paró por atascado a un robot que no lo estaba). El robot
+        arranca un episodio nuevo desde donde quedó, con los pasos que le faltaban hasta pasos_max; el registro anota de
+        qué episodio sigue y desde qué paso. El firmware no puede retomar un episodio: el tramo nuevo empieza con la
+        memoria del contrato vacía (las 12 distancias y la pose estimada salen de la primera medición)."""
+        if not arg.strip().isdigit():
+            return print("  continuar EPISODIO (el número del episodio que se cortó)")
+        previas = sorted(Path(self.reg.base).glob(f"*/*_ep{arg.strip()}"))
+        if not previas or not (previas[-1] / "resultado.json").exists():
+            return print(f"  no encuentro el registro del episodio {arg.strip()} en {self.reg.base}")
+        prev = previas[-1]
+        meta = json.loads((prev / "meta.json").read_text(encoding="utf-8"))
+        arb = json.loads((prev / "resultado.json").read_text(encoding="utf-8")).get("arbitro", {})
+        if arb.get("pasos") is None:
+            return print(f"  el episodio {arg.strip()} no tiene pasos en el árbitro")
+        offset = (meta.get("continua") or {}).get("paso_offset", 0) + int(arb["pasos"])
+        total = C.Params(self.paq_robot.params_texto).pasos_max
+        if offset >= total:
+            return print(f"  el episodio ya usó {offset} de {total} pasos")
+        if meta.get("modo") != self.modo.name:
+            print(f"  ATENCIÓN: el episodio {arg.strip()} fue en {meta.get('modo')} y ahora el modo es {self.modo.name}")
+        self.continua = {"episodio": meta["episodio"], "carpeta": prev.relative_to(self.reg.base).as_posix(),
+                         "paso_offset": offset}
+        print(f"  sigue el episodio {meta['episodio']} desde el paso {offset}: quedan {total - offset} pasos")
+        try:
+            self.iniciar(pasos_max=total - offset)
+        finally:
+            self.continua = None
 
     def primitiva(self, accion, grados_=0.0):
         self.responder(self.enl.comando(Cmd.PRIMITIVA, espera=5.0, modo=int(Modo.MANUAL), accion=accion,
@@ -615,6 +666,12 @@ class Servidor:
             return self.responder(self.enl.comando(Cmd.MEDIR, espera=5.0))
         if cmd in ("av", "al", "re", "gi", "gd"):
             return self.primitiva(ACCIONES.index(cmd.upper()), float(arg) if arg else 0.0)
+        if cmd == "continuar":
+            return self.continuar(arg)
+        if cmd == "bloqueos":
+            self.vigilar_bloqueos = arg.lower() not in ("no", "off", "0")
+            return print("  los pasos bloqueados " + ("cuentan para parar al robot por atascado" if self.vigilar_bloqueos
+                                                     else "se anotan pero no paran al robot (el paragolpes sí cuenta)"))
         if cmd == "modo":
             if arg not in MODOS:
                 return print(f"  modos: {', '.join(MODOS)}")

@@ -239,3 +239,55 @@ En todas las corridas:
   - **El firmware.** Pausa el episodio a los 5 pasos seguidos sin pose (`pose.sin_pose_max`): quedó a uno del límite.
 - **Pausa por WiFi (corrida 9).** En el paso 29 no llegó la decisión de la PC (RSSI −68 dBm), y el robot se pausó 134 s (`SIN_PC`) hasta que se reanudó a mano. El GIF local está rearmado sin esos cuadros (`episodio.gif`); el original es `episodio_con_pausa.gif`.
 - **GIF retocado (corrida 6).** Se veían los pies del operador, fuera de la arena, a la izquierda de la pared de los ID 0 y 3. En todos los cuadros se taparon con ese mismo pedazo de piso, tomado de la corrida 7 con la misma cámara (la mediana de 10 cuadros). La arena no se tocó. El original queda en `pc/ensayos/2026-12-08/214048_ep1796787648/episodio.gif`.
+
+## 10/12/2026: la red en la PC (REMOTO) contra la red en el ESP32 (A_BORDO)
+
+Tres pares de episodios con las dos cajas. En cada par, el robot sale del mismo inicio hacia el mismo objetivo, una vez con la red de 64-64 en la PC y otra en el ESP32. Es la primera vez que la red corre a bordo en episodios: hasta acá solo había corrido en la autoprueba del paquete.
+
+**La decisión tarda 0,80 ms en el ESP32 y 9,9 ms de mediana en `REMOTO` (p95 42 ms, máximo 111 ms), pero el paso solo baja de 747 a 738 ms de mediana.** Llegadas: 2 de 3 en `REMOTO` y 3 de 3 en `A_BORDO`, una de ellas con una continuación (ver abajo).
+
+Detalle por tramo: `2026-12-10_remoto_vs_a_bordo.csv`, generado por `remoto_vs_a_bordo.py` desde `pc/ensayos/2026-12-10/`, que git ignora. GIF: `../../gifs_remoto_vs_a_bordo/`.
+
+### Condiciones
+
+- **Robot, política y firmware.** Los mismos de las series del 8/12: paquete `f82d285c` (E3/H1 s0), firmware `0b12bdd-dirty`. Cambia solo el módulo de la política: `PoliticaRemota` o `PoliticaMLP` (`firmware/robot/src/sistema/control.cpp`, `correrEpisodio`).
+- **Cajas.** La blanca (22 × 12,5 × 10,5 cm), ahora con el ID 6 arriba y medida por el marcador (`ob marcador 6 0.22,0.125,0.105`), y la azul con el ID 7 (`ob marcador 7 0.32,0.14,0.18`).
+- **Reglas.** Las del banco de mapas, como en la serie de dos cajas, con `--contacto-termina 0` y la regla de atascado.
+- **El mismo inicio.** Después del primer episodio de cada par, el operador volvió a poner el robot a mano. El segundo episodio se arrancaba si la cámara lo medía a 2 cm o menos y a 3° o menos del inicio del primero, con las cajas a 1 cm o menos de donde estaban. Quedó a 0,7 cm y 3,1°, a 0,9 cm y 2,4°, y a 1,1 cm y 0,8°.
+- **Orden alternado.** `REMOTO` primero en los pares 1 y 3, y `A_BORDO` primero en el 2, para que la descarga del pack no favorezca a un modo. El pack midió de 7,74 a 7,71 V al empezar cada episodio.
+- **Tiempo de la red en la PC.** Desde este día, el servidor anota en `decisiones.jsonl` cuánto tarda `politica.logits` en cada decisión de `REMOTO`. Así se separa la cuenta de la red del viaje por WiFi, que el robot mide junto (`t_inferencia_us`).
+- **Foco.** Nitidez de 150 a 153 durante los tres pares. Al reiniciar el servidor para el tramo 2 del par 3, bajó a 32 (ver abajo).
+
+### Resultados
+
+| Par | Modo | Resultado | Pasos | Duración | Distancia final | Decisión: mediana / p95 / máx. | Paso (mediana) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | REMOTO | Éxito limpio | 19 | 15,7 s | 6,4 cm | 13,3 / 51 / 53 ms | 758 ms |
+| 1 | A_BORDO | Éxito limpio | 20 | 16,7 s | 7,8 cm | 0,80 / 1,03 / 1,10 ms | 739 ms |
+| 2 | A_BORDO | Éxito limpio | 25 | 20,4 s | 5,3 cm | 0,80 / 0,90 / 1,17 ms | 740 ms |
+| 2 | REMOTO | Éxito limpio | 22 | 19,0 s | 8,2 cm | 9,0 / 36 / 107 ms | 758 ms |
+| 3 | REMOTO | Tiempo agotado | 150 | 114,7 s | 76,4 cm | 9,7 / 36 / 111 ms | 746 ms |
+| 3 | A_BORDO | Parado en el paso 62; con el tramo 2, éxito en el 67 | 62 + 5 | 47,4 + 4,7 s | 6,2 cm | 0,80 / 0,84 / 1,23 ms | 734 ms |
+
+| Modo | Decisiones | Mediana | p95 | Máx. | Desvío | Más de 20 ms | Decidir, del tiempo del episodio | Paso (mediana) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| REMOTO | 191 | 9,9 ms | 42 ms | 111 ms | 16,7 ms | 23 % | 2,1 % | 747 ms |
+| A_BORDO | 113 | 0,80 ms | 0,90 ms | 1,23 ms | 0,07 ms | 0 % | 0,1 % | 738 ms |
+
+- **La red en la PC tarda 46 µs** de mediana (p95 66 µs, máximo 135 µs). Fuera del lazo, en un banco de 2.000 llamadas, tarda 5 µs. El resto de los 9,9 ms es el viaje por WiFi y las esperas entre hilos.
+- **En qué se va un paso** (medias de todos los pasos): mover, 322 ms en `REMOTO` y 350 ms en `A_BORDO` (depende de la mezcla de acciones); frenar y asentar, 250 ms; medir sonar y pose, 190 ms; decidir, 16,5 y 0,8 ms; el resto (telemetría y controles), 4 ms.
+- **El recálculo en la PC coincide con el robot** en los 7 tramos, con logits a 1,9e-6 o menos. Las acciones de cada par son iguales hasta el paso 4 a 8, y después se separan por las lecturas del sonar y por el inicio, que no es idéntico. La red da lo mismo con la misma entrada.
+
+### El tramo 2 del par 3 (`A_BORDO`)
+
+- **Qué pasó.** En los pasos 57 a 62 la política pidió giros a la izquierda de 16° a 39°, y la cámara midió de 0° a 10° (12° en total), con el sonar fijo en 0,81 m y sin paragolpes. Con 6 pasos seguidos de «giro bloqueado», la PC paró al robot: atascado, a 56 cm del objetivo. El operador vio que no estaba trabado contra nada.
+- **Cómo se siguió.** El firmware no puede retomar un episodio. El servidor tiene ahora `continuar EPISODIO`: el robot arranca un episodio nuevo desde donde está, con los pasos que le faltaban hasta 150 (88), y el registro anota de qué episodio sigue y desde qué paso (`continua` en `meta.json`). El tramo nuevo empieza con la memoria del contrato vacía: las 12 distancias y la pose estimada salen de la primera medición. Se corrió con `bloqueos no`, que sigue anotando los pasos bloqueados pero no los cuenta para parar al robot; el paragolpes sí cuenta.
+- **Resultado.** Al arrancar el tramo 2, el robot estaba 4° más girado que al pararse; algo lo movió en la pausa. El primer giro bajó el rumbo de −162° a −179°, y en 5 pasos llegó a 6,2 cm, sin contactos. Con las reglas de las series anteriores, este episodio cuenta como choque (atascado).
+- **Foco.** Para agregar `continuar` hubo que reiniciar el servidor, y al reabrir la cámara la nitidez bajó de 153 a 32. Con ese foco no se detectaron los ID 6 y 7. Las cajas del tramo 1, dibujadas sobre un cuadro de ese momento, caían sobre las cajas: no se habían movido. Por eso el tramo 2 se corrió sin medir cajas, y el GIF de los dos tramos usa las del tramo 1 (`python pc/video.py <carpeta> --completo`).
+
+### Lo que se vio
+
+- **Decidir no es el cuello de botella.** Un paso dura unos 740 ms y casi todo es mover, frenar, asentar y medir. Llevar la red al ESP32 le saca al paso unos 15 ms en promedio (2 %).
+- **Lo que sí cambia es la variación.** En `REMOTO`, el 23 % de las decisiones pasó de 20 ms y hubo picos de más de 100 ms; si una respuesta no llega en 2 s, el robot se pausa (pasó el 8/12, en la corrida 9). A bordo, la decisión tarda siempre lo mismo y no depende del WiFi.
+- **El robot sigue necesitando a la PC,** pero solo para la pose de la cámara y el latido. Si el WiFi falla, sigue hasta 5 pasos sin pose y se pausa si pasa 1 s sin latido.
+- **El par 3 falló en `REMOTO` igual que en las corridas del 8/12.** Las dos cajas casi pegadas (1 cm), en diagonal sobre la recta, forman una pared. En `REMOTO` el robot no la cruzó: pasó los 150 pasos del lado del inicio, alternando giros y avances cortos, primero frente a la caja azul y desde el paso 65 frente a la blanca. En `A_BORDO` la rodeó por la punta de la caja blanca, del lado de la pared del fondo, y ahí lo paró la regla de atascado. Como las acciones de los dos modos se separan desde el paso 8, no se puede atribuir esa diferencia al modo.

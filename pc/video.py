@@ -10,6 +10,8 @@ El GIF queda en la carpeta del episodio (pc/ensayos/..., que git ignora). Son im
 se publican sin la validación del usuario.
 
     python pc/video.py <carpeta del episodio>     vuelve a armar el GIF con video.npz y eventos.json de esa carpeta
+    python pc/video.py <carpeta> --completo        si el episodio siguió con `continuar`, arma episodio_completo.gif
+                                                   con todos los tramos (desde la carpeta del último)
 """
 import json
 import shutil
@@ -123,9 +125,68 @@ def guardar_crudo(carpeta, cuadros, eventos, objetivo, d_exito, titulo, geo=None
                                        encoding="utf-8")
 
 
+def tramos(carpeta):
+    """Las carpetas de un episodio que siguió con `continuar` (pc_en_el_lazo.py), de la primera a `carpeta`, con el
+    paso del episodio en el que empieza cada una."""
+    carpeta = Path(carpeta)
+    v = []
+    while True:
+        meta = json.loads((carpeta / "meta.json").read_text(encoding="utf-8"))
+        sigue = meta.get("continua")
+        v.append((carpeta, sigue["paso_offset"] if sigue else 0))
+        if not sigue:
+            return v[::-1]
+        carpeta = carpeta.parent.parent / sigue["carpeta"]
+
+
+def unir_tramos(lista):
+    """Cuadros y eventos de los tramos, uno detrás del otro: cada tramo empieza 0,1 s después del final del anterior
+    (la pausa entre tramos no se ve) y sus pasos llevan el desplazamiento del tramo."""
+    cuadros, eventos = [], []
+    for carpeta, offset in lista:
+        v = np.load(carpeta / "video.npz", allow_pickle=True)
+        ev = json.loads((carpeta / "eventos.json").read_text(encoding="utf-8"))
+        t = v["t"].astype(float)
+        if not len(t):
+            continue
+        corr = cuadros[-1][0] + 0.1 - t[0] if cuadros else 0.0
+        cuadros += [(float(ti) + corr, bytes(j)) for ti, j in zip(t, v["jpeg"])]
+        for te, e in ev["eventos"]:
+            e = dict(e)
+            if "paso" in e:
+                e["paso"] += offset
+            eventos.append((te + corr, e))
+    return cuadros, eventos
+
+
+def armar_gif_completo(carpeta, geo=None):
+    """episodio_completo.gif en la carpeta del último tramo. geo: la de la cámara al armarlo (si es None, la del
+    eventos.json del último tramo). Devuelve (ruta, cuadros)."""
+    carpeta = Path(carpeta)
+    lista = tramos(carpeta)
+    cuadros, eventos = unir_tramos(lista)
+    ev = json.loads((carpeta / "eventos.json").read_text(encoding="utf-8"))
+    if geo is None and ev.get("camara"):
+        from localizador import Geometria, ARENA
+        geo = Geometria(ARENA)
+        geo.R, geo.t = np.array(ev["camara"]["R"]), np.array(ev["camara"]["t"])
+    meta0 = json.loads((lista[0][0] / "meta.json").read_text(encoding="utf-8"))
+    titulo = f"ep {meta0['episodio']}" + (f"  disp. {meta0['disposicion']}" if meta0.get("disposicion") else "") + (
+        f"  {len(lista)} tramos" if len(lista) > 1 else "")
+    # Las cajas del último tramo que las haya medido (10/12/2026: al reabrir la cámara el foco bajó y el tramo 2 no
+    # vio sus marcadores; las cajas no se habían movido).
+    cajas = next((c for c in (json.loads((t / "eventos.json").read_text(encoding="utf-8")).get("cajas")
+                              for t, _ in reversed(lista)) if c), [])
+    ruta = armar_gif(cuadros, carpeta / "episodio_completo.gif", geo, ev["objetivo"], ev["d_exito"], eventos, titulo,
+                     cajas=cajas)
+    return ruta, len(cuadros)
+
+
 def main():
     from localizador import Geometria, ARENA
     carpeta = Path(sys.argv[1])
+    if "--completo" in sys.argv[2:]:
+        return print(armar_gif_completo(carpeta))
     v = np.load(carpeta / "video.npz", allow_pickle=True)
     cuadros = list(zip(v["t"].tolist(), [bytes(j) for j in v["jpeg"]]))
     ev = json.loads((carpeta / "eventos.json").read_text(encoding="utf-8"))
