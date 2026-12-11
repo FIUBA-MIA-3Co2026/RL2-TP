@@ -291,3 +291,101 @@ Detalle por tramo: `2026-12-10_remoto_vs_a_bordo.csv`, generado por `remoto_vs_a
 - **Lo que sí cambia es la variación.** En `REMOTO`, el 23 % de las decisiones pasó de 20 ms y hubo picos de más de 100 ms; si una respuesta no llega en 2 s, el robot se pausa (pasó el 8/12, en la corrida 9). A bordo, la decisión tarda siempre lo mismo y no depende del WiFi.
 - **El robot sigue necesitando a la PC,** pero solo para la pose de la cámara y el latido. Si el WiFi falla, sigue hasta 5 pasos sin pose y se pausa si pasa 1 s sin latido.
 - **El par 3 falló en `REMOTO` igual que en las corridas del 8/12.** Las dos cajas casi pegadas (1 cm), en diagonal sobre la recta, forman una pared. En `REMOTO` el robot no la cruzó: pasó los 150 pasos del lado del inicio, alternando giros y avances cortos, primero frente a la caja azul y desde el paso 65 frente a la blanca. En `A_BORDO` la rodeó por la punta de la caja blanca, del lado de la pared del fondo, y ahí lo paró la regla de atascado. Como las acciones de los dos modos se separan desde el paso 8, no se puede atribuir esa diferencia al modo.
+
+## 10/12/2026: los 33 episodios del 8/12, repetidos en el simulador
+
+Cada episodio real que cuenta se repitió en el simulador del entrenamiento, con el mismo escenario. Sirve para comparar uno a uno las llegadas y los recorridos.
+
+```
+python sim2real/reales/replica_simulador.py        # unos 10 s sin GIF, unos 3 min con los 33 GIF
+```
+
+Detalle por episodio: `2026-12-08_replica_simulador.csv`. GIF: `../../gifs_sim_vs_real/`, uno por episodio (`vacia_A1.gif`, `id5_1.gif`, `una_caja_01.gif`, `dos_cajas_04.gif`…). El script lee los registros de `pc/ensayos/2026-12-08/`, así que corre solo en la PC de los ensayos.
+
+### Cómo se hizo
+
+- **Escenario.** El simulador recibe, para cada episodio:
+  - la arena real, de 1,58 × 1,26 m;
+  - las cajas donde las midió la cámara (las de los CSV de cada serie);
+  - la pose inicial medida por la cámara y el mismo objetivo.
+- **Política.** E3/H1 s0, la misma del robot: el paquete `f82d285c` tiene exactamente sus pesos, y los mismos parámetros del entrenamiento.
+- **Configuración.** La del entrenamiento, sin cambios. La observación se sigue normalizando con la arena de 1,6 × 1,2 m, igual que en el firmware; solo cambian las paredes.
+- **Comprobación.** Antes de correr, el script repite la evaluación publicada de E3/H1 s0: los 600 episodios coinciden en resultado y en pasos.
+- **Dos corridas por episodio.**
+  - **Sin ruido** (aleatorización en 0): una sola trayectoria. Es la de los GIF.
+  - **Con la aleatorización del entrenamiento, 100 veces.** Da la probabilidad de llegar en el simulador, con su intervalo de Wilson.
+- **Reglas de fin.** Las del ensayo real.
+  - Sin obstáculos y con una caja, el primer contacto termina el episodio como choque. El simulador corre con la regla de H1 y se corta en el primer contacto: hasta ese paso, las dos reglas dan la misma trayectoria.
+  - Con dos cajas, la regla del entrenamiento con paragolpes: más de 5 pasos seguidos con contacto es choque.
+  - En el simulador, contacto es que el círculo de 12 cm del robot toque algo durante un avance; los giros nunca chocan.
+- **Las probabilidades de la tabla.** Con la probabilidad de cada episodio en el simulador, se calcula cuán probable es obtener las llegadas reales o menos (P(sim ≤ real)), o las reales o más (P(sim ≥ real)). Un valor chico en una de las dos dice que el robot real anduvo peor o mejor de lo que el simulador espera.
+
+### GIF
+
+Cada GIF pone lado a lado el simulador sin ruido (azul) y el robot real (naranja), paso a paso. El recorrido real son las poses de la cámara antes de cada decisión. En violeta, la lectura del sonar en ese paso; el robot se pone rojo en los pasos con contacto (en el real: paragolpes o paso bloqueado). Arriba, la probabilidad de llegar del simulador con ruido. Son dibujos hechos con las poses, sin imágenes de la cámara.
+
+En la corrida 5 de dos cajas, el registro real sigue hasta el paso 87, pero el episodio terminó por atascado en el 23 (la regla se agregó después de esa corrida): el GIF llega hasta el 23.
+
+### Resultados por serie
+
+| Serie | Real | Simulador sin ruido | Simulador con ruido: llegadas esperadas | P(sim ≤ real) | P(sim ≥ real) |
+| --- | --- | --- | --- | --- | --- |
+| Arena vacía (8) | 8 | 8 | 7,95 (99,4 %) | 1 | 0,95 |
+| Objetivo marcado (5) | 5 | 5 | 4,98 (99,6 %) | 1 | 0,98 |
+| Una caja (10) | 10 | 8 | 6,9 (69,0 %) | 1 | 0,018 |
+| Dos cajas (10) | 7 | 7 | 8,5 (84,9 %) | 0,16 | 0,97 |
+| Dos cajas, sin ningún contacto | 3 | 5 | 3,5 (35,1 %) | 0,51 | 0,78 |
+| Total (33) | 30 | 28 | 28,3 (85,8 %) | 0,90 | 0,25 |
+
+Con la regla de H1 en todas las series (un contacto suelto no termina), el simulador con ruido llega en el 95,8 % de los episodios de una caja, y sin ningún contacto en el 69,0 %.
+
+### Una caja, episodio por episodio
+
+El robot real llegó en las 10, sin ningún contacto.
+
+| # | Real | Simulador sin ruido | Simulador con ruido: llega sin contacto | Con la regla de H1: llega |
+| --- | --- | --- | --- | --- |
+| 1 | Llegó, 19 pasos | Choque en el paso 16 | 56 % [46; 65] | 97 % |
+| 2 | Llegó, 64 pasos | Llegó, 27 pasos | 48 % [38; 58] | 96 % |
+| 3 | Llegó, 34 pasos | Llegó, 31 pasos | 62 % [52; 71] | 97 % |
+| 4 | Llegó, 48 pasos | Llegó, 35 pasos | 48 % [38; 58] | 85 % |
+| 5 | Llegó, 14 pasos | Llegó, 19 pasos | 89 % [81; 94] | 98 % |
+| 6 | Llegó, 21 pasos | Llegó, 18 pasos | 98 % [93; 99] | 99 % |
+| 7 | Llegó, 11 pasos | Llegó, 13 pasos | 69 % [59; 77] | 100 % |
+| 8 | Llegó, 14 pasos | Llegó, 22 pasos | 78 % [69; 85] | 95 % |
+| 9 | Llegó, 32 pasos | Choque en el paso 31 | 56 % [46; 65] | 91 % |
+| 10 | Llegó, 21 pasos | Llegó, 18 pasos | 86 % [78; 91] | 100 % |
+
+### Dos cajas, episodio por episodio
+
+| # | Real | Simulador sin ruido | Simulador con ruido: llega | Sin ningún contacto | Choque | Tiempo agotado |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4 | Éxito limpio, 52 pasos | Tiempo agotado | 93 % [86; 97] | 30 % | 0 % | 6 % |
+| 5 | **Choque, atascado en el paso 23** | Llegó, 56 pasos, con contactos | 72 % [63; 80] | 15 % | 0 % | 26 % |
+| 6 | Éxito limpio, 25 pasos | Llegó, 29 pasos | 83 % [74; 89] | 39 % | 0 % | 17 % |
+| 7 | Éxito con contacto, 18 pasos | Llegó, 37 pasos | 100 % [96; 100] | 58 % | 0 % | 0 % |
+| 8 | **Choque, atascado en el paso 34** | Llegó, 49 pasos, con contactos | 48 % [38; 58] | 7 % | 0 % | 51 % |
+| 9 | **Choque, atascado en el paso 137** | Tiempo agotado | 67 % [57; 75] | 12 % | 0 % | 33 % |
+| 10 | Éxito con contactos, 81 pasos | Llegó, 65 pasos | 90 % [83; 94] | 42 % | 0 % | 10 % |
+| 11 | Éxito limpio, 25 pasos | Llegó, 19 pasos | 99 % [95; 100] | 94 % | 0 % | 0 % |
+| 12 | Éxito con contactos, 53 pasos | Tiempo agotado, con contactos | 97 % [92; 99] | 12 % | 0 % | 2 % |
+| 13 | Éxito con roces, 27 pasos | Llegó, 56 pasos | 100 % [96; 100] | 42 % | 0 % | 0 % |
+
+Lo que falta para 100 % en cada fila son declaraciones de llegada lejos del objetivo (2 % o menos).
+
+### Lo que se vio
+
+- **Sin obstáculos, el simulador y el robot coinciden.** Llegan los dos en los 13 episodios. Los pasos son parecidos, salvo el A4: el robot real llegó en 5, y el simulador sin ruido se pasó del objetivo y tardó 28 (con ruido, la mediana es 10).
+- **Con dos cajas, la diferencia con la simulación era sobre todo de disposición.** En estas 10 disposiciones el simulador espera 8,5 llegadas y 3,5 sin contacto, no el 99,5 % y el 78,5 % de la disposición B. Las 7 llegadas reales y las 3 sin contacto están dentro de lo esperable (P = 0,16 y 0,51).
+- **El simulador ordena bien las dificultades.** Las 3 fallas reales (5, 8 y 9) son los 3 episodios con menos probabilidad de llegar en el simulador: 72, 48 y 67 %. Las 7 llegadas reales tienen 83 % o más.
+- **Pero falla de otra manera.** Con dos cajas, el simulador nunca choca: sus fallas son tiempo agotado, con giros alternados frente a las cajas. El robot real, en las mismas disposiciones, quedó trabado de costado contra una caja. Es lo que dicen las diferencias ya anotadas: en el simulador el chasis es un círculo y los giros no chocan.
+- **Con una caja pasa al revés: el simulador toca más la caja.** Con la regla de esa serie, el simulador llega en el 69 %, y el robot real llegó en las 10 sin tocarla. Con lo que espera el simulador, 10 de 10 sin contacto tiene una probabilidad de 0,018. Con la regla de H1 el simulador llega en el 95,8 %: toca la caja y sigue.
+  - **El sonar explica una parte chica.** Con el sonar del simulador a 11 cm del eje, como en el robot real, la llegada sin contacto pasa del 69 al 75 % con una caja, y del 35 al 36 % con dos cajas.
+  - **El resto no está explicado.** El contacto simulado es el de un círculo de 12 cm de radio. Falta comparar esa forma con el contorno real del robot.
+
+### Límites
+
+- La trayectoria sin ruido es una sola muestra. La probabilidad de cada episodio sale de las 100 corridas con ruido.
+- La pose inicial y las cajas son las que midió la cámara, con 1 a 2 cm de error. En la serie de una caja, la altura cargada de la caja corre su posición unos 8 mm.
+- El contacto no se mide igual. En el robot real, de las tres primeras series, cuenta el paragolpes o un avance corto medido por la cámara; con dos cajas, también un giro bloqueado y los roces anotados por quien opera. En el simulador cuenta cualquier toque del círculo durante un avance.
+- Las 3 corridas previas y las 2 extra de dos cajas no entran, como en las cifras de la serie.
