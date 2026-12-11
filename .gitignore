@@ -226,3 +226,6 @@ runs/.ultima_corrida
 
 # Ensayos con el robot: telemetría, poses y video de la cámara (no se suben sin validación)
 pc/ensayos/
+
+# Sitio de GitHub Pages (lo arma tools/build_pages.py)
+/_site

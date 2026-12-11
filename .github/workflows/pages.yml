@@ -1,0 +1,46 @@
+name: Publicar informe en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "informe/reporte_final.html"
+      - "tools/build_pages.py"
+      - ".github/workflows/pages.yml"
+      - "plan_robot_img/**"
+      - "gifs_*/**"
+      - "runs/FULL_c9d1c8d2/figuras/**"
+      - "runs/FULL_c9d1c8d2/notebook_ejecutada.html"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Armar el sitio
+        run: python3 tools/build_pages.py --out _site --base-url "${{ steps.pages.outputs.base_url }}/"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -19,7 +19,8 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px}
+html{scroll-padding-top:64px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1080px;margin:0 auto}
@@ -40,7 +41,8 @@ code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 .toc{display:flex;gap:6px 22px;flex-wrap:wrap;padding:12px max(5vw,16px);border-block:1px solid var(--rule);background:var(--bg);font-size:14.5px}
 .toc a{color:var(--ink);text-decoration:none;white-space:nowrap}
 .toc a:hover{color:var(--sim);text-decoration:underline}
-@media(min-width:900px){.toc{position:sticky;top:0;z-index:5}}
+.toc{position:sticky;top:0;z-index:5}
+@media(max-width:899px){.toc{flex-wrap:nowrap;overflow-x:auto;gap:0 20px;padding-block:0;scrollbar-width:none;overscroll-behavior-x:contain;mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}.toc::-webkit-scrollbar{display:none}.toc a{flex:none;padding-block:13px}.toc a:last-child{padding-right:36px}}
 section{border-top:1px solid var(--rule)}
 .chart-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;align-items:baseline;margin-bottom:14px}
 .chart-h strong{font-size:18px}
@@ -81,6 +83,7 @@ figure{margin:18px 0}
 .grid2 figure{margin:0}
 .shot{background:#fff;border:1px solid var(--rule);border-radius:8px;padding:8px}
 .shot img,.gif img{display:block;width:100%;height:auto}
+.shot a{display:block;cursor:zoom-in}
 figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.5}
 figcaption b{color:var(--ink)}
 .gal{display:grid;gap:26px 22px;margin:20px 0}
@@ -681,6 +684,7 @@ python sim2real/reales/replica_simulador.py --sin-gif              # los 33 epis
 {
  new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
  for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}
+ for(const i of document.querySelectorAll('.shot>img')){const l=document.createElement('a');l.href=i.getAttribute('src');l.target='_blank';l.rel='noopener';l.title='Abrir la figura en tamaño completo';i.replaceWith(l);l.append(i)}
  const b=document.getElementById('copiar');
  b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('cmds').textContent);b.textContent='Copiado'}catch(e){b.textContent='No se pudo copiar'}setTimeout(()=>{b.textContent='Copiar'},1800)});
 }
