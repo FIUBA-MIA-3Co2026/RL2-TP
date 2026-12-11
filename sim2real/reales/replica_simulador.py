@@ -20,7 +20,8 @@ Las reglas de fin son las del ensayo real:
 
 Antes de correr, comprueba que el código de la notebook reproduce la evaluación publicada de E3/H1 s0.
 
-Lee los registros de pc/ensayos/2026-12-08, que git ignora: corre solo en la PC de los ensayos.
+Los GIF salen de los registros de pc/ensayos/2026-12-08, que git ignora: se arman solo en la PC de los ensayos. Con
+--sin-gif, el script corre con lo que está en el repositorio.
 
     python sim2real/reales/replica_simulador.py [--repeticiones 100] [--sin-gif] [--solo vacia_A1,dos_cajas_05]
 """

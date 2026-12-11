@@ -300,7 +300,7 @@ Cada episodio real que cuenta se repitió en el simulador del entrenamiento, con
 python sim2real/reales/replica_simulador.py        # unos 10 s sin GIF, unos 3 min con los 33 GIF
 ```
 
-Detalle por episodio: `2026-12-08_replica_simulador.csv`. GIF: `../../gifs_sim_vs_real/`, uno por episodio (`vacia_A1.gif`, `id5_1.gif`, `una_caja_01.gif`, `dos_cajas_04.gif`…). El script lee los registros de `pc/ensayos/2026-12-08/`, así que corre solo en la PC de los ensayos.
+Detalle por episodio: `2026-12-08_replica_simulador.csv`. GIF: `../../gifs_sim_vs_real/`, uno por episodio (`vacia_A1.gif`, `id5_1.gif`, `una_caja_01.gif`, `dos_cajas_04.gif`…). Los GIF salen de los registros de `pc/ensayos/2026-12-08/`, que git ignora: se arman solo en la PC de los ensayos. Con `--sin-gif`, el script corre con lo que está en el repositorio.
 
 ### Cómo se hizo
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Informe final del robot</title>
-<meta name="claude:search" content="Informe final de un trabajo práctico de aprendizaje por refuerzo: un robot diferencial entrenado con PPO y máscara de acciones en un simulador propio y probado en una arena real. Reúne curvas de convergencia, tablas de resultados, la foto y el esquemático del robot, y GIF de los ensayos con cero, una y dos cajas, y la comparación de la red corriendo en la PC y en el ESP32. Es un informe técnico de proyecto que compara simulación, robot real, el paper de referencia y el robot de 13 sonares del repositorio de Sapienza.">
+<meta name="claude:search" content="Informe final de un trabajo práctico de aprendizaje por refuerzo: un robot diferencial entrenado con PPO y máscara de acciones en un simulador propio y probado en una arena real. Reúne curvas de convergencia, tablas de resultados, la foto y el esquemático del robot, y GIF de los ensayos con cero, una y dos cajas, y la comparación de la red corriendo en la PC y en el ESP32. Repite en el simulador los mismos episodios del robot real, con GIF lado a lado. Es un informe técnico de proyecto que compara simulación, robot real, el paper de referencia y el robot de 13 sonares del repositorio de Sapienza.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
@@ -112,7 +112,7 @@ pre code{font-size:13.5px;overflow-wrap:normal}
 <header class="band">
  <div class="wrap">
   <h1>Un robot diferencial que navega con PPO y máscara de acciones, del simulador a la arena</h1>
-  <p class="lede">La política entrenada solo en simulación llegó al objetivo en las 23 corridas sin obstáculos o con una caja, sin tocar nada y sin reentrenar. Con dos cajas llegó en 7 de 10, contra el 99,5&nbsp;% de la simulación. El simulador supone un sonar que ve las esquinas, un chasis redondo y un paragolpes que detecta de costado, y el robot real no cumple ninguno de los tres supuestos.</p>
+  <p class="lede">La política entrenada solo en simulación llegó al objetivo en las 23 corridas sin obstáculos o con una caja, sin tocar nada y sin reentrenar. Con dos cajas llegó en 7 de 10, y el simulador, repitiendo esos mismos episodios, espera 8,5: las 3 fallas reales son los 3 más difíciles para él. Lo que cambia es cómo falla. El simulador agota el tiempo girando frente a las cajas, y el robot real se traba de costado contra una caja, porque no cumple tres supuestos del simulador: un sonar que ve las esquinas, un chasis redondo y un paragolpes que detecta de costado.</p>
   <p class="meta">Informe final del desafío de Aprendizaje por Refuerzo II, Maestría en Inteligencia Artificial. 10 de diciembre de 2026. Entrenamiento: 15/11. Ensayos en la arena: 8/12; red en la PC contra red en el ESP32: 10/12. Código: <a href="https://github.com/FIUBA-MIA-3Co2026/RL2-TP">github.com/FIUBA-MIA-3Co2026/RL2-TP</a>.</p>
  </div>
 </header>
@@ -120,31 +120,31 @@ pre code{font-size:13.5px;overflow-wrap:normal}
 <div class="band panel" id="resumen">
  <div class="wrap">
   <div class="chart-h">
-   <strong>Llegadas al objetivo: robot real y simulación</strong>
-   <div class="legend"><span><i class="k-pt"></i>Robot real</span><span><i class="k-ci"></i>Intervalo de Wilson al 95&nbsp;%</span><span><i class="k-sm"></i>Simulación</span></div>
+   <strong>Llegadas al objetivo: robot real y simulador, en los mismos 33 episodios</strong>
+   <div class="legend"><span><i class="k-pt"></i>Robot real</span><span><i class="k-ci"></i>Intervalo de Wilson al 95&nbsp;%</span><span><i class="k-sm"></i>Simulador, 100 corridas con ruido por episodio</span></div>
   </div>
   <div class="drow">
    <div class="lab"><b>Sin obstáculos</b><span>Arena vacía (8) y objetivo marcado en el piso (5)</span></div>
-   <div class="trk"><i class="ci" style="left:77%;width:23%"></i><i class="sm" style="left:99.7%"></i><i class="pt" style="left:100%"></i></div>
-   <div class="val"><b>13 de 13</b><span>[77; 100]. Simulación: 99,7&nbsp;%</span></div>
+   <div class="trk"><i class="ci" style="left:77%;width:23%"></i><i class="sm" style="left:99.5%"></i><i class="pt" style="left:100%"></i></div>
+   <div class="val"><b>13 de 13</b><span>[77; 100]. Simulador: 99,5&nbsp;%</span></div>
   </div>
   <div class="drow">
-   <div class="lab"><b>Una caja en el camino</b><span>22 × 12,5 cm, atravesada</span></div>
-   <div class="trk"><i class="ci" style="left:72%;width:28%"></i><i class="pt" style="left:100%"></i></div>
-   <div class="val"><b>10 de 10</b><span>[72; 100]. Sin corrida en simulación</span></div>
+   <div class="lab"><b>Una caja en el camino</b><span>22 × 12,5 cm, atravesada; un contacto terminaba el episodio</span></div>
+   <div class="trk"><i class="ci" style="left:72%;width:28%"></i><i class="sm" style="left:69%"></i><i class="pt" style="left:100%"></i></div>
+   <div class="val"><b>10 de 10</b><span>[72; 100]. Simulador: 69,0&nbsp;%</span></div>
   </div>
   <div class="drow">
    <div class="lab"><b>Dos cajas: llegó</b><span>Casi siempre formaban una pared</span></div>
-   <div class="trk"><i class="ci" style="left:40%;width:49%"></i><i class="sm" style="left:99.5%"></i><i class="pt" style="left:70%"></i></div>
-   <div class="val"><b>7 de 10</b><span>[40; 89]. Simulación: 99,5&nbsp;%</span></div>
+   <div class="trk"><i class="ci" style="left:40%;width:49%"></i><i class="sm" style="left:84.9%"></i><i class="pt" style="left:70%"></i></div>
+   <div class="val"><b>7 de 10</b><span>[40; 89]. Simulador: 84,9&nbsp;%</span></div>
   </div>
   <div class="drow">
    <div class="lab"><b>Dos cajas: sin ningún contacto</b><span>Éxito limpio</span></div>
-   <div class="trk"><i class="ci" style="left:11%;width:49%"></i><i class="sm" style="left:78.5%"></i><i class="pt" style="left:30%"></i></div>
-   <div class="val"><b>3 de 10</b><span>[11; 60]. Simulación: 78,5&nbsp;%</span></div>
+   <div class="trk"><i class="ci" style="left:11%;width:49%"></i><i class="sm" style="left:35.1%"></i><i class="pt" style="left:30%"></i></div>
+   <div class="val"><b>3 de 10</b><span>[11; 60]. Simulador: 35,1&nbsp;%</span></div>
   </div>
   <div class="axis"><span></span><div><i style="left:0">0&nbsp;%</i><i style="left:25%">25&nbsp;%</i><i style="left:50%">50&nbsp;%</i><i style="left:75%">75&nbsp;%</i><i style="left:100%">100&nbsp;%</i></div><span></span></div>
-  <p class="note" style="margin-top:14px">La política es la del robot con paragolpes, tal como salió de la simulación. La cifra simulada de dos cajas viene de otra disposición, con tres cajas y 3 semillas: ahí todos los huecos entre cajas miden 27 cm o más, y en la arena las dos cajas formaban casi siempre una pared.</p>
+  <p class="note" style="margin-top:14px">La política es la del robot con paragolpes, tal como salió de la simulación. El simulador repite cada episodio real con la misma arena, las mismas cajas, el mismo inicio y el mismo objetivo (sección 6). Solo con una caja el robot real anduvo mejor de lo esperable: llegó en las 10 sin tocarla, y el simulador la toca en 3 de cada 10 corridas.</p>
   <div class="kpis">
    <div class="kpi"><b>23 de 23</b><span>Llegadas sin ningún contacto, sin obstáculos o con una caja. Intervalo [86; 100]</span></div>
    <div class="kpi"><b>30 de 33</b><span>Llegadas en todos los episodios reales que cuentan; 26 sin contacto</span></div>
@@ -406,14 +406,14 @@ pre code{font-size:13.5px;overflow-wrap:normal}
 <section class="band" id="arena"><div class="wrap">
  <h2>6. En la arena: 30 llegadas en 33 episodios, y las fallas con dos cajas</h2>
  <div class="tw"><table class="stack">
-  <thead><tr><th>Serie</th><th>Qué se probó</th><th class="n">Llegadas</th><th class="n">Sin contacto</th><th class="n">Simulación</th></tr></thead>
+  <thead><tr><th>Serie</th><th>Qué se probó</th><th class="n">Llegadas</th><th class="n">Sin contacto</th><th class="n">Simulador, mismos episodios</th></tr></thead>
   <tbody>
-   <tr><td>Arena vacía</td><td>Los pares de inicio y objetivo de una de las disposiciones simuladas; objetivo dado por coordenadas</td><td class="n">8 de 8</td><td class="n">8 de 8</td><td class="n">99,7&nbsp;%</td></tr>
-   <tr><td>Objetivo marcado, sin obstáculos</td><td>Un marcador en el piso como objetivo: a la espalda, de costado, de frente y en diagonal larga</td><td class="n">5 de 5</td><td class="n">5 de 5</td><td class="n">—</td></tr>
-   <tr><td>Una caja</td><td>Caja de 22 × 12,5 × 10,5 cm en el camino, en otra posición en casi cada corrida</td><td class="n">10 de 10</td><td class="n">10 de 10</td><td class="n">—</td></tr>
-   <tr><td>Dos cajas</td><td>La caja blanca y una azul de 32 × 14 × 18 cm; en 7 de 10, a 6 cm o menos una de otra</td><td class="n">7 de 10</td><td class="n">3 de 10</td><td class="n">99,5 y 78,5&nbsp;%</td></tr>
+   <tr><td>Arena vacía</td><td>Los pares de inicio y objetivo de una de las disposiciones simuladas; objetivo dado por coordenadas</td><td class="n">8 de 8</td><td class="n">8 de 8</td><td class="n">99,4&nbsp;%</td></tr>
+   <tr><td>Objetivo marcado, sin obstáculos</td><td>Un marcador en el piso como objetivo: a la espalda, de costado, de frente y en diagonal larga</td><td class="n">5 de 5</td><td class="n">5 de 5</td><td class="n">99,6&nbsp;%</td></tr>
+   <tr><td>Una caja</td><td>Caja de 22 × 12,5 × 10,5 cm en el camino, en otra posición en casi cada corrida</td><td class="n">10 de 10</td><td class="n">10 de 10</td><td class="n">69,0&nbsp;%</td></tr>
+   <tr><td>Dos cajas</td><td>La caja blanca y una azul de 32 × 14 × 18 cm; en 7 de 10, a 6 cm o menos una de otra</td><td class="n">7 de 10</td><td class="n">3 de 10</td><td class="n">84,9 y 35,1&nbsp;%</td></tr>
   </tbody>
-  <caption>Las tres primeras series terminaban el episodio con el primer contacto. En la de dos cajas se usó la regla del entrenamiento con paragolpes, en la que un contacto suelto no termina el episodio; por eso se cuentan aparte las llegadas y las llegadas sin contacto. La cifra simulada de dos cajas viene de una disposición con tres cajas (3 semillas). Los intentos anulados y las corridas fuera de serie, con sus motivos, están en el registro de los ensayos.</caption>
+  <caption>Las tres primeras series terminaban el episodio con el primer contacto. En la de dos cajas se usó la regla del entrenamiento con paragolpes, en la que un contacto suelto no termina el episodio; por eso se cuentan aparte las llegadas y las llegadas sin contacto. La columna del simulador repite cada episodio real con el mismo escenario, 100 veces con ruido (abajo). Con una caja, como un contacto terminaba el episodio, es la llegada sin tocar la caja; con la regla del entrenamiento con paragolpes, el simulador llega en el 95,8&nbsp;%. Los intentos anulados y las corridas fuera de serie, con sus motivos, están en el registro de los ensayos.</caption>
  </table></div>
 
  <h3>Cuatro episodios, vistos desde la cámara</h3>
@@ -437,6 +437,33 @@ pre code{font-size:13.5px;overflow-wrap:normal}
   <li><b>Sin cámara durante 4 pasos.</b> En un episodio se dobló el papel del marcador y la cámara perdió al robot. El robot siguió con su propia estimación y llegó a 8,4 cm.</li>
   <li><b>Pausa por WiFi.</b> En otro no llegó una decisión y el robot se pausó 134 s; se reanudó sin perder el episodio.</li>
  </ul>
+
+ <h3>Los mismos 33 episodios, en el simulador</h3>
+ <p>Para comparar uno a uno, cada episodio real se repitió en el simulador del entrenamiento con el mismo escenario: la arena real de 1,58 × 1,26 m, las cajas donde las midió la cámara, la pose inicial medida, el mismo objetivo y la misma política, con las reglas de fin de cada serie. Cada episodio se corrió una vez sin ruido, que es el recorrido de los GIF, y 100 veces con la aleatorización del entrenamiento, que dan la probabilidad de llegar. Antes de correr, el código reprodujo los 600 episodios de la evaluación publicada de esa política.</p>
+ <div class="tw"><table class="stack">
+  <thead><tr><th>Serie</th><th class="n">Robot real</th><th class="n">Simulador sin ruido</th><th class="n">Simulador con ruido: esperadas</th><th>¿El resultado real es esperable?</th></tr></thead>
+  <tbody>
+   <tr><td>Arena vacía</td><td class="n">8 de 8</td><td class="n">8 de 8</td><td class="n">7,95 (99,4&nbsp;%)</td><td>Sí</td></tr>
+   <tr><td>Objetivo marcado</td><td class="n">5 de 5</td><td class="n">5 de 5</td><td class="n">4,98 (99,6&nbsp;%)</td><td>Sí</td></tr>
+   <tr><td>Una caja, sin tocarla</td><td class="n">10 de 10</td><td class="n">8 de 10</td><td class="n">6,9 (69,0&nbsp;%)</td><td>No: el robot anduvo mejor. Llegar en las 10 tiene una probabilidad de 0,018</td></tr>
+   <tr><td>Dos cajas: llegó</td><td class="n">7 de 10</td><td class="n">7 de 10</td><td class="n">8,5 (84,9&nbsp;%)</td><td>Sí: 7 o menos tiene una probabilidad de 0,16</td></tr>
+   <tr><td>Dos cajas: sin ningún contacto</td><td class="n">3 de 10</td><td class="n">5 de 10</td><td class="n">3,5 (35,1&nbsp;%)</td><td>Sí: 3 o menos tiene una probabilidad de 0,51</td></tr>
+   <tr class="hi"><td>Total: llegó</td><td class="n">30 de 33</td><td class="n">28 de 33</td><td class="n">28,3 (85,8&nbsp;%)</td><td>Sí</td></tr>
+  </tbody>
+  <caption>Las probabilidades combinan los episodios de cada serie, cada uno con su probabilidad de llegar en el simulador. En el simulador, contacto es que el círculo de 12 cm del robot toque algo durante un avance; los giros nunca chocan. El detalle por episodio está en el registro de los ensayos.</caption>
+ </table></div>
+ <ul>
+  <li><b>Sin obstáculos, coinciden.</b> El simulador y el robot llegan en los 13 episodios, con una cantidad de pasos parecida.</li>
+  <li><b>Con dos cajas, la diferencia con la simulación era sobre todo de disposición.</b> En estas disposiciones el simulador espera un 85&nbsp;% de llegadas y un 35&nbsp;% sin contacto, no el 99,5&nbsp;% y el 78,5&nbsp;% de la disposición simulada de tres cajas, que deja huecos de 27 cm o más.</li>
+  <li><b>El simulador ordena bien las dificultades.</b> Las 3 fallas reales son los 3 episodios en que el simulador llega menos: 48, 67 y 72&nbsp;%. Las 7 llegadas reales tienen 83&nbsp;% o más.</li>
+  <li><b>Pero falla de otra manera.</b> Con dos cajas, el simulador nunca choca: sus fallas son por tiempo agotado, con giros alternados frente a las cajas (en los tres episodios sin ruido que agotan el tiempo, más de 140 de los 150 pasos son giros). El robot real, en las mismas disposiciones, quedó trabado de costado. Es lo que se espera de un simulador con un chasis redondo y giros que no chocan.</li>
+  <li><b>Con una caja pasa al revés.</b> El simulador toca la caja en 3 de cada 10 corridas, y el robot real nunca la tocó. Con la regla del entrenamiento con paragolpes, en la que un contacto suelto no termina, el simulador llega en el 95,8&nbsp;%. Con el sonar del simulador a 11 cm del eje, como en el robot, la llegada sin contacto sube solo del 69 al 75&nbsp;%. Falta comparar el círculo de contacto del simulador con el contorno real del robot.</li>
+ </ul>
+  <figure><div class="shot"><img src="../gifs_sim_vs_real/dos_cajas_09.gif" alt="Simulador y robot real lado a lado, con dos cajas casi pegadas: el simulador gira frente a las cajas hasta agotar el tiempo y el robot real queda trabado" loading="lazy"></div>
+  <figcaption><b>Dos cajas casi pegadas, en diagonal.</b> El simulador sin ruido gira frente a las cajas hasta agotar los 150 pasos; con ruido llega en el 67&nbsp;%. El robot real queda trabado de costado, y la PC lo para en el paso 137.</figcaption></figure>
+  <figure><div class="shot"><img src="../gifs_sim_vs_real/una_caja_01.gif" alt="Simulador y robot real lado a lado, con una caja: el simulador toca la esquina de la caja y el robot real la rodea" loading="lazy"></div>
+  <figcaption><b>Una caja atravesada.</b> El simulador sin ruido toca la esquina de la caja en el paso 16, y con la regla de esa serie es un choque; con ruido llega sin tocarla en el 56&nbsp;%. El robot real la rodea y llega en 19 pasos.</figcaption></figure>
+ <p class="note">Cada GIF pone lado a lado el simulador sin ruido, en azul, y el robot real, en naranja, paso a paso; el recorrido real son las poses de la cámara. Los 33 están en el repositorio.</p>
 </div></section>
 
 <section class="band" id="pc_vs_esp32"><div class="wrap">
@@ -575,7 +602,7 @@ pre code{font-size:13.5px;overflow-wrap:normal}
  <ul>
   <li><b>La cadena completa funciona.</b> El firmware, la PC en el lazo, la cámara como localizador y árbitro, el registro y el recálculo andan, y cada episodio queda auditado.</li>
   <li><b>Donde los supuestos del simulador se cumplen, la política transfiere sin reentrenar.</b> Sin obstáculos y con una caja atravesada llegó en 23 de 23, sin ningún contacto (intervalo [86; 100]). Las primitivas medidas quedaron a 1&nbsp;% del nominal y el ruido medido, dentro de la aleatorización.</li>
-  <li><b>Con dos cajas aparece la brecha.</b> 7 de 10 llegadas [40; 89] y 3 de 10 limpias [11; 60], contra 99,5&nbsp;% y 78,5&nbsp;% en simulación. Las cifras simuladas quedan fuera de los intervalos aun con 10 corridas.</li>
+  <li><b>Con dos cajas, la brecha no está en la tasa sino en cómo falla.</b> 7 de 10 llegadas [40; 89] y 3 de 10 limpias [11; 60]. Repetidos en el simulador, esos mismos episodios dan 85&nbsp;% y 35&nbsp;%: los resultados reales son esperables, y las 3 fallas reales son los 3 episodios más difíciles para el simulador. Contra el 99,5&nbsp;% de la disposición simulada de tres cajas, la diferencia era sobre todo de disposición. Pero el simulador falla por tiempo agotado, girando, y el robot real, trabado contra una caja.</li>
   <li><b>Tres supuestos del simulador no se cumplen:</b>
    <ul>
     <li><b>El sonar ve las esquinas.</b> Una cara lisa refleja como un espejo: desde la diagonal de una esquina ninguna cara devuelve el eco, y la arista devuelve muy poco. Pasó en el 5,2&nbsp;% de los pasos con dos cajas, contra el 0,7&nbsp;% con una, y así empezaron tres de los choques.</li>
@@ -585,7 +612,7 @@ pre code{font-size:13.5px;overflow-wrap:normal}
    El primero inicia la mayoría de los choques, y el segundo los convierte en fallas.</li>
   <li><b>Dos diferencias más, menores.</b> El sonar está a 11 cm del eje y no a 8: la política ve los obstáculos 3 cm más cerca de lo que están. Además, los avances se desvían a los dos lados, y el simulador los desvía solo a la izquierda.</li>
   <li><b>La política hace lo que aprendió con lo que el simulador le mostraba.</b> El arreglo va en el simulador, que es lo que prevé el lazo de sim2real: medir la brecha, corregir el modelo, reentrenar y repetir.</li>
-  <li><b>Cuidado con la comparación.</b> Las disposiciones reales de dos cajas son más difíciles que la simulada. Para separar cuánto pesa la disposición y cuánto el modelo, falta correr en simulación las mismas 10 disposiciones.</li>
+  <li><b>Con una caja, el simulador es más pesimista que el robot.</b> Toca la caja en 3 de cada 10 corridas, y el robot real llegó en las 10 sin tocarla: con lo que espera el simulador, eso tiene una probabilidad de 0,018. El sonar a 11 cm explica poco de esa diferencia; falta comparar el círculo de contacto del simulador con el contorno real del robot.</li>
  </ul>
  <h3>Contra el paper de referencia</h3>
  <ul>
@@ -611,10 +638,10 @@ pre code{font-size:13.5px;overflow-wrap:normal}
  </table></div>
  <h3>Próximos pasos</h3>
  <ol>
-  <li>Correr en simulación las 10 disposiciones reales de dos cajas con la política actual.</li>
   <li>Hacer especular el sonar del simulador: una cara solo devuelve el eco si el pie de la perpendicular desde el sonar cae sobre ella, a 50° o menos del eje.</li>
   <li>Poner el chasis real en el simulador, con choques durante los giros y paragolpes solo adelante.</li>
   <li>Corregir la posición del sonar (11 cm) y el desvío de los avances.</li>
+  <li>Después de cada cambio, repetir en el simulador los 33 episodios reales y compararlos uno a uno, como en la sección 6.</li>
   <li>Reentrenar la política del robot con paragolpes y repetir la serie de dos cajas con el mismo protocolo.</li>
  </ol>
 </div></section>
@@ -626,15 +653,16 @@ pre code{font-size:13.5px;overflow-wrap:normal}
  <pre><code id="cmds">python tools/ejecutar_notebook.py --ejecutar                         # SMOKE: minutos, CPU o Colab
 python tools/ejecutar_notebook.py --ejecutar -p MODO=FULL --procesos 3
 python tools/ejecutar_notebook.py --ejecutar -p MODO=INFORME -p RUN_ID=FULL_c9d1c8d2
-python tools/evaluar_disposiciones.py                               # disposiciones A, B y C, unos 60 s</code></pre>
+python tools/evaluar_disposiciones.py                               # disposiciones A, B y C, unos 60 s
+python sim2real/reales/replica_simulador.py --sin-gif              # los 33 episodios reales en el simulador, unos 10 s</code></pre>
  <div class="tw"><table>
   <thead><tr><th>Dónde</th><th>Qué hay</th></tr></thead>
   <tbody>
    <tr><td><code>entrenamiento_auditable.py</code> y <code>.ipynb</code></td><td>La notebook: simulador, entorno, pruebas, entrenamiento, evaluación y exportación</td></tr>
    <tr><td><code>runs/FULL_c9d1c8d2/</code></td><td>Notebook ejecutada (HTML), tablas, figuras, configuración, pesos exportados y <code>MANIFEST.sha256</code></td></tr>
-   <tr><td><code>sim2real/</code></td><td>Evaluación de las disposiciones en simulación, y los CSV y el registro de los ensayos reales</td></tr>
+   <tr><td><code>sim2real/</code></td><td>Evaluación de las disposiciones en simulación, los CSV y el registro de los ensayos reales, y su réplica en el simulador</td></tr>
    <tr><td><code>firmware/robot/</code> y <code>pc/</code></td><td>Firmware del ESP32-S3, servidor de la PC, localizador, árbitro e identificación del sistema</td></tr>
-   <tr><td><code>gifs_0_obstaculos/</code>, <code>gifs_1_obstaculos/</code>, <code>gifs_2_obstaculos/</code>, <code>gifs_remoto_vs_a_bordo/</code></td><td>Un GIF por episodio; la columna <code>gif</code> de cada CSV dice cuál es cuál</td></tr>
+   <tr><td><code>gifs_0_obstaculos/</code>, <code>gifs_1_obstaculos/</code>, <code>gifs_2_obstaculos/</code>, <code>gifs_remoto_vs_a_bordo/</code>, <code>gifs_sim_vs_real/</code></td><td>Un GIF por episodio; la columna <code>gif</code> de cada CSV dice cuál es cuál</td></tr>
    <tr><td><code>informe/</code></td><td>Reportes intermedios, bitácora de inconvenientes y este informe</td></tr>
   </tbody>
  </table></div>
